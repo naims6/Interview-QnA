@@ -1,23 +1,11 @@
-import { notFound } from "next/navigation";
 import { Breadcrumb } from "@/components/Breadcrumb";
-import { getTopicBySlug, TECH_TOPICS } from "@/data/questions";
+import { TechTopic } from "@/data/questions";
 
-export function generateStaticParams() {
-  return TECH_TOPICS.map((topic) => ({ tech: topic.slug }));
+interface TechQnAPageProps {
+  topic: TechTopic;
 }
 
-export default async function TechPage({
-  params,
-}: {
-  params: Promise<{ tech: string }>;
-}) {
-  const { tech } = await params;
-  const topic = getTopicBySlug(tech);
-
-  if (!topic) {
-    notFound();
-  }
-
+export function TechQnAPage({ topic }: TechQnAPageProps) {
   return (
     <article>
       <Breadcrumb

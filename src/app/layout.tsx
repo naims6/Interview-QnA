@@ -17,7 +17,7 @@ const robotoSlab = Roboto_Slab({
 
 export const metadata: Metadata = {
   title: "Interview QnA",
-  description: "Clean, minimal interview preparation Q&A documentation.",
+  description: "Clean, minimal interview preparation Q&A",
 };
 
 export default function RootLayout({
