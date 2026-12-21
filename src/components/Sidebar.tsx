@@ -2,9 +2,14 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Home } from "lucide-react";
-import { TECH_TOPICS } from "@/data";
+import { usePathname, useRouter } from "next/navigation";
+import { ChevronDown, Home, Layers } from "lucide-react";
+import {
+  CAREER_TRACKS,
+  CareerTrackId,
+  getTopicsForTrack,
+  getTrackForPath,
+} from "@/data";
 
 interface SidebarProps {
   isOpen: boolean;
@@ -13,10 +18,14 @@ interface SidebarProps {
 
 export function Sidebar({ isOpen, onClose }: SidebarProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const [query, setQuery] = useState("");
 
+  const track = getTrackForPath(pathname);
+  const trackTopics = getTopicsForTrack(track);
   const normalizedQuery = query.trim().toLowerCase();
-  const filteredTopics = TECH_TOPICS.filter((topic) => {
+
+  const filteredTopics = trackTopics.filter((topic) => {
     if (!normalizedQuery) return true;
     const matchesTopic =
       topic.name.toLowerCase().includes(normalizedQuery) ||
@@ -28,7 +37,8 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
     return matchesTopic || Boolean(matchesSection);
   });
 
-  const isHomeActive = pathname === "/";
+  const trackHomeHref = `/${track}`;
+  const isOverviewActive = pathname === trackHomeHref;
 
   return (
     <>
@@ -48,13 +58,46 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
         {/* Top Blue Header */}
         <div className="bg-[#2980b9] px-4 pt-3.5 pb-4 shrink-0">
           <Link
-            href="/"
+            href={trackHomeHref}
             onClick={onClose}
             className="flex items-center justify-center gap-1.5 text-white font-bold text-[15px] mb-3 hover:opacity-90"
           >
             <Home className="w-4 h-4 fill-white text-white" />
             <span>Interview QnA</span>
           </Link>
+
+          {/* Career Track Select Box */}
+          <div className="relative mb-2.5">
+            <Layers
+              className="w-3.5 h-3.5 text-white/85 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              aria-hidden="true"
+            />
+            <select
+              value={track}
+              onChange={(e) => {
+                const nextTrack = e.target.value as CareerTrackId;
+                setQuery("");
+                router.push(`/${nextTrack}`);
+                onClose();
+              }}
+              aria-label="Select career track"
+              className="w-full appearance-none rounded-md bg-[#206a99] hover:bg-[#1c5d87] text-white text-[13px] font-bold pl-8 pr-8 py-1.5 border border-white/25 shadow-xs outline-none cursor-pointer transition-colors focus:ring-2 focus:ring-white/40"
+            >
+              {CAREER_TRACKS.map((item) => (
+                <option
+                  key={item.id}
+                  value={item.id}
+                  className="bg-white text-[#404040] font-normal"
+                >
+                  {item.label}
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              className="w-4 h-4 text-white/85 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
+              aria-hidden="true"
+            />
+          </div>
 
           <input
             type="text"
@@ -72,10 +115,10 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
             DOCS
           </div>
           <Link
-            href="/"
+            href={trackHomeHref}
             onClick={onClose}
             className={`block px-5 py-1.5 text-[14px] transition-colors ${
-              isHomeActive
+              isOverviewActive
                 ? "bg-[#fcfcfc] text-[#404040] font-bold"
                 : "text-[#d9d9d9] hover:bg-[#4e4a4a] hover:text-white"
             }`}
@@ -88,7 +131,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
           </div>
           {filteredTopics.length > 0 ? (
             filteredTopics.map((topic) => {
-              const href = `/${topic.slug}`;
+              const href = `/${track}/${topic.slug}`;
               const isExactActive = pathname === href;
               const isWithinTopic =
                 pathname === href || pathname.startsWith(`${href}/`);
@@ -115,7 +158,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                   {showSections && topic.sections && (
                     <div className="bg-[#2c2929]">
                       {topic.sections.map((section) => {
-                        const sectionHref = `/${topic.slug}/${section.slug}`;
+                        const sectionHref = `${href}/${section.slug}`;
                         const isSectionActive = pathname === sectionHref;
                         return (
                           <Link

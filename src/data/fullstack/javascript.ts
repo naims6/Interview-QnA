@@ -1,8 +1,9 @@
-import { TechTopic } from "./types";
+import { TechTopic } from "../types";
 
 export const javascriptTopic: TechTopic = {
   slug: "javascript",
   name: "JavaScript",
+  track: "fullstack",
   aliases: ["js", "javascript", "ecmascript"],
   description:
     "Fundamental JavaScript interview questions covering variable scoping and closures.",

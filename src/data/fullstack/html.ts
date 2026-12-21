@@ -1,8 +1,9 @@
-import { TechTopic } from "./types";
+import { TechTopic } from "../types";
 
 export const htmlTopic: TechTopic = {
   slug: "html",
   name: "HTML",
+  track: "fullstack",
   aliases: ["html", "html5"],
   description:
     "Core HTML interview questions covering semantic markup, document structure, and element behavior.",

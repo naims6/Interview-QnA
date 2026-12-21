@@ -1,4 +1,4 @@
-import { Breadcrumb } from "@/components/Breadcrumb";
+import { Breadcrumb, BreadcrumbItem } from "@/components/Breadcrumb";
 import { QuestionItem } from "@/data";
 
 interface TechQnAPageProps {
@@ -6,10 +6,7 @@ interface TechQnAPageProps {
   breadcrumbLabel: string;
   description: string;
   questions: QuestionItem[];
-  parent?: {
-    label: string;
-    href: string;
-  };
+  parents?: BreadcrumbItem[];
 }
 
 export function TechQnAPage({
@@ -17,14 +14,16 @@ export function TechQnAPage({
   breadcrumbLabel,
   description,
   questions,
-  parent,
+  parents,
 }: TechQnAPageProps) {
   return (
     <article>
       <Breadcrumb
         currentLabel={breadcrumbLabel}
-        parent={parent}
-        rightText={`${questions.length} Questions`}
+        parents={parents}
+        rightText={`${questions.length} ${
+          questions.length === 1 ? "Question" : "Questions"
+        }`}
       />
 
       <h1 className="font-serif text-[28px] font-bold text-[#404040] mb-4 leading-tight">

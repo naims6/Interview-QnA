@@ -3,6 +3,7 @@
 import { useState, ReactNode } from "react";
 import Link from "next/link";
 import { Menu } from "lucide-react";
+import { PageNav } from "./PageNav";
 import { Sidebar } from "./Sidebar";
 
 interface DocShellProps {
@@ -33,8 +34,9 @@ export function DocShell({ children }: DocShellProps) {
 
       {/* Main Content Area: white 800px column on the left, empty #edf0f2 on the right */}
       <div className="md:ml-[300px] min-h-screen bg-[#edf0f2]">
-        <main className="max-w-[800px] min-h-screen bg-[#fcfcfc] px-6 py-6 md:px-12 md:py-8">
-          {children}
+        <main className="max-w-[800px] min-h-screen bg-[#fcfcfc] px-6 py-6 md:px-12 md:py-8 flex flex-col justify-between">
+          <div>{children}</div>
+          <PageNav />
         </main>
       </div>
     </div>

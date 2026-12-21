@@ -1,8 +1,9 @@
-import { TechTopic } from "./types";
+import { TechTopic } from "../types";
 
 export const cssTopic: TechTopic = {
   slug: "css",
   name: "CSS",
+  track: "fullstack",
   aliases: ["css", "css3"],
   description:
     "CSS interview questions organized by section: fundamentals, layout and positioning, and advanced CSS.",

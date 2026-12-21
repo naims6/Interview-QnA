@@ -1,3 +1,11 @@
+export type CareerTrackId = "fullstack" | "devops" | "ai-engineer";
+
+export interface CareerTrack {
+  id: CareerTrackId;
+  label: string;
+  description: string;
+}
+
 export type AnswerBlock =
   | { type: "paragraph"; text: string }
   | { type: "bullets"; items: string[] }
@@ -19,8 +27,14 @@ export interface TechSection {
 export interface TechTopic {
   slug: string;
   name: string;
+  track: CareerTrackId;
   aliases: string[];
   description: string;
   questions?: QuestionItem[];
   sections?: TechSection[];
+}
+
+export interface NavPageLink {
+  label: string;
+  href: string;
 }
