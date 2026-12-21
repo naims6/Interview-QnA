@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-lato), "Lato", "Helvetica Neue", Arial, sans-serif;
+  --font-serif: var(--font-roboto-slab), "Roboto Slab", Georgia, serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+html,
+body {
+  background-color: #edf0f2;
+  color: #404040;
+  font-family: var(--font-sans);
+}
