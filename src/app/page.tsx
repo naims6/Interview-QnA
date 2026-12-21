@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Breadcrumb } from "@/components/Breadcrumb";
-import { TECH_TOPICS } from "@/data/questions";
+import { getTopicQuestionCount, TECH_TOPICS } from "@/data";
 
 export default function HomePage() {
   return (
@@ -45,7 +45,7 @@ export default function HomePage() {
               {topic.name}
             </Link>{" "}
             <span className="text-[#666]">
-              — {topic.questions.length} interview questions
+              — {getTopicQuestionCount(topic)} interview questions
             </span>
           </li>
         ))}

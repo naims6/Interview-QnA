@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { TechQnAPage } from "@/components/TechQnAPage";
-import { getTopicBySlug } from "@/data/questions";
+import { javascriptTopic } from "@/data";
 
 export const metadata: Metadata = {
   title: "JavaScript | Interview QnA",
@@ -8,6 +8,12 @@ export const metadata: Metadata = {
 };
 
 export default function JavaScriptPage() {
-  const topic = getTopicBySlug("javascript")!;
-  return <TechQnAPage topic={topic} />;
+  return (
+    <TechQnAPage
+      title={`${javascriptTopic.name} Interview Q&A`}
+      breadcrumbLabel={javascriptTopic.name}
+      description={javascriptTopic.description}
+      questions={javascriptTopic.questions ?? []}
+    />
+  );
 }

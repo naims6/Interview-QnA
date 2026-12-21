@@ -1,55 +1,81 @@
 import { Breadcrumb } from "@/components/Breadcrumb";
-import { TechTopic } from "@/data/questions";
+import { QuestionItem } from "@/data";
 
 interface TechQnAPageProps {
-  topic: TechTopic;
+  title: string;
+  breadcrumbLabel: string;
+  description: string;
+  questions: QuestionItem[];
+  parent?: {
+    label: string;
+    href: string;
+  };
 }
 
-export function TechQnAPage({ topic }: TechQnAPageProps) {
+export function TechQnAPage({
+  title,
+  breadcrumbLabel,
+  description,
+  questions,
+  parent,
+}: TechQnAPageProps) {
   return (
     <article>
       <Breadcrumb
-        currentLabel={topic.name}
-        rightText={`${topic.questions.length} Questions`}
+        currentLabel={breadcrumbLabel}
+        parent={parent}
+        rightText={`${questions.length} Questions`}
       />
 
       <h1 className="font-serif text-[28px] font-bold text-[#404040] mb-4 leading-tight">
-        {topic.name} Interview Q&amp;A
+        {title}
       </h1>
 
       <p className="text-[16px] leading-[1.65] text-[#404040] mb-8">
-        {topic.description}
+        {description}
       </p>
 
       <div className="space-y-9">
-        {topic.questions.map((item) => (
+        {questions.map((item) => (
           <section key={item.id} id={item.id}>
             <h2 className="font-serif text-[21px] font-bold text-[#404040] mb-3 leading-snug">
               {item.question}
             </h2>
 
-            {item.answer.map((paragraph, idx) => (
-              <p
-                key={idx}
-                className="text-[16px] leading-[1.65] text-[#404040] mb-3"
-              >
-                {paragraph}
-              </p>
-            ))}
+            {item.blocks.map((block, idx) => {
+              if (block.type === "paragraph") {
+                return (
+                  <p
+                    key={idx}
+                    className="text-[16px] leading-[1.65] text-[#404040] mb-3"
+                  >
+                    {block.text}
+                  </p>
+                );
+              }
 
-            {item.bullets && item.bullets.length > 0 && (
-              <ul className="list-disc pl-6 space-y-2 text-[16px] leading-[1.65] text-[#404040] my-3">
-                {item.bullets.map((bullet, idx) => (
-                  <li key={idx}>{bullet}</li>
-                ))}
-              </ul>
-            )}
+              if (block.type === "bullets") {
+                return (
+                  <ul
+                    key={idx}
+                    className="list-disc pl-6 space-y-2 text-[16px] leading-[1.65] text-[#404040] my-3"
+                  >
+                    {block.items.map((bullet, bIdx) => (
+                      <li key={bIdx}>{bullet}</li>
+                    ))}
+                  </ul>
+                );
+              }
 
-            {item.code && (
-              <pre className="bg-[#f3f6f6] border border-[#e1e4e5] p-4 text-[13.5px] leading-[1.5] font-mono text-[#333333] overflow-x-auto my-4">
-                <code>{item.code}</code>
-              </pre>
-            )}
+              return (
+                <pre
+                  key={idx}
+                  className="bg-[#f3f6f6] border border-[#e1e4e5] p-4 text-[13.5px] leading-[1.5] font-mono text-[#333333] overflow-x-auto my-4"
+                >
+                  <code>{block.code}</code>
+                </pre>
+              );
+            })}
           </section>
         ))}
       </div>

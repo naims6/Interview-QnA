@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Home } from "lucide-react";
-import { TECH_TOPICS } from "@/data/questions";
+import { TECH_TOPICS } from "@/data";
 
 interface SidebarProps {
   isOpen: boolean;
@@ -18,11 +18,14 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
   const normalizedQuery = query.trim().toLowerCase();
   const filteredTopics = TECH_TOPICS.filter((topic) => {
     if (!normalizedQuery) return true;
-    return (
+    const matchesTopic =
       topic.name.toLowerCase().includes(normalizedQuery) ||
       topic.slug.toLowerCase().includes(normalizedQuery) ||
-      topic.aliases.some((alias) => alias.includes(normalizedQuery))
+      topic.aliases.some((alias) => alias.includes(normalizedQuery));
+    const matchesSection = topic.sections?.some((section) =>
+      section.name.toLowerCase().includes(normalizedQuery)
     );
+    return matchesTopic || Boolean(matchesSection);
   });
 
   const isHomeActive = pathname === "/";
@@ -86,20 +89,52 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
           {filteredTopics.length > 0 ? (
             filteredTopics.map((topic) => {
               const href = `/${topic.slug}`;
-              const isActive = pathname === href;
+              const isExactActive = pathname === href;
+              const isWithinTopic =
+                pathname === href || pathname.startsWith(`${href}/`);
+              const showSections =
+                Boolean(topic.sections?.length) &&
+                (isWithinTopic || Boolean(normalizedQuery));
+
               return (
-                <Link
-                  key={topic.slug}
-                  href={href}
-                  onClick={onClose}
-                  className={`block px-5 py-1.5 text-[14px] transition-colors ${
-                    isActive
-                      ? "bg-[#fcfcfc] text-[#404040] font-bold"
-                      : "text-[#d9d9d9] hover:bg-[#4e4a4a] hover:text-white"
-                  }`}
-                >
-                  {topic.name}
-                </Link>
+                <div key={topic.slug}>
+                  <Link
+                    href={href}
+                    onClick={onClose}
+                    className={`block px-5 py-1.5 text-[14px] transition-colors ${
+                      isExactActive
+                        ? "bg-[#fcfcfc] text-[#404040] font-bold"
+                        : isWithinTopic
+                          ? "bg-[#403d3d] text-white font-bold"
+                          : "text-[#d9d9d9] hover:bg-[#4e4a4a] hover:text-white"
+                    }`}
+                  >
+                    {topic.name}
+                  </Link>
+
+                  {showSections && topic.sections && (
+                    <div className="bg-[#2c2929]">
+                      {topic.sections.map((section) => {
+                        const sectionHref = `/${topic.slug}/${section.slug}`;
+                        const isSectionActive = pathname === sectionHref;
+                        return (
+                          <Link
+                            key={section.slug}
+                            href={sectionHref}
+                            onClick={onClose}
+                            className={`block pl-9 pr-5 py-1.5 text-[13px] transition-colors ${
+                              isSectionActive
+                                ? "bg-[#fcfcfc] text-[#404040] font-bold"
+                                : "text-[#c4c4c4] hover:bg-[#4e4a4a] hover:text-white"
+                            }`}
+                          >
+                            {section.name}
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
               );
             })
           ) : (
