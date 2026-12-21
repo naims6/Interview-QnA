@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Lato, Roboto_Slab } from "next/font/google";
 import { DocShell } from "@/components/DocShell";
+import { ThemeProvider } from "@/components/ThemeProvider";
 import "./globals.css";
 
 const lato = Lato({
@@ -26,9 +27,20 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${lato.variable} ${robotoSlab.variable}`}>
+    <html
+      lang="en"
+      className={`${lato.variable} ${robotoSlab.variable}`}
+      suppressHydrationWarning
+    >
       <body className="antialiased">
-        <DocShell>{children}</DocShell>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="light"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <DocShell>{children}</DocShell>
+        </ThemeProvider>
       </body>
     </html>
   );

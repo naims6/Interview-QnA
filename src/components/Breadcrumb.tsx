@@ -18,31 +18,31 @@ export function Breadcrumb({
   rightText,
 }: BreadcrumbProps) {
   return (
-    <div className="flex items-center justify-between border-b border-[#e1e4e5] pb-3 mb-7 text-[14px]">
-      <div className="flex items-center flex-wrap gap-2 text-[#404040]">
+    <div className="flex items-center justify-between border-b border-border pb-3 mb-7 text-[14px]">
+      <div className="flex items-center flex-wrap gap-2 text-foreground">
         <Link
           href="/"
           aria-label="Home"
-          className="text-[#2980b9] hover:text-[#3091d1] flex items-center"
+          className="text-primary hover:text-primary-hover flex items-center"
         >
-          <Home className="w-4 h-4 fill-[#2980b9]" />
+          <Home className="w-4 h-4 fill-primary" />
         </Link>
-        <span className="text-[#b3b3b3]">/</span>
+        <span className="text-breadcrumb-separator">/</span>
         {parents?.map((parent) => (
           <span key={parent.href} className="inline-flex items-center gap-2">
             <Link
               href={parent.href}
-              className="text-[#2980b9] hover:text-[#3091d1] hover:underline"
+              className="text-primary hover:text-primary-hover hover:underline"
             >
               {parent.label}
             </Link>
-            <span className="text-[#b3b3b3]">/</span>
+            <span className="text-breadcrumb-separator">/</span>
           </span>
         ))}
         <span>{currentLabel}</span>
       </div>
       {rightText && (
-        <span className="text-[#2980b9] text-[14px] shrink-0">{rightText}</span>
+        <span className="text-primary text-[14px] shrink-0">{rightText}</span>
       )}
     </div>
   );

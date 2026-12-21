@@ -3,8 +3,10 @@
 import { useState, ReactNode } from "react";
 import Link from "next/link";
 import { Menu } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { PageNav } from "./PageNav";
 import { Sidebar } from "./Sidebar";
+import { ThemeToggle } from "./ThemeToggle";
 
 interface DocShellProps {
   children: ReactNode;
@@ -14,27 +16,30 @@ export function DocShell({ children }: DocShellProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-[#edf0f2] text-[#404040]">
+    <div className="min-h-screen bg-background text-foreground">
       {/* Mobile Top Bar */}
-      <header className="sticky top-0 z-20 flex items-center gap-3 bg-[#2980b9] px-4 py-3 text-white md:hidden">
-        <button
+      <header className="sticky top-0 z-20 flex items-center gap-3 bg-header-bg px-4 py-3 text-primary-foreground md:hidden">
+        <Button
           type="button"
+          variant="ghost"
+          size="icon"
           onClick={() => setSidebarOpen(true)}
           aria-label="Open navigation menu"
-          className="p-1 rounded hover:bg-[#2472a4]"
+          className="h-7 w-7 rounded text-primary-foreground hover:bg-header-hover hover:text-primary-foreground dark:hover:bg-header-hover cursor-pointer"
         >
           <Menu className="w-5 h-5" />
-        </button>
+        </Button>
         <Link href="/" className="font-bold text-[15px]">
           Interview QnA
         </Link>
+        <ThemeToggle className="ml-auto" />
       </header>
 
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
-      {/* Main Content Area: white 800px column on the left, empty #edf0f2 on the right */}
-      <div className="md:ml-[300px] min-h-screen bg-[#edf0f2]">
-        <main className="max-w-[800px] min-h-screen bg-[#fcfcfc] px-6 py-6 md:px-12 md:py-8 flex flex-col justify-between">
+      {/* Main Content Area: 800px reading column on the left, background on the right */}
+      <div className="md:ml-[300px] min-h-screen bg-background">
+        <main className="max-w-[800px] min-h-screen bg-card px-6 py-6 md:px-12 md:py-8 flex flex-col justify-between">
           <div>{children}</div>
           <PageNav />
         </main>

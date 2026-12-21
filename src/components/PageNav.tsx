@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { getPrevNextForPath } from "@/data";
 
 export function PageNav() {
@@ -14,35 +15,41 @@ export function PageNav() {
   return (
     <nav
       aria-label="Page navigation"
-      className="mt-14 pt-6 border-t border-[#e1e4e5] flex items-center justify-between gap-4"
+      className="mt-14 pt-6 border-t border-border flex items-center justify-between gap-4"
     >
       <div>
         {prev && (
-          <Link
-            href={prev.href}
-            className="inline-flex items-center gap-2 rounded-[3px] border border-[#d6d9db] bg-[#f3f6f6] px-4 py-2 text-[14px] text-[#404040] hover:bg-[#e5e8ea] transition-colors"
+          <Button
+            asChild
+            variant="outline"
+            className="h-auto rounded-[3px] border-nav-border bg-secondary px-4 py-2 text-[14px] font-normal text-secondary-foreground shadow-none hover:bg-accent hover:text-accent-foreground dark:border-nav-border dark:bg-secondary dark:hover:bg-accent"
           >
-            <ArrowLeft className="w-4 h-4 text-[#666]" />
-            <span className="font-bold">Previous</span>
-            <span className="hidden sm:inline text-[#666]">
-              · {prev.label}
-            </span>
-          </Link>
+            <Link href={prev.href}>
+              <ArrowLeft className="w-4 h-4 text-muted-foreground" />
+              <span className="font-bold">Previous</span>
+              <span className="hidden sm:inline text-muted-foreground">
+                · {prev.label}
+              </span>
+            </Link>
+          </Button>
         )}
       </div>
 
       <div>
         {next && (
-          <Link
-            href={next.href}
-            className="inline-flex items-center gap-2 rounded-[3px] border border-[#d6d9db] bg-[#f3f6f6] px-4 py-2 text-[14px] text-[#404040] hover:bg-[#e5e8ea] transition-colors"
+          <Button
+            asChild
+            variant="outline"
+            className="h-auto rounded-[3px] border-nav-border bg-secondary px-4 py-2 text-[14px] font-normal text-secondary-foreground shadow-none hover:bg-accent hover:text-accent-foreground dark:border-nav-border dark:bg-secondary dark:hover:bg-accent"
           >
-            <span className="hidden sm:inline text-[#666]">
-              {next.label} ·
-            </span>
-            <span className="font-bold">Next</span>
-            <ArrowRight className="w-4 h-4 text-[#666]" />
-          </Link>
+            <Link href={next.href}>
+              <span className="hidden sm:inline text-muted-foreground">
+                {next.label} ·
+              </span>
+              <span className="font-bold">Next</span>
+              <ArrowRight className="w-4 h-4 text-muted-foreground" />
+            </Link>
+          </Button>
         )}
       </div>
     </nav>
