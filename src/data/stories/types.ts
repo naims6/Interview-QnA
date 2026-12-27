@@ -37,23 +37,4 @@ export interface TechStory {
   relatedPracticeLabel?: string;
   chapters?: StoryChapter[];
   milestones?: StoryMilestone[];
-  initialViews: number;
-  initialLoves: number;
-  initialComments: StoryComment[];
-}
-
-export interface StoryComment {
-  id: string;
-  storySlug: string;
-  authorId: string;
-  authorName: string;
-  content: string;
-  createdAt: string;
-}
-
-export interface StoryEngagementState {
-  views: number;
-  loves: number;
-  isLoved: boolean;
-  comments: StoryComment[];
 }

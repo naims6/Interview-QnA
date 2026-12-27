@@ -360,11 +360,11 @@ export function JobTrackerWorkspace() {
 
         {/* Workspace View */}
         {!isLoaded ? (
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <div className="flex flex-1 gap-4 overflow-x-auto pb-2 md:grid md:grid-cols-3 md:overflow-visible md:pb-0">
             {KANBAN_COLUMNS.map((col) => (
               <div
                 key={col.id}
-                className="h-64 rounded-lg border border-border bg-card/40 p-4"
+                className="min-h-[420px] w-[82vw] max-w-[320px] shrink-0 rounded-xl border border-border bg-card/40 p-4 md:w-auto md:max-w-none"
               />
             ))}
           </div>
@@ -377,7 +377,7 @@ export function JobTrackerWorkspace() {
             onStatusChange={moveApplicationStatus}
           />
         ) : (
-          <div className="grid flex-1 grid-cols-1 gap-4 md:grid-cols-3">
+          <div className="flex flex-1 gap-4 overflow-x-auto pb-2 md:grid md:grid-cols-3 md:overflow-visible md:pb-0">
             {KANBAN_COLUMNS.map((column) => {
               const items = applicationsByStatus[column.id];
               const isDropTarget = dragOverColumn === column.id;
@@ -393,56 +393,54 @@ export function JobTrackerWorkspace() {
                     }
                   }}
                   onDrop={(e) => handleDrop(e, column.id)}
-                  className={`flex flex-col rounded-lg border p-3 transition-colors ${
+                  className={`flex min-h-[420px] w-[82vw] max-w-[320px] shrink-0 flex-col overflow-hidden rounded-xl border transition-colors md:w-auto md:max-w-none ${
                     isDropTarget
                       ? "border-primary bg-primary/5"
-                      : "border-border bg-muted/40"
+                      : "border-border bg-card/40"
                   }`}
                 >
                   {/* Column Header */}
-                  <div className="mb-3 flex items-center justify-between px-1">
-                    <div className="flex items-center gap-2">
-                      <h2 className="text-sm font-bold text-foreground">
-                        {column.label}
-                      </h2>
-                      <span className="rounded-full border border-border bg-card px-2 py-0.5 text-xs font-medium text-muted-foreground">
+                  <div className="flex items-center justify-between border-b border-border/60 bg-muted/60 px-3.5 py-2.5">
+                    <h2 className="text-sm font-semibold text-foreground">
+                      {column.label}
+                    </h2>
+
+                    <div className="flex items-center gap-1.5">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-xs"
+                        onClick={() => openCreateDialog(column.id)}
+                        aria-label={`Add application to ${column.label}`}
+                        title={`Add to ${column.label}`}
+                        className="text-muted-foreground hover:text-foreground cursor-pointer"
+                      >
+                        <Plus className="h-3.5 w-3.5" />
+                      </Button>
+                      <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-muted px-1.5 text-xs font-medium text-muted-foreground">
                         {items.length}
                       </span>
                     </div>
-
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon-xs"
-                      onClick={() => openCreateDialog(column.id)}
-                      aria-label={`Add application to ${column.label}`}
-                      title={`Add to ${column.label}`}
-                      className="text-muted-foreground hover:text-foreground cursor-pointer"
-                    >
-                      <Plus className="h-3.5 w-3.5" />
-                    </Button>
                   </div>
 
                   {/* Cards */}
-                  <div className="flex flex-1 flex-col gap-2.5">
-                    {items.length > 0 ? (
-                      items.map((item) => (
-                        <JobCard
-                          key={item.id}
-                          application={item}
-                          isDragging={draggedId === item.id}
-                          onDragStart={handleDragStart}
-                          onDragEnd={handleDragEnd}
-                          onSelect={setSelectedJob}
-                        />
-                      ))
-                    ) : (
-                      <div className="flex flex-1 items-center justify-center rounded-md border border-dashed border-border/80 py-10 text-xs text-muted-foreground">
-                        {hasActiveFilters
-                          ? "No matching applications"
-                          : `No ${column.label.toLowerCase()} applications`}
-                      </div>
-                    )}
+                  <div className="flex flex-1 flex-col gap-2.5 p-3">
+                    {items.length > 0
+                      ? items.map((item) => (
+                          <JobCard
+                            key={item.id}
+                            application={item}
+                            isDragging={draggedId === item.id}
+                            onDragStart={handleDragStart}
+                            onDragEnd={handleDragEnd}
+                            onSelect={setSelectedJob}
+                          />
+                        ))
+                      : hasActiveFilters && (
+                          <div className="flex flex-1 items-center justify-center py-10 text-xs text-muted-foreground">
+                            No matching applications
+                          </div>
+                        )}
                   </div>
                 </section>
               );

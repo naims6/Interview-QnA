@@ -1,21 +1,16 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
-  Eye,
-  Heart,
   Sparkles,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { StoriesHeader } from "@/components/stories/StoriesHeader";
 import { TECH_STORIES } from "@/data/stories/seed";
 import type { TechStory } from "@/data/stories/types";
-import { useStoryEngagement } from "@/hooks/useStoryEngagement";
-import { cn } from "@/lib/utils";
 
 interface StoryReaderProps {
   story: TechStory;
@@ -23,9 +18,6 @@ interface StoryReaderProps {
 
 export function StoryReader({ story }: StoryReaderProps) {
   const isPublished = story.status === "published";
-  const { views, loves, isLoved, isAuthenticated, toggleLove } =
-    useStoryEngagement(story.slug, isPublished);
-  const [authNotice, setAuthNotice] = useState(false);
 
   const publishedStories = TECH_STORIES.filter((s) => s.status === "published");
   const currentIndex = publishedStories.findIndex((s) => s.slug === story.slug);
@@ -34,11 +26,6 @@ export function StoryReader({ story }: StoryReaderProps) {
     currentIndex >= 0 && currentIndex < publishedStories.length - 1
       ? publishedStories[currentIndex + 1]
       : null;
-
-  const handleLoveClick = () => {
-    const ok = toggleLove();
-    setAuthNotice(!ok);
-  };
 
   return (
     <div className="min-h-dvh bg-background text-foreground">
@@ -89,22 +76,6 @@ export function StoryReader({ story }: StoryReaderProps) {
                   <span>·</span>
                   <span>{story.creators.join(", ")}</span>
                 </div>
-              </div>
-
-              <div className="mt-4 flex flex-wrap items-center gap-5 text-xs text-muted-foreground">
-                <span className="inline-flex items-center gap-1.5">
-                  <Eye className="size-3.5" />
-                  {views.toLocaleString()} views
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Heart
-                    className={cn(
-                      "size-3.5",
-                      isLoved && "fill-rose-500 text-rose-500"
-                    )}
-                  />
-                  {loves} loves
-                </span>
               </div>
             </header>
 
@@ -175,64 +146,28 @@ export function StoryReader({ story }: StoryReaderProps) {
               </section>
             )}
 
-            {/* Engagement Bar + Practice Cross-link */}
-            <section className="mt-10 flex flex-col gap-4 rounded-lg border border-border bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <p className="text-sm font-semibold text-foreground">
-                  Enjoyed the story of {story.name}?
-                </p>
-                {!isAuthenticated && (
+            {/* Practice Cross-link */}
+            {story.relatedPracticeHref && (
+              <section className="mt-10 flex flex-col gap-4 rounded-lg border border-border bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <p className="text-sm font-semibold text-foreground">
+                    Ready to test your knowledge of {story.name}?
+                  </p>
                   <p className="mt-0.5 text-xs text-muted-foreground">
-                    Sign in to love this story.
+                    Continue to the interactive interview Q&amp;A deck.
                   </p>
-                )}
-                {authNotice && !isAuthenticated && (
-                  <p className="mt-1.5 text-xs font-medium text-primary">
-                    Please{" "}
-                    <Link
-                      href="/login?reason=auth-required"
-                      className="underline underline-offset-2"
-                    >
-                      sign in
-                    </Link>{" "}
-                    to love this story.
-                  </p>
-                )}
-              </div>
+                </div>
 
-              <div className="flex flex-wrap items-center gap-2.5">
-                <Button
-                  type="button"
-                  variant={isLoved ? "default" : "outline"}
-                  size="sm"
-                  onClick={handleLoveClick}
-                  className={cn(
-                    "gap-1.5",
-                    isLoved &&
-                      "border-rose-600 bg-rose-600 text-white hover:bg-rose-700"
-                  )}
-                >
-                  <Heart
-                    className={cn("size-3.5", isLoved && "fill-current")}
-                  />
-                  <span>{isLoved ? "Loved" : "Love"}</span>
-                  <span className="font-mono text-xs opacity-90">
-                    ({loves})
-                  </span>
+                <Button asChild variant="outline" size="sm" className="gap-1.5">
+                  <Link href={story.relatedPracticeHref}>
+                    <BookOpen className="size-3.5" />
+                    <span>
+                      {story.relatedPracticeLabel ?? "Practice Q&A"}
+                    </span>
+                  </Link>
                 </Button>
-
-                {story.relatedPracticeHref && (
-                  <Button asChild variant="outline" size="sm" className="gap-1.5">
-                    <Link href={story.relatedPracticeHref}>
-                      <BookOpen className="size-3.5" />
-                      <span>
-                        {story.relatedPracticeLabel ?? "Practice Q&A"}
-                      </span>
-                    </Link>
-                  </Button>
-                )}
-              </div>
-            </section>
+              </section>
+            )}
 
             {/* Prev / Next Navigation */}
             {(prevStory || nextStory) && (

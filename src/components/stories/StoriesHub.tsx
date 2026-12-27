@@ -37,9 +37,13 @@ export function StoriesHub() {
 
   return (
     <div className="min-h-dvh bg-background text-foreground">
-      <StoriesHeader backHref="/" backLabel="Home" />
+      <StoriesHeader
+        backHref="/"
+        backLabel="Home"
+        maxWidthClass="max-w-7xl"
+      />
 
-      <main className="mx-auto max-w-5xl px-5 py-8 sm:px-8 sm:py-10">
+      <main className="mx-auto max-w-7xl px-5 py-8 sm:px-8 sm:py-10">
         <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <h1 className="font-serif text-3xl font-bold tracking-tight text-foreground">
             Story Behind Tech
@@ -113,7 +117,7 @@ export function StoriesHub() {
             )}
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
             {filteredStories.map((story) => (
               <StoryCard key={story.slug} story={story} />
             ))}

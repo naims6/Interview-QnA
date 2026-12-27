@@ -6,20 +6,29 @@ import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { useAuth } from "@/context/AuthContext";
 
+import { cn } from "@/lib/utils";
+
 interface StoriesHeaderProps {
   backHref?: string;
   backLabel?: string;
+  maxWidthClass?: string;
 }
 
 export function StoriesHeader({
   backHref = "/",
   backLabel = "Portal",
+  maxWidthClass = "max-w-5xl",
 }: StoriesHeaderProps) {
   const { user, isAuthenticated, isLoading, logout } = useAuth();
 
   return (
     <header className="border-b border-border bg-card/60">
-      <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-2 px-4 py-3 sm:gap-4 sm:px-6">
+      <div
+        className={cn(
+          "mx-auto flex w-full items-center justify-between gap-2 px-4 py-3 sm:gap-4 sm:px-6",
+          maxWidthClass
+        )}
+      >
         <Button
           asChild
           variant="outline"

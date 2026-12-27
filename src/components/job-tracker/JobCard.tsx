@@ -1,7 +1,7 @@
 "use client";
 
 import type { DragEvent } from "react";
-import { Calendar } from "lucide-react";
+import { Building2 } from "lucide-react";
 import type { JobApplication } from "@/data/job-tracker/types";
 
 interface JobCardProps {
@@ -48,20 +48,19 @@ export function JobCard({
         isDragging ? "opacity-50" : "opacity-100"
       }`}
     >
-      <span className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-        {application.company}
-      </span>
+      <div className="flex items-center gap-2">
+        <Building2 className="h-4 w-4 shrink-0 text-muted-foreground" />
+        <span className="truncate text-sm font-medium text-foreground">
+          {application.company}
+        </span>
+      </div>
 
-      <h3 className="mt-1 text-sm font-semibold leading-snug text-foreground">
-        {application.role}
-      </h3>
-
-      {application.appliedDate && (
-        <div className="mt-2.5 flex items-center gap-1.5 text-xs text-muted-foreground">
-          <Calendar className="h-3.5 w-3.5 shrink-0" />
-          <span>{formatDate(application.appliedDate)}</span>
-        </div>
-      )}
+      <div className="mt-2 flex items-center justify-between gap-3 text-xs text-muted-foreground">
+        <span className="truncate">{application.role}</span>
+        {application.appliedDate && (
+          <span className="shrink-0">{formatDate(application.appliedDate)}</span>
+        )}
+      </div>
     </div>
   );
 }

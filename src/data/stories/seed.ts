@@ -26,19 +26,6 @@ export const TECH_STORIES: TechStory[] = [
     readingTimeMinutes: 4,
     relatedPracticeHref: "/fullstack/html",
     relatedPracticeLabel: "Practice HTML Interview Questions",
-    initialViews: 1240,
-    initialLoves: 186,
-    initialComments: [
-      {
-        id: "html-c1",
-        storySlug: "html",
-        authorId: "demo-1",
-        authorName: "Tariq Hasan",
-        content:
-          "Wild to think the first spec only had 18 tags and most of them (like <p>, <a>, <h1>) are still what we write every day.",
-        createdAt: "2026-11-12T10:20:00.000Z",
-      },
-    ],
     chapters: [
       {
         id: "why",
@@ -118,19 +105,6 @@ export const TECH_STORIES: TechStory[] = [
     readingTimeMinutes: 4,
     relatedPracticeHref: "/fullstack/css",
     relatedPracticeLabel: "Practice CSS Interview Questions",
-    initialViews: 980,
-    initialLoves: 142,
-    initialComments: [
-      {
-        id: "css-c1",
-        storySlug: "css",
-        authorId: "demo-2",
-        authorName: "Nadia Rahman",
-        content:
-          "The 'cascade' part makes so much more sense once you know it was designed so both authors and users could have a say in how a page renders.",
-        createdAt: "2026-11-18T14:05:00.000Z",
-      },
-    ],
     chapters: [
       {
         id: "why",
@@ -207,19 +181,6 @@ export const TECH_STORIES: TechStory[] = [
     problemSolved:
       "Fast, distributed, cryptographically verified version control for thousands of parallel contributors.",
     readingTimeMinutes: 5,
-    initialViews: 1620,
-    initialLoves: 254,
-    initialComments: [
-      {
-        id: "git-c1",
-        storySlug: "git",
-        authorId: "demo-1",
-        authorName: "Tariq Hasan",
-        content:
-          "Knowing that Linus built the core of Git in ~10 days because BitKeeper pulled the free license makes every merge conflict feel slightly more dramatic.",
-        createdAt: "2026-12-01T09:15:00.000Z",
-      },
-    ],
     chapters: [
       {
         id: "why",
@@ -294,9 +255,6 @@ export const TECH_STORIES: TechStory[] = [
     originalName: "Mocha → LiveScript",
     problemSolved:
       "Adding lightweight, client-side interactivity directly inside web browsers.",
-    initialViews: 0,
-    initialLoves: 0,
-    initialComments: [],
   },
   {
     slug: "python",
@@ -310,9 +268,6 @@ export const TECH_STORIES: TechStory[] = [
     origin: "CWI, Amsterdam",
     problemSolved:
       "Bridging the gap between shell scripting and C with clean, readable syntax.",
-    initialViews: 0,
-    initialLoves: 0,
-    initialComments: [],
   },
   {
     slug: "typescript",
@@ -326,9 +281,6 @@ export const TECH_STORIES: TechStory[] = [
     origin: "Microsoft",
     problemSolved:
       "Catching bugs and enabling confident refactoring in large JavaScript codebases.",
-    initialViews: 0,
-    initialLoves: 0,
-    initialComments: [],
   },
   {
     slug: "react",
@@ -343,9 +295,6 @@ export const TECH_STORIES: TechStory[] = [
     originalName: "FaxJS",
     problemSolved:
       "Keeping complex, fast-changing user interfaces predictable and maintainable.",
-    initialViews: 0,
-    initialLoves: 0,
-    initialComments: [],
   },
   {
     slug: "docker",
@@ -359,9 +308,6 @@ export const TECH_STORIES: TechStory[] = [
     origin: "dotCloud, San Francisco",
     problemSolved:
       "Packaging apps and all their dependencies so they run identically everywhere.",
-    initialViews: 0,
-    initialLoves: 0,
-    initialComments: [],
   },
   {
     slug: "nodejs",
@@ -375,9 +321,6 @@ export const TECH_STORIES: TechStory[] = [
     origin: "Joyent / Open Source",
     problemSolved:
       "Handling thousands of concurrent I/O connections with non-blocking JavaScript.",
-    initialViews: 0,
-    initialLoves: 0,
-    initialComments: [],
   },
   {
     slug: "postgresql",
@@ -392,9 +335,6 @@ export const TECH_STORIES: TechStory[] = [
     originalName: "Postgres95",
     problemSolved:
       "Providing an extensible, ACID-compliant relational database with rich data types.",
-    initialViews: 0,
-    initialLoves: 0,
-    initialComments: [],
   },
   {
     slug: "kubernetes",
@@ -409,9 +349,6 @@ export const TECH_STORIES: TechStory[] = [
     originalName: "Project Seven of Nine",
     problemSolved:
       "Automating deployment, scaling, and self-healing for containerized workloads.",
-    initialViews: 0,
-    initialLoves: 0,
-    initialComments: [],
   },
 ];
 
