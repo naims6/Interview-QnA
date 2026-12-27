@@ -34,10 +34,14 @@ export function TechQnAPage({
         {description}
       </p>
 
-      <div className="space-y-9">
+      <div className="divide-y divide-border">
         {questions.map((item) => (
-          <section key={item.id} id={item.id}>
-            <h2 className="font-serif text-[21px] font-bold text-foreground mb-3 leading-snug">
+          <section
+            key={item.id}
+            id={item.id}
+            className="py-8 first:pt-0 last:pb-0"
+          >
+            <h2 className="font-serif text-[20px] font-bold text-foreground leading-snug mb-3.5">
               {item.question}
             </h2>
 
@@ -46,7 +50,7 @@ export function TechQnAPage({
                 return (
                   <p
                     key={idx}
-                    className="text-[16px] leading-[1.65] text-foreground mb-3"
+                    className="text-[16px] leading-[1.7] text-foreground/90 mb-3.5"
                   >
                     {block.text}
                   </p>
@@ -57,7 +61,7 @@ export function TechQnAPage({
                 return (
                   <ul
                     key={idx}
-                    className="list-disc pl-6 space-y-2 text-[16px] leading-[1.65] text-foreground my-3"
+                    className="list-disc pl-6 space-y-2 text-[16px] leading-[1.7] text-foreground/90 my-3.5"
                   >
                     {block.items.map((bullet, bIdx) => (
                       <li key={bIdx}>{bullet}</li>
@@ -69,7 +73,7 @@ export function TechQnAPage({
               return (
                 <pre
                   key={idx}
-                  className="bg-code-bg border border-border p-4 text-[13.5px] leading-[1.5] font-mono text-code-foreground overflow-x-auto my-4"
+                  className="bg-code-bg border border-border rounded-lg p-4 text-[13.5px] leading-[1.55] font-mono text-code-foreground overflow-x-auto my-4"
                 >
                   <code>{block.code}</code>
                 </pre>

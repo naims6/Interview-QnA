@@ -37,9 +37,9 @@ export function DocShell({ children }: DocShellProps) {
 
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
-      {/* Main Content Area: 800px reading column on the left, background on the right */}
-      <div className="md:ml-[300px] min-h-screen bg-background">
-        <main className="max-w-[800px] min-h-screen bg-card px-6 py-6 md:px-12 md:py-8 flex flex-col justify-between">
+      {/* Main Content Area: full-height surface with centered reading column */}
+      <div className="md:ml-[300px] min-h-screen bg-card flex justify-center">
+        <main className="w-full max-w-[820px] min-h-screen px-6 py-8 md:px-12 md:py-10 flex flex-col justify-between">
           <div>{children}</div>
           <PageNav />
         </main>
