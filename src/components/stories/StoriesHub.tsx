@@ -39,7 +39,7 @@ export function StoriesHub() {
     <div className="min-h-dvh bg-background text-foreground">
       <StoriesHeader
         backHref="/"
-        backLabel="Home"
+        backLabel="Portal"
         maxWidthClass="max-w-7xl"
       />
 

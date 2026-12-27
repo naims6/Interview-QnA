@@ -1,16 +1,14 @@
 "use client";
 
 import { useMemo, useState, type DragEvent } from "react";
-import Link from "next/link";
 import {
-  ArrowLeft,
   LayoutGrid,
-  LogOut,
   Plus,
   Search,
   Table2,
   X,
 } from "lucide-react";
+import { AppHeader } from "@/components/AppHeader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -20,7 +18,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ThemeToggle } from "@/components/ThemeToggle";
 import { JobCard } from "@/components/job-tracker/JobCard";
 import { JobDetailDialog } from "@/components/job-tracker/JobDetailDialog";
 import { JobFormDialog } from "@/components/job-tracker/JobFormDialog";
@@ -41,7 +38,7 @@ type StatusFilter = "all" | ApplicationStatus;
 type WorkModeFilter = "all" | WorkMode;
 
 export function JobTrackerWorkspace() {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const {
     applications,
     isLoaded,
@@ -161,44 +158,7 @@ export function JobTrackerWorkspace() {
 
   return (
     <div className="flex min-h-dvh flex-col bg-background text-foreground">
-      {/* Top Header */}
-      <header className="border-b border-border bg-card/60">
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:gap-4 sm:px-6">
-          <Button
-            asChild
-            variant="outline"
-            size="sm"
-            className="shrink-0 gap-1.5 bg-background px-2.5 text-foreground cursor-pointer"
-          >
-            <Link href="/" aria-label="Back to Portal">
-              <ArrowLeft className="h-4 w-4" />
-              <span>Portal</span>
-            </Link>
-          </Button>
-
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            <ThemeToggle />
-            {user && (
-              <div className="flex items-center gap-1.5 rounded-md border border-border bg-card px-2 py-1 sm:gap-2 sm:px-3 sm:py-1.5">
-                <span className="hidden max-w-[120px] truncate text-xs font-medium text-foreground sm:inline">
-                  {user.name}
-                </span>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-xs"
-                  onClick={logout}
-                  aria-label="Sign out"
-                  title={`Sign out (${user.name})`}
-                  className="text-muted-foreground hover:text-foreground cursor-pointer"
-                >
-                  <LogOut className="h-3.5 w-3.5" />
-                </Button>
-              </div>
-            )}
-          </div>
-        </div>
-      </header>
+      <AppHeader backHref="/" backLabel="Portal" maxWidthClass="max-w-6xl" sticky />
 
       {/* Main Content */}
       <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-5 px-4 py-6 sm:px-6">

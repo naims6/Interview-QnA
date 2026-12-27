@@ -19,7 +19,7 @@ export function TechOverviewPage({ topic }: TechOverviewPageProps) {
         rightText={`${totalQuestions} Questions`}
       />
 
-      <h1 className="font-serif text-[28px] font-bold text-foreground mb-4 leading-tight">
+      <h1 className="font-serif text-3xl font-bold tracking-tight text-foreground mb-4">
         {topic.name} Interview Q&amp;A
       </h1>
 

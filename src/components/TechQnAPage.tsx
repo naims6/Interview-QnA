@@ -26,20 +26,46 @@ export function TechQnAPage({
         }`}
       />
 
-      <h1 className="font-serif text-[28px] font-bold text-foreground mb-4 leading-tight">
+      <h1 className="font-serif text-3xl font-bold tracking-tight text-foreground mb-4">
         {title}
       </h1>
 
-      <p className="text-[16px] leading-[1.65] text-foreground mb-8">
+      <p className="text-[16px] leading-[1.65] text-muted-foreground mb-8">
         {description}
       </p>
+
+      {questions.length > 3 && (
+        <nav
+          aria-label="Questions in this section"
+          className="mb-10 rounded-lg border border-border bg-card p-4 sm:p-5"
+        >
+          <div className="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+            Questions ({questions.length})
+          </div>
+          <ol className="space-y-1.5 text-sm">
+            {questions.map((item, index) => (
+              <li key={item.id}>
+                <a
+                  href={`#${item.id}`}
+                  className="inline-flex gap-2 text-foreground/85 hover:text-primary hover:underline"
+                >
+                  <span className="font-mono text-xs text-muted-foreground pt-0.5">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span>{item.question}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )}
 
       <div className="divide-y divide-border">
         {questions.map((item) => (
           <section
             key={item.id}
             id={item.id}
-            className="py-8 first:pt-0 last:pb-0"
+            className="scroll-mt-20 py-8 first:pt-0 last:pb-0"
           >
             <h2 className="font-serif text-[20px] font-bold text-foreground leading-snug mb-3.5">
               {item.question}
