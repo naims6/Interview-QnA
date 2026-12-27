@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Lato, Roboto_Slab } from "next/font/google";
-import { DocShell } from "@/components/DocShell";
+import { AuthProvider } from "@/context/AuthContext";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import "./globals.css";
 
@@ -39,7 +39,7 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <DocShell>{children}</DocShell>
+          <AuthProvider>{children}</AuthProvider>
         </ThemeProvider>
       </body>
     </html>

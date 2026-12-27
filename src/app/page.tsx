@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import { HomePortal } from "@/components/HomePortal";
 
 export default function HomePage() {
-  redirect("/fullstack");
+  return <HomePortal />;
 }
