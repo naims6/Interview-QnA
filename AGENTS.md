@@ -57,7 +57,6 @@ src/
 - **Extract shared helpers:** If logic or UI patterns appear in two or more places, extract a parameterized helper or component rather than copy-pasting.
 
 ### Component & Architecture Design
-
 - **Server Components by default:** Keep App Router pages and data-driven components as Server Components. Add `"use client"` only when hooks, browser APIs, or interactive state are required, and keep client boundaries small.
 - **Single responsibility:** Keep components and functions small, focused, and shallowly nested. Prefer early returns over deep `if/else` chains.
 - **Clean props:** Define explicit TypeScript interfaces for component props; avoid spreading arbitrary unknown props unless wrapping a UI primitive.
@@ -65,6 +64,7 @@ src/
 ### TypeScript & Data Integrity
 
 - **Strict typing:** Never use `any` or `@ts-ignore` to silence type errors. Use `unknown` with proper narrowing when needed.
+- **TSConfig integrity:** Do not add deprecated `"esModuleInterop": true` to `tsconfig.json`.
 - **Single source of truth for types:** Define and extend shared content schemas (`CareerTrackId`, `TechTopic`, `TechSection`, `QuestionItem`, `AnswerBlock`) in `src/data/types.ts`.
 - **Consistent imports:** Always use the `@/` alias for cross-directory imports inside `src/`.
 
@@ -73,6 +73,7 @@ src/
 - **Tailwind + `cn()`:** Use Tailwind utility classes and the `cn()` helper from `@/lib/utils` for conditional or merged class names.
 - **Theme-aware styling:** Support both light and dark modes (`next-themes`) using semantic CSS/Tailwind theme tokens rather than hardcoded colors.
 - **Accessibility:** Use semantic HTML and existing Radix/shadcn primitives in `src/components/ui/` for interactive controls, menus, and navigation.
+- **Prefer shadcn/ui:** Always use `shadcn` components from `src/components/ui/` (and install new ones via `npx shadcn@latest add <component>` when needed) instead of raw HTML `<button>`, `<input>`, or custom modal/dialog markup.
 
 ### Content & Routing Conventions
 

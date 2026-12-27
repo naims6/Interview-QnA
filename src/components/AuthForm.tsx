@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, Lock, Sparkles } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -73,74 +73,53 @@ export function AuthForm({ mode }: AuthFormProps) {
   };
 
   return (
-    <div className="relative flex min-h-dvh md:h-dvh md:overflow-hidden flex-col justify-between bg-background text-foreground px-4 py-5 sm:px-8">
-      {/* Subtle geometric background accent */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 opacity-40 dark:opacity-25"
-        style={{
-          backgroundImage:
-            "radial-gradient(circle at 15% 15%, var(--primary) 0%, transparent 28%), radial-gradient(circle at 85% 85%, var(--primary) 0%, transparent 24%)",
-          filter: "blur(90px)",
-        }}
-      />
-
-      <header className="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-between">
+    <div className="flex min-h-dvh md:h-dvh md:overflow-hidden flex-col justify-between bg-background text-foreground px-5 py-5 sm:px-10 sm:py-6">
+      <header className="mx-auto flex w-full max-w-4xl items-center justify-between">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 rounded-full border border-border bg-card/80 px-3.5 py-1.5 text-sm font-medium text-foreground backdrop-blur transition-colors hover:bg-accent"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
         >
           <ArrowLeft className="h-4 w-4" />
-          Back to Portal
+          Back
         </Link>
         <ThemeToggle />
       </header>
 
-      <main className="relative z-10 mx-auto flex w-full max-w-md flex-col justify-center py-4">
-        <div className="rounded-2xl border border-border bg-card/95 p-6 shadow-xl backdrop-blur sm:p-8">
-          <div className="mb-6 space-y-1.5">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
-              <Sparkles className="h-3.5 w-3.5" />
-              Demo Authentication
-            </div>
-            <h1 className="font-serif text-2xl font-bold tracking-tight text-foreground">
-              {isLogin ? "Welcome back" : "Create your account"}
-            </h1>
-            <p className="text-sm text-muted-foreground">
-              {isLogin
-                ? "Sign in to unlock Mock Interview with AI and Job Application Tracker."
-                : "Register with demo local storage to access protected workspace tools."}
-            </p>
-          </div>
+      <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-4">
+        <div className="rounded-lg border border-border bg-card p-6 shadow-xs sm:p-7">
+          <h1 className="font-serif text-2xl font-bold tracking-tight text-foreground">
+            {isLogin ? "Sign in" : "Create account"}
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {isLogin
+              ? "Enter your credentials to continue."
+              : "Register an account to get started."}
+          </p>
 
           {reason === "auth-required" && (
-            <div className="mb-4 flex items-start gap-2.5 rounded-lg border border-primary/30 bg-primary/10 px-3.5 py-2.5 text-xs text-foreground">
-              <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
-              <span>
-                Login required to access{" "}
-                <strong>Mock Interview with AI</strong> and{" "}
-                <strong>Job Application Tracker</strong>.
-              </span>
-            </div>
+            <p className="mt-4 rounded-md border border-border bg-muted/60 px-3 py-2 text-xs text-muted-foreground">
+              Please sign in to access Mock Interview with AI and Job
+              Application Tracker.
+            </p>
           )}
 
           {error && (
             <div
               role="alert"
-              className="mb-4 rounded-lg border border-destructive/40 bg-destructive/10 px-3.5 py-2.5 text-xs font-medium text-destructive"
+              className="mt-4 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs font-medium text-destructive"
             >
               {error}
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="mt-5 space-y-4">
             {!isLogin && (
               <div className="space-y-1.5">
                 <label
                   htmlFor="auth-name"
-                  className="text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+                  className="block text-xs font-medium text-foreground"
                 >
-                  Full Name
+                  Full name
                 </label>
                 <Input
                   id="auth-name"
@@ -156,14 +135,14 @@ export function AuthForm({ mode }: AuthFormProps) {
             <div className="space-y-1.5">
               <label
                 htmlFor="auth-email"
-                className="text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+                className="block text-xs font-medium text-foreground"
               >
                 Email
               </label>
               <Input
                 id="auth-email"
                 type="email"
-                placeholder="demo@interviewqna.dev"
+                placeholder="you@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -173,7 +152,7 @@ export function AuthForm({ mode }: AuthFormProps) {
             <div className="space-y-1.5">
               <label
                 htmlFor="auth-password"
-                className="text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+                className="block text-xs font-medium text-foreground"
               >
                 Password
               </label>
@@ -191,9 +170,9 @@ export function AuthForm({ mode }: AuthFormProps) {
               <div className="space-y-1.5">
                 <label
                   htmlFor="auth-confirm-password"
-                  className="text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+                  className="block text-xs font-medium text-foreground"
                 >
-                  Confirm Password
+                  Confirm password
                 </label>
                 <Input
                   id="auth-confirm-password"
@@ -206,40 +185,33 @@ export function AuthForm({ mode }: AuthFormProps) {
               </div>
             )}
 
-            <Button type="submit" className="w-full cursor-pointer" size="lg">
-              {isLogin ? "Sign In" : "Create Account"}
+            <Button type="submit" className="w-full cursor-pointer">
+              {isLogin ? "Sign in" : "Create account"}
             </Button>
           </form>
 
           {isLogin && demoUser && (
-            <div className="mt-4 rounded-xl border border-dashed border-border bg-muted/50 p-3">
-              <div className="flex items-center justify-between gap-2">
-                <div className="text-xs text-muted-foreground">
-                  <p className="font-semibold text-foreground">Demo Account</p>
-                  <p className="font-mono text-[11px]">
-                    {demoUser.email} / {demoUser.password}
-                  </p>
-                </div>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  onClick={handleFillDemo}
-                  className="cursor-pointer shrink-0"
-                >
-                  Fill Demo
-                </Button>
-              </div>
+            <div className="mt-4 flex items-center justify-between gap-2 border-t border-border pt-4 text-xs text-muted-foreground">
+              <span className="truncate font-mono text-[11px]">
+                {demoUser.email} / {demoUser.password}
+              </span>
+              <button
+                type="button"
+                onClick={handleFillDemo}
+                className="shrink-0 font-medium text-primary hover:underline cursor-pointer"
+              >
+                Use demo
+              </button>
             </div>
           )}
 
           <p className="mt-5 text-center text-xs text-muted-foreground">
             {isLogin ? (
               <>
-                Don&apos;t have an account?{" "}
+                No account?{" "}
                 <Link
                   href="/register"
-                  className="font-semibold text-primary hover:underline"
+                  className="font-medium text-primary hover:underline"
                 >
                   Register
                 </Link>
@@ -249,9 +221,9 @@ export function AuthForm({ mode }: AuthFormProps) {
                 Already have an account?{" "}
                 <Link
                   href="/login"
-                  className="font-semibold text-primary hover:underline"
+                  className="font-medium text-primary hover:underline"
                 >
-                  Sign In
+                  Sign in
                 </Link>
               </>
             )}
@@ -259,8 +231,8 @@ export function AuthForm({ mode }: AuthFormProps) {
         </div>
       </main>
 
-      <footer className="relative z-10 text-center text-xs text-muted-foreground">
-        Frontend demo auth — no backend required
+      <footer className="mx-auto w-full max-w-4xl text-center text-xs text-muted-foreground">
+        &copy; 2026 Interview QnA. All rights reserved.
       </footer>
     </div>
   );
