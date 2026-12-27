@@ -1,0 +1,98 @@
+import type { JobApplication } from "@/data/job-tracker/types";
+
+const DEMO_SEED_BY_USER: Record<string, Omit<JobApplication, "userId">[]> = {
+  "demo-1": [
+    {
+      id: "seed-1",
+      company: "Linear",
+      role: "Frontend Engineer",
+      status: "interview",
+      workMode: "remote",
+      location: "San Francisco, CA",
+      salaryRange: "$160k - $185k",
+      jobUrl: "https://linear.app/careers",
+      appliedDate: "2026-12-12",
+      notes: "Completed initial recruiter call. Technical screen scheduled next week.",
+      createdAt: "2026-12-12T09:30:00.000Z",
+      updatedAt: "2026-12-18T14:00:00.000Z",
+    },
+    {
+      id: "seed-2",
+      company: "Vercel",
+      role: "Fullstack Developer",
+      status: "applied",
+      workMode: "remote",
+      location: "Remote (US/EU)",
+      salaryRange: "$155k - $180k",
+      jobUrl: "https://vercel.com/careers",
+      appliedDate: "2026-12-20",
+      notes: "Submitted via referral.",
+      createdAt: "2026-12-20T11:00:00.000Z",
+      updatedAt: "2026-12-20T11:00:00.000Z",
+    },
+    {
+      id: "seed-3",
+      company: "Stripe",
+      role: "Software Engineer, Dashboard",
+      status: "applied",
+      workMode: "hybrid",
+      location: "Seattle, WA",
+      salaryRange: "$170k - $200k",
+      jobUrl: "https://stripe.com/jobs",
+      appliedDate: "2026-12-22",
+      notes: "Tailored resume for React + TypeScript.",
+      createdAt: "2026-12-22T15:15:00.000Z",
+      updatedAt: "2026-12-22T15:15:00.000Z",
+    },
+    {
+      id: "seed-4",
+      company: "Cloudflare",
+      role: "Systems & UI Engineer",
+      status: "rejected",
+      workMode: "hybrid",
+      location: "Austin, TX",
+      salaryRange: "$145k - $170k",
+      jobUrl: "",
+      appliedDate: "2026-12-02",
+      notes: "Position filled internally.",
+      createdAt: "2026-12-02T10:00:00.000Z",
+      updatedAt: "2026-12-14T16:40:00.000Z",
+    },
+  ],
+  "demo-2": [
+    {
+      id: "seed-5",
+      company: "Anthropic",
+      role: "AI Engineer, Evaluation",
+      status: "interview",
+      workMode: "hybrid",
+      location: "San Francisco, CA",
+      salaryRange: "$210k - $250k",
+      jobUrl: "https://anthropic.com/careers",
+      appliedDate: "2026-12-10",
+      notes: "Preparing system design and LLM evaluation cases.",
+      createdAt: "2026-12-10T10:00:00.000Z",
+      updatedAt: "2026-12-19T12:00:00.000Z",
+    },
+    {
+      id: "seed-6",
+      company: "Hugging Face",
+      role: "ML Platform Engineer",
+      status: "applied",
+      workMode: "remote",
+      location: "Remote",
+      salaryRange: "$160k - $190k",
+      jobUrl: "https://huggingface.co/jobs",
+      appliedDate: "2026-12-21",
+      notes: "Included open-source inference benchmark links.",
+      createdAt: "2026-12-21T08:45:00.000Z",
+      updatedAt: "2026-12-21T08:45:00.000Z",
+    },
+  ],
+};
+
+export function getSeedApplicationsForUser(userId: string): JobApplication[] {
+  const entries = DEMO_SEED_BY_USER[userId];
+  if (!entries) return [];
+  return entries.map((item) => ({ ...item, userId }));
+}

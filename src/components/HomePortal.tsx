@@ -59,6 +59,7 @@ const FEATURES: FeatureItem[] = [
     index: "05",
     title: "Job Application Tracker",
     icon: BriefcaseBusiness,
+    href: "/job-tracker",
     requiresAuth: true,
   },
 ];
@@ -82,13 +83,13 @@ export function HomePortal() {
   }, [devModalFeature]);
 
   const handleFeatureClick = (feature: FeatureItem) => {
-    if (feature.href) {
-      router.push(feature.href);
+    if (feature.requiresAuth && !isAuthenticated) {
+      router.push("/login?reason=auth-required");
       return;
     }
 
-    if (feature.requiresAuth && !isAuthenticated) {
-      router.push("/login?reason=auth-required");
+    if (feature.href) {
+      router.push(feature.href);
       return;
     }
 
