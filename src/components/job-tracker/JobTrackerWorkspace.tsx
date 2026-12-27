@@ -164,27 +164,17 @@ export function JobTrackerWorkspace() {
       {/* Top Header */}
       <header className="border-b border-border bg-card/60">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:gap-4 sm:px-6">
-          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-            <Button
-              asChild
-              variant="ghost"
-              size="sm"
-              className="shrink-0 px-2 text-muted-foreground hover:text-foreground cursor-pointer"
-            >
-              <Link href="/" aria-label="Back to Portal">
-                <ArrowLeft className="h-4 w-4" />
-                <span className="hidden sm:inline">Portal</span>
-              </Link>
-            </Button>
-            <span
-              className="h-4 w-px shrink-0 bg-border"
-              aria-hidden="true"
-            />
-            <h1 className="truncate font-serif text-base font-bold tracking-tight text-foreground sm:text-lg">
-              <span className="sm:hidden">Job Tracker</span>
-              <span className="hidden sm:inline">Job Application Tracker</span>
-            </h1>
-          </div>
+          <Button
+            asChild
+            variant="outline"
+            size="sm"
+            className="shrink-0 gap-1.5 bg-background px-2.5 text-foreground cursor-pointer"
+          >
+            <Link href="/" aria-label="Back to Portal">
+              <ArrowLeft className="h-4 w-4" />
+              <span>Portal</span>
+            </Link>
+          </Button>
 
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <ThemeToggle />
@@ -212,6 +202,10 @@ export function JobTrackerWorkspace() {
 
       {/* Main Content */}
       <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-5 px-4 py-6 sm:px-6">
+        <h1 className="font-serif text-3xl font-bold tracking-tight text-foreground">
+          Job Application Tracker
+        </h1>
+
         {/* Toolbar: Search + Filters + View Switcher + Add */}
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-1 flex-col gap-2.5 sm:flex-row sm:items-center">

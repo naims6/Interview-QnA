@@ -39,6 +39,7 @@ const FEATURES: FeatureItem[] = [
     index: "02",
     title: "Story Behind Tech",
     icon: BookOpenText,
+    href: "/stories",
   },
   {
     id: "interview-question",
