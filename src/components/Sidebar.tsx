@@ -75,7 +75,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
               <Home className="w-4 h-4 fill-primary-foreground text-primary-foreground" />
               <span>Career Track</span>
             </Link>
-            <ThemeToggle />
+            <ThemeToggle variant="header" />
           </div>
 
           {/* Career Track Select Box */}

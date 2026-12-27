@@ -7,9 +7,10 @@ import { cn } from "@/lib/utils";
 
 interface ThemeToggleProps {
   className?: string;
+  variant?: "default" | "header";
 }
 
-export function ThemeToggle({ className }: ThemeToggleProps) {
+export function ThemeToggle({ className, variant = "default" }: ThemeToggleProps) {
   const { resolvedTheme, setTheme } = useTheme();
 
   return (
@@ -21,7 +22,10 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
       aria-label="Toggle dark and light mode"
       title="Toggle dark and light mode"
       className={cn(
-        "h-7 w-7 rounded-md text-primary-foreground hover:bg-header-hover hover:text-primary-foreground dark:hover:bg-header-hover cursor-pointer",
+        "h-7 w-7 rounded-md cursor-pointer",
+        variant === "header"
+          ? "text-primary-foreground hover:bg-header-hover hover:text-primary-foreground dark:hover:bg-header-hover"
+          : "text-foreground",
         className
       )}
     >

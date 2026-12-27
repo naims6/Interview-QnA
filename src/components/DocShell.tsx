@@ -32,7 +32,7 @@ export function DocShell({ children }: DocShellProps) {
         <Link href="/" className="font-bold text-[15px]">
           Career Track
         </Link>
-        <ThemeToggle className="ml-auto" />
+        <ThemeToggle variant="header" className="ml-auto" />
       </header>
 
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
