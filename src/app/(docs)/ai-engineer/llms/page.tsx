@@ -3,7 +3,7 @@ import { TechQnAPage } from "@/components/TechQnAPage";
 import { llmsTopic } from "@/data";
 
 export const metadata: Metadata = {
-  title: "LLMs | AI Engineer | Interview QnA",
+  title: "LLMs | AI Engineer | Career Track",
   description: llmsTopic.description,
 };
 

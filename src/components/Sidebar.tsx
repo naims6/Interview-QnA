@@ -66,16 +66,16 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
       >
         {/* Top Blue Header */}
         <div className="bg-header-bg px-4 pt-3.5 pb-4 shrink-0">
-          <div className="relative flex items-center justify-center mb-3">
+          <div className="flex items-center justify-between mb-3">
             <Link
               href={trackHomeHref}
               onClick={onClose}
-              className="flex items-center justify-center gap-1.5 text-primary-foreground font-bold text-[15px] hover:opacity-90"
+              className="flex items-center gap-1.5 text-primary-foreground font-bold text-[15px] hover:opacity-90"
             >
               <Home className="w-4 h-4 fill-primary-foreground text-primary-foreground" />
-              <span>Interview QnA</span>
+              <span>Career Track</span>
             </Link>
-            <ThemeToggle className="absolute right-0" />
+            <ThemeToggle />
           </div>
 
           {/* Career Track Select Box */}

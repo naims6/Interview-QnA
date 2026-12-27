@@ -5,7 +5,7 @@ import { cssTopic, getSectionBySlug } from "@/data";
 const section = getSectionBySlug(cssTopic, "css-fundamentals")!;
 
 export const metadata: Metadata = {
-  title: `${section.name} | CSS | Full Stack | Interview QnA`,
+  title: `${section.name} | CSS | Full Stack | Career Track`,
   description: section.description,
 };
 

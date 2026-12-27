@@ -3,7 +3,7 @@ import { TechQnAPage } from "@/components/TechQnAPage";
 import { dockerTopic } from "@/data";
 
 export const metadata: Metadata = {
-  title: "Docker | DevOps | Interview QnA",
+  title: "Docker | DevOps | Career Track",
   description: dockerTopic.description,
 };
 

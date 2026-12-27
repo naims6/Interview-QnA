@@ -101,7 +101,7 @@ export function HomePortal() {
       {/* Minimal Top Bar */}
       <header className="mx-auto flex w-full max-w-4xl items-center justify-between gap-4">
         <span className="font-serif text-base font-bold tracking-tight text-foreground sm:text-lg">
-          Interview QnA
+          Career Track
         </span>
 
         <div className="flex items-center gap-2">
@@ -187,7 +187,7 @@ export function HomePortal() {
 
       {/* Footer */}
       <footer className="mx-auto w-full max-w-4xl text-center text-xs text-muted-foreground">
-        &copy; 2026 Interview QnA. All rights reserved.
+        &copy; 2026 Career Track. All rights reserved.
       </footer>
 
       {/* Development Mode Modal */}

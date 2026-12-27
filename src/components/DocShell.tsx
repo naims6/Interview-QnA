@@ -2,7 +2,7 @@
 
 import { useState, ReactNode } from "react";
 import Link from "next/link";
-import { Menu } from "lucide-react";
+import { ArrowLeft, Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageNav } from "./PageNav";
 import { Sidebar } from "./Sidebar";
@@ -30,7 +30,7 @@ export function DocShell({ children }: DocShellProps) {
           <Menu className="w-5 h-5" />
         </Button>
         <Link href="/" className="font-bold text-[15px]">
-          Interview QnA
+          Career Track
         </Link>
         <ThemeToggle className="ml-auto" />
       </header>
@@ -40,7 +40,22 @@ export function DocShell({ children }: DocShellProps) {
       {/* Main Content Area: full-height surface with centered reading column */}
       <div className="md:ml-[300px] min-h-screen bg-card flex justify-center">
         <main className="w-full max-w-[820px] min-h-screen px-6 py-8 md:px-12 md:py-10 flex flex-col justify-between">
-          <div>{children}</div>
+          <div>
+            <div className="mb-5">
+              <Button
+                asChild
+                variant="ghost"
+                size="sm"
+                className="-ml-2 px-2 text-muted-foreground hover:text-foreground"
+              >
+                <Link href="/" aria-label="Back to Home">
+                  <ArrowLeft className="h-4 w-4" />
+                  <span>Back to Home</span>
+                </Link>
+              </Button>
+            </div>
+            {children}
+          </div>
           <PageNav />
         </main>
       </div>

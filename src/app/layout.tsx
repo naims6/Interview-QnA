@@ -17,7 +17,7 @@ const robotoSlab = Roboto_Slab({
 });
 
 export const metadata: Metadata = {
-  title: "Interview QnA",
+  title: "Career Track",
   description: "Clean, minimal interview preparation Q&A",
 };
 

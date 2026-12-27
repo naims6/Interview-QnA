@@ -5,7 +5,7 @@ import { getTrackById } from "@/data";
 const track = getTrackById("fullstack");
 
 export const metadata: Metadata = {
-  title: `${track.label} | Interview QnA`,
+  title: `${track.label} | Career Track`,
   description: track.description,
 };
 

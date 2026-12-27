@@ -3,7 +3,7 @@ import { TechQnAPage } from "@/components/TechQnAPage";
 import { htmlTopic } from "@/data";
 
 export const metadata: Metadata = {
-  title: "HTML | Full Stack | Interview QnA",
+  title: "HTML | Full Stack | Career Track",
   description: htmlTopic.description,
 };
 

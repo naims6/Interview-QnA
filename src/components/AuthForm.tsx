@@ -232,7 +232,7 @@ export function AuthForm({ mode }: AuthFormProps) {
       </main>
 
       <footer className="mx-auto w-full max-w-4xl text-center text-xs text-muted-foreground">
-        &copy; 2026 Interview QnA. All rights reserved.
+        &copy; 2026 Career Track. All rights reserved.
       </footer>
     </div>
   );
