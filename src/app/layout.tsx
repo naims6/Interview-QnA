@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Lato, Roboto_Slab } from "next/font/google";
-import { AuthProvider } from "@/context/AuthContext";
+import { AuthProvider } from "@/features/auth/context/AuthContext";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import "./globals.css";
 

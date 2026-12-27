@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { StoryReader } from "@/components/stories/StoryReader";
-import { getStoryBySlug, TECH_STORIES } from "@/data/stories/seed";
+import { StoryReader } from "@/features/stories/components/StoryReader";
+import { getStoryBySlug, TECH_STORIES } from "@/features/stories/data/seed";
 
 export function generateStaticParams() {
   return TECH_STORIES.map((story) => ({ slug: story.slug }));

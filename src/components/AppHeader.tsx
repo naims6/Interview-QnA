@@ -5,8 +5,8 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { UserMenu } from "@/components/UserMenu";
-import { useAuth } from "@/context/AuthContext";
+import { UserMenu } from "@/features/auth/components/UserMenu";
+import { useAuth } from "@/features/auth/context/AuthContext";
 import { cn } from "@/lib/utils";
 
 interface AppHeaderProps {

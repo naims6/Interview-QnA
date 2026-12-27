@@ -2,8 +2,8 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { JobTrackerWorkspace } from "@/components/job-tracker/JobTrackerWorkspace";
-import { useAuth } from "@/context/AuthContext";
+import { JobTrackerWorkspace } from "@/features/job-tracker/components/JobTrackerWorkspace";
+import { useAuth } from "@/features/auth/context/AuthContext";
 
 export default function JobTrackerPage() {
   const router = useRouter();

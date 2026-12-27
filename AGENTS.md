@@ -18,32 +18,30 @@
 
 ```text
 src/
-├── app/                  # Next.js App Router routes & global styles
-│   ├── fullstack/        # Fullstack track routes
-│   ├── devops/           # DevOps track routes
-│   ├── ai-engineer/      # AI Engineer track routes
+├── app/                      # Next.js App Router (thin routing & layouts only)
+│   ├── (auth)/               # Auth route group (/login, /register)
+│   ├── (interview-prep)/     # Interview prep tracks (/fullstack, /devops, /ai-engineer)
+│   ├── job-tracker/          # Job Tracker route
+│   ├── stories/              # Stories routes
+│   ├── about/, privacy/, terms/
 │   ├── globals.css
 │   ├── layout.tsx
 │   └── page.tsx
-├── components/           # Shared domain & layout components
-│   ├── ui/               # Reusable UI primitives (shadcn/Radix)
-│   ├── DocShell.tsx
-│   ├── Sidebar.tsx
-│   ├── Breadcrumb.tsx
-│   ├── CareerOverviewPage.tsx
-│   ├── TechOverviewPage.tsx
-│   ├── TechQnAPage.tsx
-│   ├── PageNav.tsx
+├── features/                 # Feature-based modules (components, hooks, data, lib)
+│   ├── auth/                 # AuthForm, UserMenu, AuthContext, demo-users
+│   ├── interview-prep/       # TrackShell, Sidebar, Breadcrumb, PageNav, Q&A pages & data/
+│   ├── job-tracker/          # JobTrackerWorkspace, dialogs, useJobApplications, storage, data/
+│   └── stories/              # StoriesHub, StoryCard, StoryReader, data/
+├── components/               # Truly shared app-wide UI & layout
+│   ├── ui/                   # Reusable UI primitives (shadcn/Radix)
+│   ├── AppHeader.tsx
+│   ├── Footer.tsx
+│   ├── HomePortal.tsx
+│   ├── InfoPageShell.tsx
 │   ├── ThemeProvider.tsx
 │   └── ThemeToggle.tsx
-├── data/                 # Typed Q&A content & registries
-│   ├── types.ts          # Shared interfaces (CareerTrack, TechTopic, QuestionItem, etc.)
-│   ├── index.ts          # Central data exports & lookup helpers
-│   ├── fullstack/
-│   ├── devops/
-│   └── ai-engineer/
 └── lib/
-    └── utils.ts          # Shared helpers (e.g., `cn`)
+    └── utils.ts              # Shared helpers (e.g., `cn`)
 ```
 
 ---
@@ -53,7 +51,7 @@ src/
 ### Code Reusability & DRY
 
 - **Reuse before creating:** Check `src/components/`, `src/components/ui/`, `src/lib/utils.ts`, and `src/data/` before writing new components or utilities.
-- **No duplicated track logic:** Route pages under `src/app/<track>/` should share layout and rendering components (`DocShell`, `CareerOverviewPage`, `TechOverviewPage`, `TechQnAPage`) and differ only by data/configuration.
+- **No duplicated track logic:** Route pages under `src/app/(interview-prep)/<track>/` should share layout and rendering components (`TrackShell`, `CareerOverviewPage`, `TechOverviewPage`, `TechQnAPage`) and differ only by data/configuration.
 - **Extract shared helpers:** If logic or UI patterns appear in two or more places, extract a parameterized helper or component rather than copy-pasting.
 
 ### Component & Architecture Design
@@ -65,7 +63,7 @@ src/
 
 - **Strict typing:** Never use `any` or `@ts-ignore` to silence type errors. Use `unknown` with proper narrowing when needed.
 - **TSConfig integrity:** Do not add deprecated `"esModuleInterop": true` to `tsconfig.json`.
-- **Single source of truth for types:** Define and extend shared content schemas (`CareerTrackId`, `TechTopic`, `TechSection`, `QuestionItem`, `AnswerBlock`) in `src/data/types.ts`.
+- **Single source of truth for types:** Define and extend shared content schemas (`CareerTrackId`, `TechTopic`, `TechSection`, `QuestionItem`, `AnswerBlock`) in `src/features/interview-prep/data/types.ts`.
 - **Consistent imports:** Always use the `@/` alias for cross-directory imports inside `src/`.
 
 ### Styling & UI Consistency
@@ -77,7 +75,7 @@ src/
 
 ### Content & Routing Conventions
 
-- **Adding Q&A content:** Place new topic data under `src/data/<track>/`, conform strictly to `TechTopic` / `TechSection` / `QuestionItem`, and register it in `src/data/index.ts`.
+- **Adding Q&A content:** Place new topic data under `src/features/interview-prep/data/<track>/`, conform strictly to `TechTopic` / `TechSection` / `QuestionItem`, and register it in `src/features/interview-prep/data/index.ts`.
 - **Unique identifiers:** Keep `slug` values URL-safe (kebab-case) and ensure every `QuestionItem.id` is unique within its topic/section.
 
 ---

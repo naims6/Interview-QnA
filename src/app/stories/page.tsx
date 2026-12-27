@@ -1,4 +1,4 @@
-import { StoriesHub } from "@/components/stories/StoriesHub";
+import { StoriesHub } from "@/features/stories/components/StoriesHub";
 
 export const metadata = {
   title: "Story Behind Tech | Career Track",
