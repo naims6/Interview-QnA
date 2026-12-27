@@ -10,13 +10,13 @@ import {
   BriefcaseBusiness,
   Compass,
   Lock,
-  LogOut,
   MessageSquareCode,
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Footer } from "@/components/Footer";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { UserMenu } from "@/components/UserMenu";
 import { useAuth } from "@/context/AuthContext";
 
 interface FeatureItem {
@@ -110,22 +110,7 @@ export function HomePortal() {
           <ThemeToggle />
 
           {!isLoading && isAuthenticated && user ? (
-            <div className="flex items-center gap-2 rounded-md border border-border bg-card px-3 py-1.5">
-              <span className="max-w-[140px] truncate text-xs font-medium text-foreground">
-                {user.name}
-              </span>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-xs"
-                onClick={logout}
-                aria-label="Sign out"
-                title="Sign out"
-                className="text-muted-foreground hover:text-foreground cursor-pointer"
-              >
-                <LogOut className="h-3.5 w-3.5" />
-              </Button>
-            </div>
+            <UserMenu user={user} onLogout={logout} />
           ) : (
             <div className="flex items-center gap-1.5">
               <Button

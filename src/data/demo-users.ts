@@ -4,6 +4,7 @@ export interface DemoUser {
   email: string;
   password: string;
   role: string;
+  avatarUrl?: string;
 }
 
 export type PublicUser = Omit<DemoUser, "password">;

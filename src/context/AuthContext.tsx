@@ -36,6 +36,7 @@ function toPublicUser(user: DemoUser): PublicUser {
     name: user.name,
     email: user.email,
     role: user.role,
+    ...(user.avatarUrl ? { avatarUrl: user.avatarUrl } : {}),
   };
 }
 

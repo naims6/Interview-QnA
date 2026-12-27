@@ -2,9 +2,10 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ArrowLeft, LogOut } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { UserMenu } from "@/components/UserMenu";
 import { useAuth } from "@/context/AuthContext";
 import { cn } from "@/lib/utils";
 
@@ -57,22 +58,7 @@ export function AppHeader({
           <ThemeToggle />
 
           {!isLoading && isAuthenticated && user ? (
-            <div className="flex items-center gap-1.5 rounded-md border border-border bg-card px-2 py-1 sm:gap-2 sm:px-3 sm:py-1.5">
-              <span className="hidden max-w-[120px] truncate text-xs font-medium text-foreground sm:inline">
-                {user.name}
-              </span>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-xs"
-                onClick={logout}
-                aria-label="Sign out"
-                title={`Sign out (${user.name})`}
-                className="cursor-pointer text-muted-foreground hover:text-foreground"
-              >
-                <LogOut className="h-3.5 w-3.5" />
-              </Button>
-            </div>
+            <UserMenu user={user} onLogout={logout} />
           ) : (
             !isLoading && (
               <Button
