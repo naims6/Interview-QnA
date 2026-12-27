@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Footer } from "@/components/Footer";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { useAuth } from "@/context/AuthContext";
 import { DEMO_USERS } from "@/data/demo-users";
@@ -231,9 +232,7 @@ export function AuthForm({ mode }: AuthFormProps) {
         </div>
       </main>
 
-      <footer className="mx-auto w-full max-w-4xl text-center text-xs text-muted-foreground">
-        &copy; 2026 Career Track. All rights reserved.
-      </footer>
+      <Footer />
     </div>
   );
 }

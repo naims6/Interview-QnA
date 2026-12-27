@@ -15,6 +15,7 @@ import {
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Footer } from "@/components/Footer";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { useAuth } from "@/context/AuthContext";
 
@@ -187,9 +188,7 @@ export function HomePortal() {
       </main>
 
       {/* Footer */}
-      <footer className="mx-auto w-full max-w-4xl text-center text-xs text-muted-foreground">
-        &copy; 2026 Career Track. All rights reserved.
-      </footer>
+      <Footer />
 
       {/* Development Mode Modal */}
       {devModalFeature && (
