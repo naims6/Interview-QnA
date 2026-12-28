@@ -29,7 +29,7 @@ export function TrackShell({ children }: TrackShellProps) {
   return (
     <div className="flex min-h-dvh flex-col bg-background text-foreground">
       <AppHeader
-        maxWidthClass="max-w-full"
+        maxWidthClass="max-w-[1440px]"
         sticky
         leadingSlot={
           <Button
@@ -45,23 +45,31 @@ export function TrackShell({ children }: TrackShellProps) {
         }
       />
 
-      <div className="flex w-full flex-1">
-        <Sidebar
-          isOpen={mobileOpen}
-          isCollapsed={desktopCollapsed}
-          onToggleCollapse={() => setDesktopCollapsed((prev) => !prev)}
-          onExpand={() => setDesktopCollapsed(false)}
-          onClose={() => setMobileOpen(false)}
-        />
+      <div className="relative flex w-full flex-1">
+        {!desktopCollapsed && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-0 hidden w-1/2 bg-card md:block"
+          />
+        )}
+        <div className="relative mx-auto flex w-full max-w-[1440px] flex-1">
+          <Sidebar
+            isOpen={mobileOpen}
+            isCollapsed={desktopCollapsed}
+            onToggleCollapse={() => setDesktopCollapsed((prev) => !prev)}
+            onExpand={() => setDesktopCollapsed(false)}
+            onClose={() => setMobileOpen(false)}
+          />
 
-        <main className="flex min-w-0 flex-1 flex-col justify-between px-3 py-5 sm:px-8 sm:py-10">
-          <div className="mx-auto w-full max-w-[780px] has-[[data-qna-layout]]:xl:max-w-[1060px]">
-            {children}
-          </div>
-          <div className="mx-auto w-full max-w-[780px]">
-            <PageNav />
-          </div>
-        </main>
+          <main className="relative flex min-w-0 flex-1 flex-col justify-between bg-background px-3 py-5 sm:px-8 sm:py-10">
+            <div className="mx-auto w-full max-w-[780px] has-[[data-qna-layout]]:xl:max-w-[1060px]">
+              {children}
+            </div>
+            <div className="mx-auto w-full max-w-[780px]">
+              <PageNav />
+            </div>
+          </main>
+        </div>
       </div>
     </div>
   );

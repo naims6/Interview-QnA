@@ -219,7 +219,7 @@ export function TechQnAPage({
   return (
     <div
       data-qna-layout
-      className="mx-auto flex w-full max-w-[780px] items-start justify-center gap-8 xl:max-w-[1060px]"
+      className="mx-auto flex w-full max-w-[780px] items-start justify-center gap-8 xl:max-w-[1060px] xl:gap-10"
     >
       <article className="min-w-0 w-full max-w-[780px]">
       <Breadcrumb

@@ -1,7 +1,12 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { Check, PanelRightClose, PanelRightOpen } from "lucide-react";
+import {
+  AlignLeft,
+  Check,
+  PanelRightClose,
+  PanelRightOpen,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   QuestionItem,
@@ -73,7 +78,7 @@ export function QuestionMinimap({
     return (
       <aside
         aria-label="Question minimap"
-        className="hidden xl:flex xl:w-10 xl:shrink-0 sticky top-20 flex-col items-center gap-2.5 rounded-lg border border-border bg-card p-1.5 shadow-xs"
+        className="hidden xl:flex xl:w-9 xl:shrink-0 sticky top-24 flex-col items-center gap-2.5 pt-1"
       >
         <Button
           type="button"
@@ -89,14 +94,14 @@ export function QuestionMinimap({
         </Button>
 
         <span
-          className="rounded bg-primary/10 px-1 py-0.5 font-mono text-[10px] font-semibold text-primary"
+          className="font-mono text-[10px] font-semibold text-primary"
           title={`Current: Q${startNumber + displayIndex}`}
         >
           Q{startNumber + displayIndex}
         </span>
 
         <div
-          className="h-16 w-1.5 overflow-hidden rounded-full bg-muted"
+          className="h-16 w-1 overflow-hidden rounded-full bg-border"
           title={
             isAuthenticated
               ? `${readCount}/${questions.length} read`
@@ -121,15 +126,16 @@ export function QuestionMinimap({
   return (
     <aside
       aria-label="Question minimap"
-      className="hidden xl:flex xl:w-60 xl:shrink-0 xl:flex-col sticky top-20 max-h-[calc(100dvh-6.5rem)] rounded-lg border border-border bg-card shadow-xs"
+      className="hidden xl:flex xl:w-56 xl:shrink-0 xl:flex-col sticky top-24 max-h-[calc(100dvh-7.5rem)] pt-1"
     >
-      <div className="flex items-center justify-between gap-2 border-b border-border px-3 py-2.5">
-        <div className="flex min-w-0 items-center gap-2">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+      <div className="mb-3 flex items-center justify-between gap-2 pr-1">
+        <div className="flex min-w-0 items-center gap-1.5 text-muted-foreground">
+          <AlignLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span className="text-xs font-medium text-foreground/90">
             On this page
           </span>
           {isAuthenticated && (
-            <span className="rounded-full bg-muted px-1.5 py-0.5 font-mono text-[10px] font-medium text-muted-foreground">
+            <span className="ml-0.5 font-mono text-[10px] text-muted-foreground">
               {readCount}/{questions.length}
             </span>
           )}
@@ -150,7 +156,7 @@ export function QuestionMinimap({
 
       <div
         ref={listRef}
-        className="flex-1 overflow-y-auto p-1.5 space-y-0.5"
+        className="relative flex-1 overflow-y-auto border-l border-border space-y-0.5"
       >
         {questions.map((item, index) => {
           const isActive = item.id === (activeId ?? questions[0]?.id);
@@ -174,25 +180,25 @@ export function QuestionMinimap({
               }}
               aria-current={isActive ? "location" : undefined}
               className={cn(
-                "group flex items-start gap-2 rounded-md border-l-2 px-2 py-1.5 text-xs transition-colors",
+                "group -ml-px flex items-start gap-2 border-l-2 py-1.5 pl-3 pr-1 text-[12.5px] leading-snug transition-colors",
                 isActive
-                  ? "border-primary bg-primary/10 text-foreground font-medium"
-                  : "border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                  ? "border-primary text-primary font-medium"
+                  : "border-transparent text-muted-foreground hover:border-border hover:text-foreground"
               )}
             >
               <span
                 className={cn(
-                  "mt-0.5 shrink-0 rounded px-1 py-0.5 font-mono text-[10px] font-semibold leading-none",
+                  "mt-0.5 shrink-0 font-mono text-[10.5px] font-semibold leading-none",
                   questionRead
-                    ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                    ? "text-emerald-600 dark:text-emerald-400"
                     : isActive
-                      ? "bg-primary/15 text-primary"
-                      : "bg-muted text-muted-foreground group-hover:text-foreground"
+                      ? "text-primary"
+                      : "text-muted-foreground/80 group-hover:text-foreground"
                 )}
               >
                 {qNumber}
               </span>
-              <span className="min-w-0 flex-1 line-clamp-2 leading-snug">
+              <span className="min-w-0 flex-1 line-clamp-2">
                 {stripQuestionPrefix(item.question)}
               </span>
               {questionRead && (

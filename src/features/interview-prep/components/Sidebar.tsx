@@ -148,42 +148,42 @@ export function Sidebar({
         />
       )}
 
+      {isCollapsed && (
+        <div className="fixed left-4 top-[69px] z-20 hidden items-center gap-1 rounded-lg border border-border bg-card/95 p-1 shadow-xs backdrop-blur-xs sm:left-6 md:inline-flex min-[1440px]:left-[calc((100vw-1440px)/2+1.5rem)]">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            onClick={onToggleCollapse}
+            aria-label="Expand sidebar"
+            title="Expand sidebar"
+            className="h-7 w-7 text-muted-foreground hover:text-foreground cursor-pointer"
+          >
+            <PanelLeftOpen className="h-4 w-4" />
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            onClick={handleCollapsedSearchClick}
+            aria-label="Search technologies"
+            title="Search technologies"
+            className="h-7 w-7 text-muted-foreground hover:text-foreground cursor-pointer"
+          >
+            <Search className="h-4 w-4" />
+          </Button>
+        </div>
+      )}
+
       <aside
         className={cn(
           "fixed inset-y-0 left-0 z-50 flex w-[280px] flex-col overflow-x-hidden border-r border-border bg-card transition-transform duration-200 ease-in-out md:static md:z-auto md:sticky md:top-[57px] md:h-[calc(100dvh-57px)] md:shrink-0 md:translate-x-0 md:transition-[width] md:duration-200 md:ease-in-out",
           isOpen ? "translate-x-0" : "-translate-x-full",
           isCollapsed
-            ? "overflow-y-hidden md:w-[52px]"
+            ? "overflow-y-hidden md:w-0 md:border-r-0"
             : "overflow-y-auto md:w-[260px] lg:w-[280px]"
         )}
       >
-        {/* Collapsed Desktop Rail: only Expand + Search icons */}
-        {isCollapsed && (
-          <div className="hidden flex-col items-center gap-2 py-3 md:flex">
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              onClick={onToggleCollapse}
-              aria-label="Expand sidebar"
-              title="Expand sidebar"
-              className="text-muted-foreground hover:text-foreground cursor-pointer"
-            >
-              <PanelLeftOpen className="h-4 w-4" />
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              onClick={handleCollapsedSearchClick}
-              aria-label="Search technologies"
-              title="Search technologies"
-              className="text-muted-foreground hover:text-foreground cursor-pointer"
-            >
-              <Search className="h-4 w-4" />
-            </Button>
-          </div>
-        )}
 
         {/* Expanded Sidebar Content */}
         <div
