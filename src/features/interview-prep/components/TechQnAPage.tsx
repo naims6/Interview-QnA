@@ -219,7 +219,7 @@ export function TechQnAPage({
   return (
     <div
       data-qna-layout
-      className="mx-auto flex w-full max-w-[780px] items-start justify-center gap-8 xl:max-w-[1060px] xl:gap-10"
+      className="mx-auto flex w-full max-w-[780px] items-start justify-start gap-8 xl:max-w-[1060px] xl:gap-10"
     >
       <article className="min-w-0 w-full max-w-[780px]">
       <Breadcrumb
@@ -242,70 +242,18 @@ export function TechQnAPage({
         {description}
       </p>
 
-      {questions.length > 0 && (
-        <nav
-          aria-label="Questions in this section"
-          className="mb-6 rounded-lg border border-border bg-card p-3 sm:mb-8 sm:p-5"
-        >
-          <div className="mb-3 flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-              Questions ({questions.length})
-            </span>
-            {questions.length > 1 && (
-              <Button
-                type="button"
-                variant="link"
-                size="xs"
-                onClick={toggleAll}
-                className="h-auto p-0 text-xs font-medium text-primary hover:text-primary-hover cursor-pointer"
-              >
-                {allOpen ? "Collapse all" : "Expand all"}
-              </Button>
-            )}
-          </div>
-          <ol className="space-y-2 text-sm">
-            {questions.map((item, index) => {
-              const questionRead = isAuthenticated && isRead(item.id);
-
-              return (
-                <li
-                  key={item.id}
-                  className="flex items-start justify-between gap-3"
-                >
-                  <a
-                    href={`#${item.id}`}
-                    onClick={() => handleJumpToQuestion(item.id)}
-                    className="group inline-flex min-w-0 items-start gap-2.5 text-foreground/90 hover:text-primary"
-                  >
-                    <span
-                      className={cn(
-                        "mt-0.5 shrink-0 rounded px-1.5 py-0.5 font-mono text-[11px] font-semibold",
-                        questionRead
-                          ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
-                          : "bg-primary/10 text-primary"
-                      )}
-                    >
-                      Q{startNumber + index}
-                    </span>
-                    <span
-                      className={cn(
-                        "group-hover:underline",
-                        questionRead && "text-muted-foreground"
-                      )}
-                    >
-                      {stripQuestionPrefix(item.question)}
-                    </span>
-                  </a>
-                  <ReadCheckButton
-                    read={questionRead}
-                    onToggle={() => handleToggleRead(item.id)}
-                    className="mt-0.5"
-                  />
-                </li>
-              );
-            })}
-          </ol>
-        </nav>
+      {questions.length > 1 && (
+        <div className="mb-3 flex justify-end">
+          <Button
+            type="button"
+            variant="link"
+            size="xs"
+            onClick={toggleAll}
+            className="h-auto p-0 text-xs font-medium text-primary hover:text-primary-hover cursor-pointer"
+          >
+            {allOpen ? "Collapse all" : "Expand all"}
+          </Button>
+        </div>
       )}
 
       <div className="rounded-lg border border-border bg-card divide-y divide-border overflow-hidden">

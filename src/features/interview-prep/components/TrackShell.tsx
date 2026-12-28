@@ -61,12 +61,12 @@ export function TrackShell({ children }: TrackShellProps) {
             onClose={() => setMobileOpen(false)}
           />
 
-          <main className="relative flex min-w-0 flex-1 flex-col justify-between bg-background px-3 py-5 sm:px-8 sm:py-10">
-            <div className="mx-auto w-full max-w-[780px] has-[[data-qna-layout]]:xl:max-w-[1060px]">
-              {children}
-            </div>
-            <div className="mx-auto w-full max-w-[780px]">
-              <PageNav />
+          <main className="relative flex min-w-0 flex-1 flex-col bg-background px-3 py-5 sm:px-8 sm:py-10">
+            <div className="mx-auto flex w-full max-w-[780px] flex-1 flex-col justify-between has-[[data-qna-layout]]:xl:max-w-[1060px]">
+              <div>{children}</div>
+              <div className="w-full max-w-[780px]">
+                <PageNav />
+              </div>
             </div>
           </main>
         </div>
