@@ -1,13 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowRight, Check, Pencil, Plus, Trash2, X } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
 import { Footer } from "@/components/Footer";
 import { AmbientFluidCanvas } from "@/components/home/AmbientFluidCanvas";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
@@ -23,6 +22,7 @@ import {
 import { TRACK_ACCENT_META } from "@/features/roadmap/lib/node-theme";
 import { cn } from "@/lib/utils";
 import { CreateRoadmapDialog } from "./CreateRoadmapDialog";
+import { DeleteRoadmapDialog } from "./DeleteRoadmapDialog";
 
 export function RoadmapHub() {
   const router = useRouter();
@@ -35,6 +35,15 @@ export function RoadmapHub() {
   const [createOpen, setCreateOpen] = useState(false);
   const [editingRoadmap, setEditingRoadmap] =
     useState<CustomRoadmapTrack | null>(null);
+  const [deletingRoadmap, setDeletingRoadmap] =
+    useState<CustomRoadmapTrack | null>(null);
+  const [deletedNotice, setDeletedNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!deletedNotice) return;
+    const timer = window.setTimeout(() => setDeletedNotice(null), 3200);
+    return () => window.clearTimeout(timer);
+  }, [deletedNotice]);
 
   const handleOpenCreate = () => {
     if (!isAuthenticated) {
@@ -64,11 +73,14 @@ export function RoadmapHub() {
       <div className="relative z-10 flex min-h-dvh flex-col">
         <AppHeader sticky />
 
-        <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col justify-center px-4 py-10 sm:px-6">
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-              Roadmaps
-            </h1>
+        <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-4 py-8 sm:px-6 sm:py-12">
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+            <div className="space-y-1">
+              <h1 className="text-2xl font-bold tracking-tight">Roadmaps</h1>
+              <p className="text-sm text-muted-foreground">
+                Follow a curated career track or build your own learning path.
+              </p>
+            </div>
 
             <Button
               type="button"
@@ -82,13 +94,13 @@ export function RoadmapHub() {
           </div>
 
           {/* User-created custom roadmaps first */}
-          <section className="mb-10">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-lg font-semibold tracking-tight">
+          <section className="mb-8">
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="text-sm font-medium text-muted-foreground">
                 My Custom Roadmaps
               </h2>
               {customRoadmaps.length > 0 && (
-                <span className="text-xs text-muted-foreground">
+                <span className="text-xs tabular-nums text-muted-foreground">
                   {customRoadmaps.length}{" "}
                   {customRoadmaps.length === 1 ? "roadmap" : "roadmaps"}
                 </span>
@@ -99,16 +111,15 @@ export function RoadmapHub() {
               <Card
                 onMouseEnter={() => setIsCardHovered(true)}
                 onMouseLeave={() => setIsCardHovered(false)}
-                className="border-dashed border-border bg-card/70 backdrop-blur-sm"
+                className="border-dashed border-border/80 bg-card/60 py-0 backdrop-blur-sm"
               >
-                <CardContent className="flex flex-col items-start justify-between gap-4 p-5 sm:flex-row sm:items-center">
-                  <div className="space-y-1">
+                <CardContent className="flex flex-col items-start justify-between gap-3 px-4 py-3.5 sm:flex-row sm:items-center">
+                  <div className="space-y-0.5">
                     <p className="text-sm font-medium">
                       Build your own learning path
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      Create a custom roadmap like &ldquo;2027&rdquo; or
-                      &ldquo;My Full Stack&rdquo;, add nodes, and track your
+                      Create a custom roadmap, add topics, and track your
                       progress.
                     </p>
                   </div>
@@ -119,13 +130,13 @@ export function RoadmapHub() {
                     onClick={handleOpenCreate}
                     className="shrink-0 cursor-pointer"
                   >
-                    <Plus className="mr-1.5 h-4 w-4" aria-hidden="true" />
+                    <Plus className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
                     New Roadmap
                   </Button>
                 </CardContent>
               </Card>
             ) : (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 {customRoadmaps.map((track) => {
                   const accent = TRACK_ACCENT_META[track.accent];
                   const progress = getTrackProgress(track, isNodeLearned);
@@ -135,65 +146,50 @@ export function RoadmapHub() {
                       key={track.id}
                       onMouseEnter={() => setIsCardHovered(true)}
                       onMouseLeave={() => setIsCardHovered(false)}
-                      className="group relative h-full border-border bg-card/80 backdrop-blur-sm transition-all duration-150 hover:-translate-y-0.5 hover:border-foreground/30 hover:shadow-sm"
+                      className="group relative h-full border-border/80 bg-card/85 py-0 backdrop-blur-sm transition-colors duration-150 hover:border-foreground/25 hover:bg-card focus-within:ring-2 focus-within:ring-ring"
                     >
-                      <CardContent className="flex h-full flex-col justify-between gap-5 p-5">
-                        <div className="space-y-2">
-                          <div className="flex items-start justify-between gap-2">
-                            <Link
-                              href={`/roadmap/custom/${track.id}`}
-                              className="flex min-w-0 flex-1 items-center gap-2 focus-visible:outline-none"
+                      <CardContent className="flex h-full flex-col justify-between gap-3.5 p-4">
+                        <div className="flex items-center justify-between gap-2">
+                          <Link
+                            href={`/roadmap/custom/${track.id}`}
+                            className="flex min-w-0 flex-1 items-center gap-2 focus:outline-none after:absolute after:inset-0 after:rounded-xl"
+                          >
+                            <span
+                              className={cn(
+                                "h-2 w-2 shrink-0 rounded-full",
+                                accent.dotClass
+                              )}
+                            />
+                            <h3 className="truncate text-sm font-semibold tracking-tight">
+                              {track.title}
+                            </h3>
+                          </Link>
+
+                          <div className="relative z-10 flex shrink-0 items-center gap-0.5">
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon-xs"
+                              aria-label={`Rename ${track.title}`}
+                              onClick={() => setEditingRoadmap(track)}
+                              className="cursor-pointer text-muted-foreground hover:text-foreground"
                             >
-                              <span
-                                className={cn(
-                                  "h-2 w-2 shrink-0 rounded-full",
-                                  accent.dotClass
-                                )}
-                              />
-                              <h3 className="truncate text-base font-semibold tracking-tight group-hover:underline">
-                                {track.title}
-                              </h3>
-                            </Link>
-
-                            <div className="flex shrink-0 items-center gap-0.5">
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon-xs"
-                                aria-label={`Rename ${track.title}`}
-                                onClick={() => setEditingRoadmap(track)}
-                                className="cursor-pointer text-muted-foreground hover:text-foreground"
-                              >
-                                <Pencil className="h-3.5 w-3.5" />
-                              </Button>
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon-xs"
-                                aria-label={`Delete ${track.title}`}
-                                onClick={() => deleteRoadmap(track.id)}
-                                className="cursor-pointer text-muted-foreground hover:text-destructive"
-                              >
-                                <Trash2 className="h-3.5 w-3.5" />
-                              </Button>
-                            </div>
-                          </div>
-
-                          <div className="flex items-center gap-2">
-                            <Badge variant="secondary" className="text-[10px]">
-                              Custom
-                            </Badge>
-                            <span className="text-xs text-muted-foreground">
-                              {track.nodes.length}{" "}
-                              {track.nodes.length === 1 ? "node" : "nodes"}
-                            </span>
+                              <Pencil className="h-3.5 w-3.5" />
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon-xs"
+                              aria-label={`Delete ${track.title}`}
+                              onClick={() => setDeletingRoadmap(track)}
+                              className="cursor-pointer text-muted-foreground hover:text-destructive"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </Button>
                           </div>
                         </div>
 
-                        <Link
-                          href={`/roadmap/custom/${track.id}`}
-                          className="space-y-2 focus-visible:outline-none"
-                        >
+                        <div className="space-y-1.5">
                           <Progress
                             value={progress.percentage}
                             className="h-1.5"
@@ -203,15 +199,9 @@ export function RoadmapHub() {
                             <span>
                               {progress.completed} / {progress.total} learned
                             </span>
-                            <span className="inline-flex items-center gap-1">
-                              {progress.percentage}%
-                              <ArrowRight
-                                className="h-3 w-3 transition-transform duration-150 group-hover:translate-x-0.5"
-                                aria-hidden="true"
-                              />
-                            </span>
+                            <span>{progress.percentage}%</span>
                           </div>
-                        </Link>
+                        </div>
                       </CardContent>
                     </Card>
                   );
@@ -222,11 +212,11 @@ export function RoadmapHub() {
 
           {/* Built-in career roadmaps */}
           <section>
-            <h2 className="mb-4 text-lg font-semibold tracking-tight">
+            <h2 className="mb-3 text-sm font-medium text-muted-foreground">
               Career Roadmaps
             </h2>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               {ROADMAP_TRACKS.map((track) => {
                 const accent = TRACK_ACCENT_META[track.accent];
                 const progress = getTrackProgress(track, isNodeLearned);
@@ -239,27 +229,27 @@ export function RoadmapHub() {
                     onMouseLeave={() => setIsCardHovered(false)}
                     className="group block focus-visible:outline-none"
                   >
-                    <Card className="h-full border-border bg-card/80 backdrop-blur-sm transition-all duration-150 group-hover:-translate-y-0.5 group-hover:border-foreground/30 group-hover:shadow-sm group-focus-visible:ring-2 group-focus-visible:ring-ring">
-                      <CardContent className="flex h-full flex-col justify-between gap-6 p-5">
+                    <Card className="h-full border-border/80 bg-card/85 py-0 backdrop-blur-sm transition-colors duration-150 group-hover:border-foreground/25 group-hover:bg-card group-focus-visible:ring-2 group-focus-visible:ring-ring">
+                      <CardContent className="flex h-full flex-col justify-between gap-3.5 p-4">
                         <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2.5">
+                          <div className="flex min-w-0 items-center gap-2">
                             <span
                               className={cn(
-                                "h-2 w-2 rounded-full",
+                                "h-2 w-2 shrink-0 rounded-full",
                                 accent.dotClass
                               )}
                             />
-                            <h3 className="text-base font-semibold tracking-tight">
+                            <h3 className="truncate text-sm font-semibold tracking-tight">
                               {track.title}
                             </h3>
                           </div>
                           <ArrowRight
-                            className="h-4 w-4 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-foreground"
+                            className="h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-foreground"
                             aria-hidden="true"
                           />
                         </div>
 
-                        <div className="space-y-2">
+                        <div className="space-y-1.5">
                           <Progress
                             value={progress.percentage}
                             className="h-1.5"
@@ -304,6 +294,43 @@ export function RoadmapHub() {
           }
         }}
       />
+
+      <DeleteRoadmapDialog
+        open={Boolean(deletingRoadmap)}
+        roadmapTitle={deletingRoadmap?.title ?? null}
+        onOpenChange={(open) => {
+          if (!open) setDeletingRoadmap(null);
+        }}
+        onConfirm={() => {
+          if (!deletingRoadmap) return;
+          const title = deletingRoadmap.title;
+          deleteRoadmap(deletingRoadmap.id);
+          setDeletedNotice(title);
+        }}
+      />
+
+      {deletedNotice && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed right-4 bottom-4 z-50 flex items-center gap-2.5 rounded-lg border border-border bg-card px-3.5 py-2.5 text-xs text-foreground shadow-md animate-in fade-in slide-in-from-bottom-2 duration-150"
+        >
+          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+            <Check className="h-3 w-3" aria-hidden="true" />
+          </span>
+          <span>
+            Deleted <span className="font-medium">{deletedNotice}</span>
+          </span>
+          <button
+            type="button"
+            aria-label="Dismiss notification"
+            onClick={() => setDeletedNotice(null)}
+            className="ml-1 cursor-pointer rounded-xs text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <X className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        </div>
+      )}
     </div>
   );
 }
