@@ -55,7 +55,9 @@ export function TrackShell({ children }: TrackShellProps) {
         />
 
         <main className="flex min-w-0 flex-1 flex-col justify-between px-3 py-5 sm:px-8 sm:py-10">
-          <div className="mx-auto w-full max-w-[780px]">{children}</div>
+          <div className="mx-auto w-full max-w-[780px] has-[[data-qna-layout]]:xl:max-w-[1060px]">
+            {children}
+          </div>
           <div className="mx-auto w-full max-w-[780px]">
             <PageNav />
           </div>

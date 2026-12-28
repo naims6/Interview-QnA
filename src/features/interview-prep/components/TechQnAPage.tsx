@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -11,11 +11,41 @@ import {
   BreadcrumbItem,
 } from "@/features/interview-prep/components/Breadcrumb";
 import { ReadCheckButton } from "@/features/interview-prep/components/ReadCheckButton";
+import { QuestionMinimap } from "@/features/interview-prep/components/QuestionMinimap";
 import {
   QuestionItem,
   stripQuestionPrefix,
 } from "@/features/interview-prep/data";
 import { cn } from "@/lib/utils";
+
+const MINIMAP_STORAGE_KEY = "interview-qna-minimap-collapsed";
+const minimapListeners = new Set<() => void>();
+
+function subscribeMinimapCollapsed(callback: () => void) {
+  minimapListeners.add(callback);
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === MINIMAP_STORAGE_KEY) {
+      callback();
+    }
+  };
+  window.addEventListener("storage", onStorage);
+  return () => {
+    minimapListeners.delete(callback);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+function getMinimapCollapsedSnapshot() {
+  try {
+    return window.localStorage.getItem(MINIMAP_STORAGE_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
+
+function getMinimapCollapsedServerSnapshot() {
+  return false;
+}
 
 interface TechQnAPageProps {
   title: string;
@@ -40,6 +70,67 @@ export function TechQnAPage({
   const [openIds, setOpenIds] = useState<Set<string>>(
     () => new Set(questions.map((q) => q.id))
   );
+  const [activeId, setActiveId] = useState<string | null>(
+    () => questions[0]?.id ?? null
+  );
+  const minimapCollapsed = useSyncExternalStore(
+    subscribeMinimapCollapsed,
+    getMinimapCollapsedSnapshot,
+    getMinimapCollapsedServerSnapshot
+  );
+
+  const toggleMinimap = () => {
+    try {
+      window.localStorage.setItem(
+        MINIMAP_STORAGE_KEY,
+        String(!minimapCollapsed)
+      );
+    } catch {
+      // Ignore storage access errors
+    }
+    minimapListeners.forEach((listener) => listener());
+  };
+
+  useEffect(() => {
+    if (questions.length === 0) return;
+
+    const elements = questions
+      .map((q) => document.getElementById(q.id))
+      .filter((el): el is HTMLElement => el !== null);
+
+    if (elements.length === 0) return;
+
+    const visibleIds = new Set<string>();
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            visibleIds.add(entry.target.id);
+          } else {
+            visibleIds.delete(entry.target.id);
+          }
+        }
+
+        if (visibleIds.size > 0) {
+          const firstVisible = questions.find((q) => visibleIds.has(q.id));
+          if (firstVisible) {
+            setActiveId(firstVisible.id);
+          }
+        }
+      },
+      {
+        rootMargin: "-84px 0px -60% 0px",
+        threshold: 0,
+      }
+    );
+
+    for (const el of elements) {
+      observer.observe(el);
+    }
+
+    return () => observer.disconnect();
+  }, [questions]);
 
   useEffect(() => {
     const openFromHash = () => {
@@ -101,6 +192,18 @@ export function TechQnAPage({
     });
   };
 
+  const handleMinimapSelect = (id: string) => {
+    handleJumpToQuestion(id);
+    setActiveId(id);
+    window.history.replaceState(null, "", `#${id}`);
+    requestAnimationFrame(() => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+  };
+
   const readCount = isAuthenticated
     ? questions.filter((q) => isRead(q.id)).length
     : 0;
@@ -114,7 +217,11 @@ export function TechQnAPage({
   };
 
   return (
-    <article>
+    <div
+      data-qna-layout
+      className="mx-auto flex w-full max-w-[780px] items-start justify-center gap-8 xl:max-w-[1060px]"
+    >
+      <article className="min-w-0 w-full max-w-[780px]">
       <Breadcrumb
         currentLabel={breadcrumbLabel}
         parents={parents}
@@ -317,5 +424,17 @@ export function TechQnAPage({
         })}
       </div>
     </article>
+
+    <QuestionMinimap
+      questions={questions}
+      startNumber={startNumber}
+      activeId={activeId}
+      isRead={isRead}
+      isAuthenticated={isAuthenticated}
+      onSelectQuestion={handleMinimapSelect}
+      isCollapsed={minimapCollapsed}
+      onToggleCollapse={toggleMinimap}
+    />
+  </div>
   );
 }
