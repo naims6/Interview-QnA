@@ -111,7 +111,7 @@ export function RoadmapHub() {
               <Card
                 onMouseEnter={() => setIsCardHovered(true)}
                 onMouseLeave={() => setIsCardHovered(false)}
-                className="border-dashed border-border/80 bg-card/60 py-0 backdrop-blur-sm"
+                className="border-dashed border-border/80 bg-card/70 py-0 backdrop-blur-md dark:border-border/70 dark:bg-card/65"
               >
                 <CardContent className="flex flex-col items-start justify-between gap-3 px-4 py-3.5 sm:flex-row sm:items-center">
                   <div className="space-y-0.5">
@@ -146,7 +146,7 @@ export function RoadmapHub() {
                       key={track.id}
                       onMouseEnter={() => setIsCardHovered(true)}
                       onMouseLeave={() => setIsCardHovered(false)}
-                      className="group relative h-full border-border/80 bg-card/85 py-0 backdrop-blur-sm transition-colors duration-150 hover:border-foreground/25 hover:bg-card focus-within:ring-2 focus-within:ring-ring"
+                      className="group relative h-full border-border/75 bg-card/80 py-0 shadow-[0_1px_3px_rgba(15,23,42,0.04)] backdrop-blur-md transition-all duration-150 hover:border-primary/35 hover:bg-card/95 hover:shadow-[0_8px_24px_-14px_rgba(15,23,42,0.16)] focus-within:ring-2 focus-within:ring-ring dark:border-border/70 dark:bg-card/75 dark:shadow-[0_1px_3px_rgba(0,0,0,0.25)] dark:hover:border-primary/40 dark:hover:bg-card/90 dark:hover:shadow-[0_8px_24px_-14px_rgba(0,0,0,0.55)]"
                     >
                       <CardContent className="flex h-full flex-col justify-between gap-3.5 p-4">
                         <div className="flex items-center justify-between gap-2">
@@ -229,7 +229,7 @@ export function RoadmapHub() {
                     onMouseLeave={() => setIsCardHovered(false)}
                     className="group block focus-visible:outline-none"
                   >
-                    <Card className="h-full border-border/80 bg-card/85 py-0 backdrop-blur-sm transition-colors duration-150 group-hover:border-foreground/25 group-hover:bg-card group-focus-visible:ring-2 group-focus-visible:ring-ring">
+                    <Card className="h-full border-border/75 bg-card/80 py-0 shadow-[0_1px_3px_rgba(15,23,42,0.04)] backdrop-blur-md transition-all duration-150 group-hover:border-primary/35 group-hover:bg-card/95 group-hover:shadow-[0_8px_24px_-14px_rgba(15,23,42,0.16)] group-focus-visible:ring-2 group-focus-visible:ring-ring dark:border-border/70 dark:bg-card/75 dark:shadow-[0_1px_3px_rgba(0,0,0,0.25)] dark:group-hover:border-primary/40 dark:group-hover:bg-card/90 dark:group-hover:shadow-[0_8px_24px_-14px_rgba(0,0,0,0.55)]">
                       <CardContent className="flex h-full flex-col justify-between gap-3.5 p-4">
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex min-w-0 items-center gap-2">

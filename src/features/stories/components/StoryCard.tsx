@@ -6,19 +6,25 @@ import { cn } from "@/lib/utils";
 
 interface StoryCardProps {
   story: TechStory;
+  onHoverChange?: (hovered: boolean) => void;
 }
 
-export function StoryCard({ story }: StoryCardProps) {
+export function StoryCard({ story, onHoverChange }: StoryCardProps) {
   const isPublished = story.status === "published";
 
   return (
     <Link
       href={`/stories/${story.slug}`}
+      onMouseEnter={() => onHoverChange?.(true)}
+      onMouseLeave={() => onHoverChange?.(false)}
+      onFocus={() => onHoverChange?.(true)}
+      onBlur={() => onHoverChange?.(false)}
       className={cn(
-        "group flex flex-col justify-between rounded-lg border border-border bg-card px-4 py-3.5 transition-all",
+        "group flex flex-col justify-between rounded-xl border border-border/75 bg-card/80 px-4 py-3.5 shadow-[0_1px_3px_rgba(15,23,42,0.04)] backdrop-blur-md transition-all duration-150 dark:border-border/70 dark:bg-card/75 dark:shadow-[0_1px_3px_rgba(0,0,0,0.25)]",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         isPublished
-          ? "hover:border-primary/40 hover:shadow-sm"
-          : "opacity-75 hover:border-border hover:opacity-100"
+          ? "hover:-translate-y-0.5 hover:border-primary/35 hover:bg-card/95 hover:shadow-[0_8px_24px_-14px_rgba(15,23,42,0.16)] dark:hover:border-primary/40 dark:hover:bg-card/90 dark:hover:shadow-[0_8px_24px_-14px_rgba(0,0,0,0.55)]"
+          : "opacity-80 hover:border-border hover:bg-card/90 hover:opacity-100"
       )}
     >
       <div className="flex items-start justify-between gap-2">

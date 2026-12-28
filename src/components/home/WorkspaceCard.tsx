@@ -53,8 +53,8 @@ export function WorkspaceCard({
         animationDelay: `${140 + animationIndex * 55}ms`,
       }}
       className={cn(
-        "home-fade-up group relative flex w-full items-center justify-between gap-4 overflow-hidden rounded-xl border border-border/90 bg-card/90 px-4 py-3.5 text-left backdrop-blur-md transition-all duration-200 ease-out cursor-pointer sm:px-5 sm:py-4",
-        "hover:-translate-y-0.5 hover:border-foreground/25 hover:bg-card hover:shadow-[0_8px_24px_-14px_rgba(0,0,0,0.14)] dark:hover:shadow-[0_8px_24px_-14px_rgba(0,0,0,0.5)]",
+        "home-fade-up group relative flex w-full items-center justify-between gap-4 overflow-hidden rounded-xl border border-border/75 bg-card/80 px-4 py-3.5 text-left shadow-[0_1px_3px_rgba(15,23,42,0.04)] backdrop-blur-md transition-all duration-200 ease-out cursor-pointer sm:px-5 sm:py-4 dark:border-border/70 dark:bg-card/75 dark:shadow-[0_1px_3px_rgba(0,0,0,0.25)]",
+        "hover:-translate-y-0.5 hover:border-primary/35 hover:bg-card/95 hover:shadow-[0_8px_24px_-14px_rgba(15,23,42,0.16)] dark:hover:border-primary/40 dark:hover:bg-card/90 dark:hover:shadow-[0_8px_24px_-14px_rgba(0,0,0,0.55)]",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         "active:translate-y-0 active:scale-[0.995]"
       )}
