@@ -1,0 +1,158 @@
+import type { RoadmapTrack } from "./types";
+
+export const fullstackRoadmap: RoadmapTrack = {
+  id: "fullstack",
+  title: "Full Stack",
+  lastUpdated: "Dec 28, 2026",
+  accent: "sky",
+  nodes: [
+    {
+      id: "fs-html",
+      step: 1,
+      title: "HTML5",
+      subtitle: "Structure & Semantics",
+      iconKey: "code",
+      col: 0,
+      row: 0,
+      description:
+        "Semantic document structure, accessible forms, landmarks, and SEO markup.",
+      topics: [
+        "Semantic HTML5 & accessibility",
+        "Forms, inputs & native validation",
+        "ARIA roles & keyboard navigation",
+        "Meta tags & SEO fundamentals",
+      ],
+      qnaHref: "/fullstack/html",
+    },
+    {
+      id: "fs-css",
+      step: 2,
+      title: "CSS3",
+      subtitle: "Layouts & Styling",
+      iconKey: "palette",
+      col: 1,
+      row: 0,
+      description:
+        "Modern layouts with Flexbox and Grid, responsive breakpoints, and CSS variables.",
+      topics: [
+        "Flexbox & CSS Grid layouts",
+        "Responsive design & CSS variables",
+        "Specificity, cascade & box model",
+        "Animations & Tailwind CSS",
+      ],
+      qnaHref: "/fullstack/css",
+    },
+    {
+      id: "fs-js",
+      step: 3,
+      title: "JavaScript",
+      subtitle: "ES6+, Async & DOM",
+      iconKey: "braces",
+      col: 2,
+      row: 0,
+      description:
+        "Core JavaScript mechanics: closures, event loop, Promises, and DOM APIs.",
+      topics: [
+        "Closures, scope & hoisting",
+        "Event loop & microtasks",
+        "Promises, async/await & fetch",
+        "DOM manipulation & events",
+      ],
+      qnaHref: "/fullstack/javascript",
+    },
+    {
+      id: "fs-ts",
+      step: 4,
+      title: "TypeScript",
+      subtitle: "Static Type Safety",
+      iconKey: "shield",
+      col: 3,
+      row: 0,
+      description:
+        "Strict typing with interfaces, union types, generics, and type narrowing.",
+      topics: [
+        "Interfaces, types & unions",
+        "Generics & utility types",
+        "Type narrowing & guards",
+        "Strict tsconfig configuration",
+      ],
+    },
+    {
+      id: "fs-react",
+      step: 5,
+      title: "React & Next.js",
+      subtitle: "UI & App Router",
+      iconKey: "atom",
+      col: 0,
+      row: 1,
+      description:
+        "Component architecture, hooks, Server Components, and Next.js routing.",
+      topics: [
+        "Hooks, state & effects",
+        "Server vs Client Components",
+        "App Router, layouts & caching",
+        "Forms & optimistic updates",
+      ],
+    },
+    {
+      id: "fs-node",
+      step: 6,
+      title: "Node.js & APIs",
+      subtitle: "REST, Auth & Validation",
+      iconKey: "server",
+      col: 1,
+      row: 1,
+      description:
+        "HTTP APIs, middleware, schema validation, and session/JWT authentication.",
+      topics: [
+        "REST routing & status codes",
+        "JWT, cookies & OAuth flows",
+        "Middleware & error handling",
+        "Rate limiting & input validation",
+      ],
+    },
+    {
+      id: "fs-postgres",
+      step: 7,
+      title: "PostgreSQL",
+      subtitle: "Schemas & Indexes",
+      iconKey: "database",
+      col: 2,
+      row: 1,
+      description:
+        "Relational modeling, SQL joins, indexing strategies, and migrations.",
+      topics: [
+        "Normalization & foreign keys",
+        "Joins, aggregations & CTEs",
+        "B-tree indexes & EXPLAIN",
+        "Transactions & migrations",
+      ],
+    },
+    {
+      id: "fs-docker",
+      step: 8,
+      title: "Docker & Deploy",
+      subtitle: "Containers & CI/CD",
+      iconKey: "cloud",
+      col: 3,
+      row: 1,
+      description:
+        "Containerizing services, automated CI/CD pipelines, and production monitoring.",
+      topics: [
+        "Multi-stage Dockerfiles",
+        "GitHub Actions CI/CD",
+        "Reverse proxies & HTTPS",
+        "Logs, metrics & error tracking",
+      ],
+    },
+  ],
+  edges: [
+    { id: "e-fs-1", from: "fs-html", to: "fs-css" },
+    { id: "e-fs-2", from: "fs-css", to: "fs-js" },
+    { id: "e-fs-3", from: "fs-js", to: "fs-ts" },
+    { id: "e-fs-4", from: "fs-ts", to: "fs-react" },
+    { id: "e-fs-5", from: "fs-react", to: "fs-node" },
+    { id: "e-fs-6", from: "fs-node", to: "fs-postgres" },
+    { id: "e-fs-7", from: "fs-postgres", to: "fs-docker" },
+  ],
+};

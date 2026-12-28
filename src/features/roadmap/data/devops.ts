@@ -1,0 +1,156 @@
+import type { RoadmapTrack } from "./types";
+
+export const devopsRoadmap: RoadmapTrack = {
+  id: "devops",
+  title: "DevOps",
+  lastUpdated: "Dec 28, 2026",
+  accent: "amber",
+  nodes: [
+    {
+      id: "do-linux",
+      step: 1,
+      title: "Linux & Shell",
+      subtitle: "Processes & Bash",
+      iconKey: "terminal",
+      col: 0,
+      row: 0,
+      description:
+        "Operating system essentials: process management, systemd, permissions, and Bash.",
+      topics: [
+        "Users, groups & permissions",
+        "systemd services & journalctl",
+        "CPU, memory & disk debugging",
+        "Bash scripting & text pipes",
+      ],
+    },
+    {
+      id: "do-net",
+      step: 2,
+      title: "Networking & DNS",
+      subtitle: "TCP/IP, TLS & Nginx",
+      iconKey: "network",
+      col: 1,
+      row: 0,
+      description:
+        "How traffic flows: DNS resolution, HTTP/TLS, firewalls, and reverse proxies.",
+      topics: [
+        "DNS records & resolution",
+        "TCP/UDP, ports & sockets",
+        "TLS certificates & Nginx",
+        "Subnets, NAT & firewalls",
+      ],
+    },
+    {
+      id: "do-docker",
+      step: 3,
+      title: "Docker",
+      subtitle: "Images & Compose",
+      iconKey: "container",
+      col: 2,
+      row: 0,
+      description:
+        "Multi-stage Dockerfiles, layer caching, networking, and Docker Compose.",
+      topics: [
+        "Dockerfile layers & caching",
+        "Multi-stage minimal images",
+        "Volumes & Compose stacks",
+        "Non-root container security",
+      ],
+      qnaHref: "/devops/docker",
+    },
+    {
+      id: "do-cicd",
+      step: 4,
+      title: "CI/CD Pipelines",
+      subtitle: "Actions & Rollouts",
+      iconKey: "workflow",
+      col: 3,
+      row: 0,
+      description:
+        "Automated build, test, security scan, and zero-downtime deployments.",
+      topics: [
+        "Workflow triggers & caching",
+        "Container registry publishing",
+        "Blue/green & canary rollouts",
+        "Artifact signing & approvals",
+      ],
+    },
+    {
+      id: "do-k8s",
+      step: 5,
+      title: "Kubernetes",
+      subtitle: "Pods, Services & Helm",
+      iconKey: "layers",
+      col: 0,
+      row: 1,
+      description:
+        "Orchestrating containers with Deployments, Services, Ingress, and Helm.",
+      topics: [
+        "Pods, Deployments & Ingress",
+        "Liveness & readiness probes",
+        "Helm charts & ConfigMaps",
+        "HPA autoscaling & quotas",
+      ],
+    },
+    {
+      id: "do-iac",
+      step: 6,
+      title: "Terraform",
+      subtitle: "Infrastructure as Code",
+      iconKey: "cloud",
+      col: 1,
+      row: 1,
+      description:
+        "Reproducible cloud infrastructure with modules, remote state, and plans.",
+      topics: [
+        "Providers, resources & modules",
+        "Remote state & locking",
+        "Plan/apply & drift detection",
+        "Workspaces & environments",
+      ],
+    },
+    {
+      id: "do-obs",
+      step: 7,
+      title: "Observability",
+      subtitle: "Metrics, Logs & Alerts",
+      iconKey: "activity",
+      col: 2,
+      row: 1,
+      description:
+        "Prometheus metrics, Grafana dashboards, structured logs, and tracing.",
+      topics: [
+        "Golden signals & SLIs/SLOs",
+        "Prometheus & Grafana alerts",
+        "Centralized structured logs",
+        "OpenTelemetry tracing",
+      ],
+    },
+    {
+      id: "do-sec",
+      step: 8,
+      title: "Security & IAM",
+      subtitle: "Vault, RBAC & Scans",
+      iconKey: "shield",
+      col: 3,
+      row: 1,
+      description:
+        "Hardening clusters, managing secrets, RBAC, and image vulnerability scanning.",
+      topics: [
+        "IAM least-privilege roles",
+        "Secrets rotation & KMS/Vault",
+        "Trivy / SBOM image scanning",
+        "Kubernetes RBAC & policies",
+      ],
+    },
+  ],
+  edges: [
+    { id: "e-do-1", from: "do-linux", to: "do-net" },
+    { id: "e-do-2", from: "do-net", to: "do-docker" },
+    { id: "e-do-3", from: "do-docker", to: "do-cicd" },
+    { id: "e-do-4", from: "do-cicd", to: "do-k8s" },
+    { id: "e-do-5", from: "do-k8s", to: "do-iac" },
+    { id: "e-do-6", from: "do-iac", to: "do-obs" },
+    { id: "e-do-7", from: "do-obs", to: "do-sec" },
+  ],
+};

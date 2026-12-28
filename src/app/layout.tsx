@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Lato, Roboto_Slab } from "next/font/google";
 import { AuthProvider } from "@/features/auth/context/AuthContext";
 import { ReadProgressProvider } from "@/features/interview-prep/context/ReadProgressContext";
+import { RoadmapProgressProvider } from "@/features/roadmap/context/RoadmapProgressContext";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import "./globals.css";
 
@@ -41,7 +42,9 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <AuthProvider>
-            <ReadProgressProvider>{children}</ReadProgressProvider>
+            <ReadProgressProvider>
+              <RoadmapProgressProvider>{children}</RoadmapProgressProvider>
+            </ReadProgressProvider>
           </AuthProvider>
         </ThemeProvider>
       </body>

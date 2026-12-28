@@ -1,0 +1,156 @@
+import type { RoadmapTrack } from "./types";
+
+export const aiEngineerRoadmap: RoadmapTrack = {
+  id: "ai-engineer",
+  title: "AI Engineer",
+  lastUpdated: "Dec 28, 2026",
+  accent: "violet",
+  nodes: [
+    {
+      id: "ai-python",
+      step: 1,
+      title: "Python",
+      subtitle: "Typing & Async I/O",
+      iconKey: "code",
+      col: 0,
+      row: 0,
+      description:
+        "Modern Python with type hints, async concurrency, and clean packaging.",
+      topics: [
+        "Type hints & dataclasses",
+        "asyncio & concurrent API calls",
+        "Pydantic v2 validation",
+        "uv & virtual environments",
+      ],
+    },
+    {
+      id: "ai-fastapi",
+      step: 2,
+      title: "FastAPI",
+      subtitle: "Streaming & Services",
+      iconKey: "server",
+      col: 1,
+      row: 0,
+      description:
+        "Production AI backends with SSE streaming, background tasks, and OpenAPI.",
+      topics: [
+        "Async route handlers & DI",
+        "Server-Sent Events streaming",
+        "Request validation & timeouts",
+        "Rate limiting & auth",
+      ],
+    },
+    {
+      id: "ai-llm",
+      step: 3,
+      title: "LLM APIs",
+      subtitle: "Prompts & Tool Calling",
+      iconKey: "sparkles",
+      col: 2,
+      row: 0,
+      description:
+        "Foundation model workflows: system prompts, structured JSON, and function calling.",
+      topics: [
+        "System prompts & few-shot",
+        "Structured JSON outputs",
+        "Function / tool calling",
+        "Token budgets & sampling",
+      ],
+      qnaHref: "/ai-engineer/llms",
+    },
+    {
+      id: "ai-embeddings",
+      step: 4,
+      title: "Embeddings",
+      subtitle: "Vectors & Similarity",
+      iconKey: "cpu",
+      col: 3,
+      row: 0,
+      description:
+        "Representing text as dense and sparse vectors for semantic matching.",
+      topics: [
+        "Tokenization & context windows",
+        "Dense vs sparse embeddings",
+        "Cosine similarity & dot product",
+        "Matryoshka & dimension tradeoffs",
+      ],
+    },
+    {
+      id: "ai-vectordb",
+      step: 5,
+      title: "Vector Databases",
+      subtitle: "pgvector & Qdrant",
+      iconKey: "database",
+      col: 0,
+      row: 1,
+      description:
+        "Indexing and querying high-dimensional vectors with metadata filters.",
+      topics: [
+        "HNSW vs IVF index tradeoffs",
+        "Metadata pre/post-filtering",
+        "pgvector & Qdrant setup",
+        "Incremental indexing & sync",
+      ],
+    },
+    {
+      id: "ai-rag",
+      step: 6,
+      title: "RAG Pipelines",
+      subtitle: "Chunking & Reranking",
+      iconKey: "search",
+      col: 1,
+      row: 1,
+      description:
+        "Document parsing, chunking, hybrid search, reranking, and grounded citations.",
+      topics: [
+        "Chunking & overlap strategies",
+        "Hybrid BM25 + vector search",
+        "Cross-encoder reranking",
+        "Citations & grounding checks",
+      ],
+    },
+    {
+      id: "ai-agents",
+      step: 7,
+      title: "AI Agents",
+      subtitle: "Tool Loops & Memory",
+      iconKey: "bot",
+      col: 2,
+      row: 1,
+      description:
+        "Bounded agent workflows with state, tool execution, and human-in-the-loop.",
+      topics: [
+        "State-machine tool loops",
+        "Short & long-term memory",
+        "MCP & tool integrations",
+        "Guardrails & max-step limits",
+      ],
+    },
+    {
+      id: "ai-evals",
+      step: 8,
+      title: "Evals & LLMOps",
+      subtitle: "Benchmarks & Tracing",
+      iconKey: "gauge",
+      col: 3,
+      row: 1,
+      description:
+        "Golden test sets, automated evals, latency/cost tracing, and prompt safety.",
+      topics: [
+        "Golden datasets & assertions",
+        "LLM-as-a-judge rubrics",
+        "Trace logging & cost tracking",
+        "Prompt injection defenses",
+      ],
+    },
+  ],
+  edges: [
+    { id: "e-ai-1", from: "ai-python", to: "ai-fastapi" },
+    { id: "e-ai-2", from: "ai-fastapi", to: "ai-llm" },
+    { id: "e-ai-3", from: "ai-llm", to: "ai-embeddings" },
+    { id: "e-ai-4", from: "ai-embeddings", to: "ai-vectordb" },
+    { id: "e-ai-5", from: "ai-vectordb", to: "ai-rag" },
+    { id: "e-ai-6", from: "ai-rag", to: "ai-agents" },
+    { id: "e-ai-7", from: "ai-agents", to: "ai-evals" },
+  ],
+};

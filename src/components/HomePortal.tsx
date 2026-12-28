@@ -36,6 +36,7 @@ const FEATURES: WorkspaceFeatureItem[] = [
     index: "01",
     title: "Roadmap",
     icon: Compass,
+    href: "/roadmap",
   },
   {
     id: "story-behind-tech",
