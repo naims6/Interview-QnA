@@ -13,13 +13,15 @@ interface InfoPageShellProps {
  */
 export function InfoPageShell({ title, children }: InfoPageShellProps) {
   return (
-    <div className="flex min-h-screen flex-col justify-between bg-background px-6 py-8 md:px-12 md:py-10">
-      <header className="mx-auto flex w-full max-w-4xl items-center justify-between">
-        <BrandLogo />
-        <ThemeToggle />
-      </header>
+    <div className="flex min-h-screen flex-col justify-between bg-background">
+      <div className="px-6 pt-8 md:px-12 md:pt-10">
+        <header className="mx-auto flex w-full max-w-4xl items-center justify-between">
+          <BrandLogo />
+          <ThemeToggle />
+        </header>
+      </div>
 
-      <main className="mx-auto my-12 w-full max-w-2xl flex-1">
+      <main className="mx-auto my-12 w-full max-w-2xl flex-1 px-6 md:px-12">
         <h1 className="font-serif text-3xl font-bold tracking-tight text-foreground">
           {title}
         </h1>

@@ -94,9 +94,10 @@ export function HomePortal() {
     <div className="relative flex min-h-dvh flex-col justify-between overflow-x-hidden text-foreground">
       <AmbientFluidCanvas isFocused={isCardHovered} />
 
-      <div className="relative z-10 flex min-h-dvh flex-col justify-between px-5 py-5 sm:px-10 sm:py-6">
+      <div className="relative z-10 flex min-h-dvh flex-col justify-between">
         {/* Minimal Top Bar */}
-        <header className="home-fade-up mx-auto flex w-full max-w-4xl items-center justify-between gap-4">
+        <div className="px-5 pt-5 sm:px-10 sm:pt-6">
+          <header className="home-fade-up mx-auto flex w-full max-w-4xl items-center justify-between gap-4">
           <BrandLogo priority />
 
           <div className="flex items-center gap-2">
@@ -121,9 +122,10 @@ export function HomePortal() {
             )}
           </div>
         </header>
+        </div>
 
         {/* Centerpiece */}
-        <main className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center py-8">
+        <main className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center px-5 py-8 sm:px-10">
           <div
             className="home-fade-up mb-6 space-y-1.5"
             style={{ animationDelay: "70ms" }}

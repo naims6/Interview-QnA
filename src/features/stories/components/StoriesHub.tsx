@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Search, X } from "lucide-react";
+import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { StoriesHeader } from "@/features/stories/components/StoriesHeader";
@@ -36,10 +37,10 @@ export function StoriesHub() {
   const hasFilters = Boolean(searchQuery.trim()) || categoryFilter !== "All";
 
   return (
-    <div className="min-h-dvh bg-background text-foreground">
+    <div className="flex min-h-dvh flex-col bg-background text-foreground">
       <StoriesHeader maxWidthClass="max-w-7xl" />
 
-      <main className="mx-auto max-w-7xl px-5 py-8 sm:px-8 sm:py-10">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-5 py-8 sm:px-8 sm:py-10">
         <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <h1 className="font-serif text-3xl font-bold tracking-tight text-foreground">
             Story Behind Tech
@@ -120,6 +121,8 @@ export function StoriesHub() {
           </div>
         )}
       </main>
+
+      <Footer maxWidthClass="max-w-7xl" />
     </div>
   );
 }

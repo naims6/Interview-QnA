@@ -74,13 +74,15 @@ export function AuthForm({ mode }: AuthFormProps) {
   };
 
   return (
-    <div className="flex min-h-dvh md:h-dvh md:overflow-hidden flex-col justify-between bg-background text-foreground px-5 py-5 sm:px-10 sm:py-6">
-      <header className="mx-auto flex w-full max-w-4xl items-center justify-between">
-        <BrandLogo />
-        <ThemeToggle />
-      </header>
+    <div className="flex min-h-dvh md:h-dvh md:overflow-hidden flex-col justify-between bg-background text-foreground">
+      <div className="px-5 pt-5 sm:px-10 sm:pt-6">
+        <header className="mx-auto flex w-full max-w-4xl items-center justify-between">
+          <BrandLogo />
+          <ThemeToggle />
+        </header>
+      </div>
 
-      <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-4">
+      <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center px-5 py-4 sm:px-10">
         <div className="rounded-lg border border-border bg-card p-6 shadow-xs sm:p-7">
           <h1 className="font-serif text-2xl font-bold tracking-tight text-foreground">
             {isLogin ? "Sign in" : "Create account"}

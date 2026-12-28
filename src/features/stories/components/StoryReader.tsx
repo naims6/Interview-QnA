@@ -7,6 +7,7 @@ import {
   BookOpen,
   Sparkles,
 } from "lucide-react";
+import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { StoriesHeader } from "@/features/stories/components/StoriesHeader";
 import { TECH_STORIES } from "@/features/stories/data/seed";
@@ -28,10 +29,10 @@ export function StoryReader({ story }: StoryReaderProps) {
       : null;
 
   return (
-    <div className="min-h-dvh bg-background text-foreground">
+    <div className="flex min-h-dvh flex-col bg-background text-foreground">
       <StoriesHeader />
 
-      <main className="mx-auto max-w-4xl px-5 py-8 sm:px-8 sm:py-10">
+      <main className="mx-auto w-full max-w-4xl flex-1 px-5 py-8 sm:px-8 sm:py-10">
         {!isPublished ? (
           <section className="rounded-lg border border-border bg-card p-6 sm:p-8">
             <div className="flex flex-wrap items-center gap-2">
@@ -209,6 +210,8 @@ export function StoryReader({ story }: StoryReaderProps) {
           </>
         )}
       </main>
+
+      <Footer />
     </div>
   );
 }

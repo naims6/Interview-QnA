@@ -9,6 +9,7 @@ import {
   X,
 } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
+import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -408,6 +409,8 @@ export function JobTrackerWorkspace() {
           </div>
         )}
       </main>
+
+      <Footer maxWidthClass="max-w-6xl" />
 
       {/* Job Details Modal */}
       <JobDetailDialog

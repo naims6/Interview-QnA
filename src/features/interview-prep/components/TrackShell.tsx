@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Menu } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
+import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { PageNav } from "./PageNav";
 import { Sidebar } from "./Sidebar";
@@ -71,6 +72,8 @@ export function TrackShell({ children }: TrackShellProps) {
           </main>
         </div>
       </div>
+
+      <Footer maxWidthClass="max-w-[1440px]" className="border-t border-border bg-card/40" />
     </div>
   );
 }
