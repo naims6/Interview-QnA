@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { LogOut, User } from "lucide-react";
 import { DropdownMenu } from "radix-ui";
+import { Button } from "@/components/ui/button";
 import type { PublicUser } from "@/features/auth/data/demo-users";
 
 interface UserMenuProps {
@@ -25,17 +27,21 @@ export function UserMenu({ user, onLogout }: UserMenuProps) {
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger asChild>
-        <button
+        <Button
           type="button"
+          variant="outline"
+          size="icon-sm"
           aria-label={`Account menu for ${user.name}`}
           title={user.name}
-          className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-border bg-muted text-xs font-semibold text-foreground transition-colors hover:border-foreground/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className="h-8 w-8 shrink-0 cursor-pointer overflow-hidden rounded-full border-border bg-muted p-0 text-xs font-semibold text-foreground hover:border-foreground/30"
         >
-          {showImage ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
+          {showImage && user.avatarUrl ? (
+            <Image
               src={user.avatarUrl}
               alt={user.name}
+              width={32}
+              height={32}
+              unoptimized
               onError={() => setImageError(true)}
               className="h-full w-full object-cover"
             />
@@ -44,7 +50,7 @@ export function UserMenu({ user, onLogout }: UserMenuProps) {
               {getInitials(user.name)}
             </span>
           )}
-        </button>
+        </Button>
       </DropdownMenu.Trigger>
 
       <DropdownMenu.Portal>

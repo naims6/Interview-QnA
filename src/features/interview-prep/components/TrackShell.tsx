@@ -54,7 +54,7 @@ export function TrackShell({ children }: TrackShellProps) {
           onClose={() => setMobileOpen(false)}
         />
 
-        <main className="flex min-w-0 flex-1 flex-col justify-between px-5 py-8 sm:px-8 sm:py-10">
+        <main className="flex min-w-0 flex-1 flex-col justify-between px-3 py-5 sm:px-8 sm:py-10">
           <div className="mx-auto w-full max-w-[780px]">{children}</div>
           <div className="mx-auto w-full max-w-[780px]">
             <PageNav />

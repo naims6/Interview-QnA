@@ -4,6 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, ChevronDown } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { useAuth } from "@/features/auth/context/AuthContext";
 import { useReadProgress } from "@/features/interview-prep/context/ReadProgressContext";
 import { Breadcrumb } from "@/features/interview-prep/components/Breadcrumb";
@@ -97,13 +99,15 @@ export function TechOverviewPage({ topic }: TechOverviewPageProps) {
           Sections
         </h2>
         {sections.length > 1 && (
-          <button
+          <Button
             type="button"
+            variant="link"
+            size="xs"
             onClick={toggleAll}
-            className="text-xs font-medium text-primary hover:text-primary-hover hover:underline cursor-pointer"
+            className="h-auto p-0 text-xs font-medium text-primary hover:text-primary-hover cursor-pointer"
           >
             {allOpen ? "Collapse all" : "Expand all"}
-          </button>
+          </Button>
         )}
       </div>
 
@@ -121,13 +125,13 @@ export function TechOverviewPage({ topic }: TechOverviewPageProps) {
               key={section.slug}
               className="rounded-lg border border-border bg-card overflow-hidden transition-colors"
             >
-              <div className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5">
+              <div className="flex items-center justify-between gap-2 px-3 py-3 sm:gap-3 sm:px-5 sm:py-3.5">
                 <button
                   type="button"
                   onClick={() => toggleSection(section.slug)}
                   aria-expanded={isOpen}
                   aria-controls={`section-panel-${section.slug}`}
-                  className="flex min-w-0 flex-1 items-center gap-2.5 text-left cursor-pointer group"
+                  className="flex min-w-0 flex-1 items-center gap-2 text-left cursor-pointer group sm:gap-2.5"
                 >
                   <ChevronDown
                     className={cn(
@@ -136,18 +140,21 @@ export function TechOverviewPage({ topic }: TechOverviewPageProps) {
                     )}
                     aria-hidden="true"
                   />
-                  <h3 className="font-serif text-[18px] font-bold text-foreground group-hover:text-primary transition-colors truncate">
+                  <h3 className="font-serif text-[16px] sm:text-[18px] font-bold text-foreground group-hover:text-primary transition-colors truncate">
                     Section {idx + 1}: {section.name}
                   </h3>
-                  <span className="shrink-0 rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
+                  <Badge
+                    variant="secondary"
+                    className="shrink-0 bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground sm:px-2.5 sm:text-xs"
+                  >
                     {isAuthenticated
-                      ? `${sectionReadCount}/${section.questions.length} read`
+                      ? `${sectionReadCount}/${section.questions.length}`
                       : `${section.questions.length} ${
                           section.questions.length === 1
                             ? "question"
                             : "questions"
                         }`}
-                  </span>
+                  </Badge>
                 </button>
 
                 <Link
@@ -162,9 +169,9 @@ export function TechOverviewPage({ topic }: TechOverviewPageProps) {
               {isOpen && (
                 <div
                   id={`section-panel-${section.slug}`}
-                  className="border-t border-border/70 bg-background/40 px-4 py-3.5 sm:px-5"
+                  className="border-t border-border/70 bg-background/40 px-3 py-3 sm:px-5 sm:py-3.5"
                 >
-                  <ol className="space-y-2 text-[15px] leading-[1.55]">
+                  <ol className="space-y-2 text-[14px] sm:text-[15px] leading-[1.55]">
                     {section.questions.map((item, qIdx) => {
                       const questionRead = isAuthenticated && isRead(item.id);
 

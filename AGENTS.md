@@ -70,8 +70,10 @@ src/
 
 - **Tailwind + `cn()`:** Use Tailwind utility classes and the `cn()` helper from `@/lib/utils` for conditional or merged class names.
 - **Theme-aware styling:** Support both light and dark modes (`next-themes`) using semantic CSS/Tailwind theme tokens rather than hardcoded colors.
+- **Next.js `<Image>` only:** Never use raw HTML `<img>` elements; always use `Image` from `next/image` with explicit `width`/`height` (and `unoptimized` when rendering arbitrary user-supplied URLs).
+- **Prefer `shadcn/ui`:** Always use `shadcn` components from `src/components/ui/` (`Button`, `Card`, `Badge`, `Progress`, `Input`, `Select`, `Dialog`, `Textarea`, and install new ones via `npx shadcn@latest add <component>` when needed) instead of raw HTML `<button>`, `<input>`, or custom card/progress/modal markup.
+- **Mobile-first spacing:** Keep horizontal padding compact on small screens (`px-3` on outer shells and `px-3` inside cards, scaling up at `sm:px-5` / `sm:px-8`) and avoid crowding multiple action icons beside long headings on mobile so text never wraps into cramped lines.
 - **Accessibility:** Use semantic HTML and existing Radix/shadcn primitives in `src/components/ui/` for interactive controls, menus, and navigation.
-- **Prefer shadcn/ui:** Always use `shadcn` components from `src/components/ui/` (and install new ones via `npx shadcn@latest add <component>` when needed) instead of raw HTML `<button>`, `<input>`, or custom modal/dialog markup.
 
 ### Content & Routing Conventions
 
