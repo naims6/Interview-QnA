@@ -19,12 +19,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useAuth } from "@/features/auth/context/AuthContext";
+import { useReadProgress } from "@/features/interview-prep/context/ReadProgressContext";
 import {
   CAREER_TRACKS,
   CareerTrackId,
   getTopicsForTrack,
   getTrackForPath,
 } from "@/features/interview-prep/data";
+import { getTopicProgress } from "@/features/interview-prep/data/progress";
 import { cn } from "@/lib/utils";
 
 interface SidebarProps {
@@ -33,6 +36,66 @@ interface SidebarProps {
   onToggleCollapse?: () => void;
   onExpand?: () => void;
   onClose: () => void;
+}
+
+function TopicProgressRing({
+  percentage,
+  read,
+  total,
+}: {
+  percentage: number;
+  read: number;
+  total: number;
+}) {
+  const radius = 6.5;
+  const circumference = 2 * Math.PI * radius;
+  const offset = circumference - (percentage / 100) * circumference;
+  const isComplete = total > 0 && read === total;
+
+  return (
+    <span
+      className="inline-flex shrink-0 items-center justify-center"
+      title={`${read}/${total} read (${percentage}%)`}
+      aria-label={`${percentage}% read`}
+    >
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 18 18"
+        className="-rotate-90"
+        aria-hidden="true"
+      >
+        <circle
+          cx="9"
+          cy="9"
+          r={radius}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.25"
+          className="text-muted-foreground/25"
+        />
+        {percentage > 0 && (
+          <circle
+            cx="9"
+            cy="9"
+            r={radius}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.25"
+            strokeDasharray={circumference}
+            strokeDashoffset={offset}
+            strokeLinecap="round"
+            className={cn(
+              "transition-all duration-300",
+              isComplete
+                ? "text-emerald-500"
+                : "text-primary"
+            )}
+          />
+        )}
+      </svg>
+    </span>
+  );
 }
 
 export function Sidebar({
@@ -44,6 +107,8 @@ export function Sidebar({
 }: SidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const { isAuthenticated } = useAuth();
+  const { readIds } = useReadProgress();
   const [query, setQuery] = useState("");
   const searchInputRef = useRef<HTMLInputElement>(null);
 
@@ -257,13 +322,17 @@ export function Sidebar({
                       Boolean(topic.sections?.length) &&
                       (isWithinTopic || Boolean(normalizedQuery));
 
+                    const topicProgress = isAuthenticated
+                      ? getTopicProgress(topic, readIds)
+                      : null;
+
                     return (
                       <div key={topic.slug}>
                         <Link
                           href={href}
                           onClick={onClose}
                           className={cn(
-                            "block rounded-md px-2.5 py-1.5 text-sm transition-colors",
+                            "flex items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-sm transition-colors",
                             isExactActive
                               ? "bg-primary/10 font-medium text-primary"
                               : isWithinTopic
@@ -271,7 +340,14 @@ export function Sidebar({
                                 : "text-muted-foreground hover:bg-accent/50 hover:text-foreground"
                           )}
                         >
-                          {topic.name}
+                          <span className="truncate">{topic.name}</span>
+                          {topicProgress && (
+                            <TopicProgressRing
+                              percentage={topicProgress.percentage}
+                              read={topicProgress.read}
+                              total={topicProgress.total}
+                            />
+                          )}
                         </Link>
 
                         {showSections && topic.sections && (

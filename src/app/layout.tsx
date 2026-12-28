@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Lato, Roboto_Slab } from "next/font/google";
 import { AuthProvider } from "@/features/auth/context/AuthContext";
+import { ReadProgressProvider } from "@/features/interview-prep/context/ReadProgressContext";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import "./globals.css";
 
@@ -39,7 +40,9 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <AuthProvider>{children}</AuthProvider>
+          <AuthProvider>
+            <ReadProgressProvider>{children}</ReadProgressProvider>
+          </AuthProvider>
         </ThemeProvider>
       </body>
     </html>

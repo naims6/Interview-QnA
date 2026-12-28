@@ -1,11 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { CheckCircle2, ChevronDown } from "lucide-react";
+import { useAuth } from "@/features/auth/context/AuthContext";
+import { useReadProgress } from "@/features/interview-prep/context/ReadProgressContext";
 import {
   Breadcrumb,
   BreadcrumbItem,
 } from "@/features/interview-prep/components/Breadcrumb";
+import { ReadCheckButton } from "@/features/interview-prep/components/ReadCheckButton";
 import {
   QuestionItem,
   stripQuestionPrefix,
@@ -29,6 +33,9 @@ export function TechQnAPage({
   parents,
   startNumber = 1,
 }: TechQnAPageProps) {
+  const router = useRouter();
+  const { isAuthenticated } = useAuth();
+  const { isRead, toggleRead } = useReadProgress();
   const [openIds, setOpenIds] = useState<Set<string>>(
     () => new Set(questions.map((q) => q.id))
   );
@@ -93,14 +100,30 @@ export function TechQnAPage({
     });
   };
 
+  const readCount = isAuthenticated
+    ? questions.filter((q) => isRead(q.id)).length
+    : 0;
+
+  const handleToggleRead = (id: string) => {
+    if (!isAuthenticated) {
+      router.push("/login");
+      return;
+    }
+    toggleRead(id);
+  };
+
   return (
     <article>
       <Breadcrumb
         currentLabel={breadcrumbLabel}
         parents={parents}
-        rightText={`${questions.length} ${
-          questions.length === 1 ? "Question" : "Questions"
-        }`}
+        rightText={
+          isAuthenticated
+            ? `${readCount}/${questions.length} Read`
+            : `${questions.length} ${
+                questions.length === 1 ? "Question" : "Questions"
+              }`
+        }
       />
 
       <h1 className="font-serif text-3xl font-bold tracking-tight text-foreground mb-4">
@@ -131,62 +154,101 @@ export function TechQnAPage({
             )}
           </div>
           <ol className="space-y-2 text-sm">
-            {questions.map((item, index) => (
-              <li key={item.id}>
-                <a
-                  href={`#${item.id}`}
-                  onClick={() => handleJumpToQuestion(item.id)}
-                  className="group inline-flex items-start gap-2.5 text-foreground/90 hover:text-primary"
+            {questions.map((item, index) => {
+              const questionRead = isAuthenticated && isRead(item.id);
+
+              return (
+                <li
+                  key={item.id}
+                  className="flex items-start justify-between gap-3"
                 >
-                  <span className="mt-0.5 shrink-0 rounded bg-primary/10 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-primary">
-                    Q{startNumber + index}
-                  </span>
-                  <span className="group-hover:underline">
-                    {stripQuestionPrefix(item.question)}
-                  </span>
-                </a>
-              </li>
-            ))}
+                  <a
+                    href={`#${item.id}`}
+                    onClick={() => handleJumpToQuestion(item.id)}
+                    className="group inline-flex min-w-0 items-start gap-2.5 text-foreground/90 hover:text-primary"
+                  >
+                    <span
+                      className={cn(
+                        "mt-0.5 shrink-0 rounded px-1.5 py-0.5 font-mono text-[11px] font-semibold",
+                        questionRead
+                          ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                          : "bg-primary/10 text-primary"
+                      )}
+                    >
+                      Q{startNumber + index}
+                    </span>
+                    <span
+                      className={cn(
+                        "group-hover:underline",
+                        questionRead && "text-muted-foreground"
+                      )}
+                    >
+                      {stripQuestionPrefix(item.question)}
+                    </span>
+                  </a>
+                  <ReadCheckButton
+                    read={questionRead}
+                    onToggle={() => handleToggleRead(item.id)}
+                    className="mt-0.5"
+                  />
+                </li>
+              );
+            })}
           </ol>
         </nav>
       )}
 
-      <div className="space-y-3">
+      <div className="rounded-lg border border-border bg-card divide-y divide-border overflow-hidden">
         {questions.map((item, index) => {
           const isOpen = openIds.has(item.id);
+          const questionRead = isAuthenticated && isRead(item.id);
 
           return (
             <section
               key={item.id}
               id={item.id}
               className={cn(
-                "scroll-mt-20 rounded-lg border bg-card transition-colors overflow-hidden",
-                isOpen ? "border-primary/40 shadow-xs" : "border-border"
+                "scroll-mt-20 transition-colors",
+                isOpen && "bg-card"
               )}
             >
-              <button
-                type="button"
-                onClick={() => toggleQuestion(item.id)}
-                aria-expanded={isOpen}
-                aria-controls={`answer-${item.id}`}
-                className="flex w-full items-start justify-between gap-3 px-4 py-4 text-left sm:px-5 cursor-pointer group"
-              >
-                <div className="flex items-start gap-3 min-w-0">
-                  <span className="mt-1 shrink-0 rounded bg-primary/10 px-2 py-0.5 font-mono text-xs font-semibold text-primary">
-                    Q{startNumber + index}
-                  </span>
-                  <h2 className="font-serif text-[18px] sm:text-[19px] font-bold text-foreground leading-snug group-hover:text-primary transition-colors">
-                    {stripQuestionPrefix(item.question)}
-                  </h2>
-                </div>
-                <ChevronDown
-                  className={cn(
-                    "mt-1 h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200",
-                    isOpen ? "rotate-180 text-primary" : "rotate-0"
-                  )}
-                  aria-hidden="true"
+              <div className="flex items-start justify-between gap-3 px-4 py-4 sm:px-5">
+                <button
+                  type="button"
+                  onClick={() => toggleQuestion(item.id)}
+                  aria-expanded={isOpen}
+                  aria-controls={`answer-${item.id}`}
+                  className="flex min-w-0 flex-1 items-start justify-between gap-3 text-left cursor-pointer group"
+                >
+                  <div className="flex items-start gap-3 min-w-0">
+                    <span
+                      className={cn(
+                        "mt-1 shrink-0 rounded px-2 py-0.5 font-mono text-xs font-semibold",
+                        questionRead
+                          ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                          : "bg-primary/10 text-primary"
+                      )}
+                    >
+                      Q{startNumber + index}
+                    </span>
+                    <h2 className="font-serif text-[18px] sm:text-[19px] font-bold text-foreground leading-snug group-hover:text-primary transition-colors">
+                      {stripQuestionPrefix(item.question)}
+                    </h2>
+                  </div>
+                  <ChevronDown
+                    className={cn(
+                      "mt-1.5 h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200",
+                      isOpen ? "rotate-180 text-primary" : "rotate-0"
+                    )}
+                    aria-hidden="true"
+                  />
+                </button>
+                <ReadCheckButton
+                  read={questionRead}
+                  onToggle={() => handleToggleRead(item.id)}
+                  className="mt-0.5"
                 />
-              </button>
+              </div>
 
               {isOpen && (
                 <div
@@ -227,6 +289,22 @@ export function TechQnAPage({
                       </pre>
                     );
                   })}
+
+                  <div className="mt-5 flex items-center justify-end border-t border-border/50 pt-3.5">
+                    <button
+                      type="button"
+                      onClick={() => handleToggleRead(item.id)}
+                      className={cn(
+                        "inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer",
+                        questionRead
+                          ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-300"
+                          : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground"
+                      )}
+                    >
+                      <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      {questionRead ? "Marked as read" : "Mark as read"}
+                    </button>
+                  </div>
                 </div>
               )}
             </section>

@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { LogOut } from "lucide-react";
+import Link from "next/link";
+import { LogOut, User } from "lucide-react";
 import { DropdownMenu } from "radix-ui";
 import type { PublicUser } from "@/features/auth/data/demo-users";
 
@@ -62,6 +63,16 @@ export function UserMenu({ user, onLogout }: UserMenuProps) {
           </div>
 
           <DropdownMenu.Separator className="my-1 h-px bg-border" />
+
+          <DropdownMenu.Item asChild>
+            <Link
+              href="/profile"
+              className="flex w-full cursor-pointer items-center gap-2 rounded-md px-2.5 py-1.5 text-sm font-medium text-foreground outline-none transition-colors data-[highlighted]:bg-muted"
+            >
+              <User className="h-4 w-4 text-muted-foreground" />
+              <span>Profile &amp; Progress</span>
+            </Link>
+          </DropdownMenu.Item>
 
           <DropdownMenu.Item
             onSelect={onLogout}

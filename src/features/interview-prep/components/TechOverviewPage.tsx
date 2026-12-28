@@ -2,8 +2,12 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ArrowRight, ChevronDown } from "lucide-react";
+import { useAuth } from "@/features/auth/context/AuthContext";
+import { useReadProgress } from "@/features/interview-prep/context/ReadProgressContext";
 import { Breadcrumb } from "@/features/interview-prep/components/Breadcrumb";
+import { ReadCheckButton } from "@/features/interview-prep/components/ReadCheckButton";
 import {
   getSectionQuestionOffset,
   getTopicQuestionCount,
@@ -18,9 +22,26 @@ interface TechOverviewPageProps {
 }
 
 export function TechOverviewPage({ topic }: TechOverviewPageProps) {
+  const router = useRouter();
+  const { isAuthenticated } = useAuth();
+  const { isRead, toggleRead } = useReadProgress();
   const track = getTrackById(topic.track);
   const sections = topic.sections ?? [];
   const totalQuestions = getTopicQuestionCount(topic);
+  const totalRead = isAuthenticated
+    ? sections.reduce(
+        (sum, s) => sum + s.questions.filter((q) => isRead(q.id)).length,
+        0
+      )
+    : 0;
+
+  const handleToggleRead = (id: string) => {
+    if (!isAuthenticated) {
+      router.push("/login");
+      return;
+    }
+    toggleRead(id);
+  };
 
   const [openSlugs, setOpenSlugs] = useState<Set<string>>(() =>
     sections[0] ? new Set([sections[0].slug]) : new Set()
@@ -54,9 +75,13 @@ export function TechOverviewPage({ topic }: TechOverviewPageProps) {
       <Breadcrumb
         currentLabel={topic.name}
         parents={[{ label: track.label, href: `/${track.id}` }]}
-        rightText={`${totalQuestions} ${
-          totalQuestions === 1 ? "Question" : "Questions"
-        }`}
+        rightText={
+          isAuthenticated
+            ? `${totalRead}/${totalQuestions} Read`
+            : `${totalQuestions} ${
+                totalQuestions === 1 ? "Question" : "Questions"
+              }`
+        }
       />
 
       <h1 className="font-serif text-3xl font-bold tracking-tight text-foreground mb-4">
@@ -87,6 +112,9 @@ export function TechOverviewPage({ topic }: TechOverviewPageProps) {
           const isOpen = openSlugs.has(section.slug);
           const sectionHref = `/${track.id}/${topic.slug}/${section.slug}`;
           const questionOffset = getSectionQuestionOffset(topic, section.slug);
+          const sectionReadCount = isAuthenticated
+            ? section.questions.filter((q) => isRead(q.id)).length
+            : 0;
 
           return (
             <section
@@ -112,8 +140,13 @@ export function TechOverviewPage({ topic }: TechOverviewPageProps) {
                     Section {idx + 1}: {section.name}
                   </h3>
                   <span className="shrink-0 rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
-                    {section.questions.length}{" "}
-                    {section.questions.length === 1 ? "question" : "questions"}
+                    {isAuthenticated
+                      ? `${sectionReadCount}/${section.questions.length} read`
+                      : `${section.questions.length} ${
+                          section.questions.length === 1
+                            ? "question"
+                            : "questions"
+                        }`}
                   </span>
                 </button>
 
@@ -132,21 +165,45 @@ export function TechOverviewPage({ topic }: TechOverviewPageProps) {
                   className="border-t border-border/70 bg-background/40 px-4 py-3.5 sm:px-5"
                 >
                   <ol className="space-y-2 text-[15px] leading-[1.55]">
-                    {section.questions.map((item, qIdx) => (
-                      <li key={item.id}>
-                        <Link
-                          href={`${sectionHref}#${item.id}`}
-                          className="group inline-flex items-start gap-2.5 text-foreground/90 hover:text-primary"
+                    {section.questions.map((item, qIdx) => {
+                      const questionRead = isAuthenticated && isRead(item.id);
+
+                      return (
+                        <li
+                          key={item.id}
+                          className="flex items-start justify-between gap-3"
                         >
-                          <span className="mt-0.5 shrink-0 rounded bg-primary/10 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-primary">
-                            Q{questionOffset + qIdx + 1}
-                          </span>
-                          <span className="group-hover:underline">
-                            {stripQuestionPrefix(item.question)}
-                          </span>
-                        </Link>
-                      </li>
-                    ))}
+                          <Link
+                            href={`${sectionHref}#${item.id}`}
+                            className="group inline-flex min-w-0 items-start gap-2.5 text-foreground/90 hover:text-primary"
+                          >
+                            <span
+                              className={cn(
+                                "mt-0.5 shrink-0 rounded px-1.5 py-0.5 font-mono text-[11px] font-semibold",
+                                questionRead
+                                  ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                                  : "bg-primary/10 text-primary"
+                              )}
+                            >
+                              Q{questionOffset + qIdx + 1}
+                            </span>
+                            <span
+                              className={cn(
+                                "group-hover:underline",
+                                questionRead && "text-muted-foreground"
+                              )}
+                            >
+                              {stripQuestionPrefix(item.question)}
+                            </span>
+                          </Link>
+                          <ReadCheckButton
+                            read={questionRead}
+                            onToggle={() => handleToggleRead(item.id)}
+                            className="mt-0.5"
+                          />
+                        </li>
+                      );
+                    })}
                   </ol>
                 </div>
               )}
