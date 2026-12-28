@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, Check, Pencil, Plus, Trash2, X } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
 import { Footer } from "@/components/Footer";
-import { AmbientFluidCanvas } from "@/components/home/AmbientFluidCanvas";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
@@ -31,7 +30,6 @@ export function RoadmapHub() {
   const { customRoadmaps, createRoadmap, updateRoadmap, deleteRoadmap } =
     useCustomRoadmaps();
 
-  const [isCardHovered, setIsCardHovered] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   const [editingRoadmap, setEditingRoadmap] =
     useState<CustomRoadmapTrack | null>(null);
@@ -67,10 +65,8 @@ export function RoadmapHub() {
   };
 
   return (
-    <div className="relative flex min-h-dvh flex-col overflow-x-hidden text-foreground">
-      <AmbientFluidCanvas isFocused={isCardHovered} />
-
-      <div className="relative z-10 flex min-h-dvh flex-col">
+    <div className="flex min-h-dvh flex-col overflow-x-hidden bg-background text-foreground">
+      <div className="flex min-h-dvh flex-col">
         <AppHeader sticky />
 
         <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-4 py-8 sm:px-6 sm:py-12">
@@ -109,8 +105,6 @@ export function RoadmapHub() {
 
             {customRoadmaps.length === 0 ? (
               <Card
-                onMouseEnter={() => setIsCardHovered(true)}
-                onMouseLeave={() => setIsCardHovered(false)}
                 className="border-dashed border-border/80 bg-card/70 py-0 backdrop-blur-md dark:border-border/70 dark:bg-card/65"
               >
                 <CardContent className="flex flex-col items-start justify-between gap-3 px-4 py-3.5 sm:flex-row sm:items-center">
@@ -144,8 +138,6 @@ export function RoadmapHub() {
                   return (
                     <Card
                       key={track.id}
-                      onMouseEnter={() => setIsCardHovered(true)}
-                      onMouseLeave={() => setIsCardHovered(false)}
                       className="group relative h-full border-border/75 bg-card/80 py-0 shadow-[0_1px_3px_rgba(15,23,42,0.04)] backdrop-blur-md transition-all duration-150 hover:border-primary/35 hover:bg-card/95 hover:shadow-[0_8px_24px_-14px_rgba(15,23,42,0.16)] focus-within:ring-2 focus-within:ring-ring dark:border-border/70 dark:bg-card/75 dark:shadow-[0_1px_3px_rgba(0,0,0,0.25)] dark:hover:border-primary/40 dark:hover:bg-card/90 dark:hover:shadow-[0_8px_24px_-14px_rgba(0,0,0,0.55)]"
                     >
                       <CardContent className="flex h-full flex-col justify-between gap-3.5 p-4">
@@ -225,8 +217,6 @@ export function RoadmapHub() {
                   <Link
                     key={track.id}
                     href={`/roadmap/${track.id}`}
-                    onMouseEnter={() => setIsCardHovered(true)}
-                    onMouseLeave={() => setIsCardHovered(false)}
                     className="group block focus-visible:outline-none"
                   >
                     <Card className="h-full border-border/75 bg-card/80 py-0 shadow-[0_1px_3px_rgba(15,23,42,0.04)] backdrop-blur-md transition-all duration-150 group-hover:border-primary/35 group-hover:bg-card/95 group-hover:shadow-[0_8px_24px_-14px_rgba(15,23,42,0.16)] group-focus-visible:ring-2 group-focus-visible:ring-ring dark:border-border/70 dark:bg-card/75 dark:shadow-[0_1px_3px_rgba(0,0,0,0.25)] dark:group-hover:border-primary/40 dark:group-hover:bg-card/90 dark:group-hover:shadow-[0_8px_24px_-14px_rgba(0,0,0,0.55)]">

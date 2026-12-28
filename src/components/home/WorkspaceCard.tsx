@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type ComponentType, type PointerEvent } from "react";
+import type { ComponentType } from "react";
 import { ArrowRight, Lock } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -28,23 +28,12 @@ export function WorkspaceCard({
   onSelect,
   onHoverChange,
 }: WorkspaceCardProps) {
-  const cardRef = useRef<HTMLButtonElement | null>(null);
   const Icon = feature.icon;
-
-  const handlePointerMove = (e: PointerEvent<HTMLButtonElement>) => {
-    const el = cardRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    el.style.setProperty("--mx", `${e.clientX - rect.left}px`);
-    el.style.setProperty("--my", `${e.clientY - rect.top}px`);
-  };
 
   return (
     <button
-      ref={cardRef}
       type="button"
       onClick={() => onSelect(feature)}
-      onPointerMove={handlePointerMove}
       onPointerEnter={() => onHoverChange(true)}
       onPointerLeave={() => onHoverChange(false)}
       onFocus={() => onHoverChange(true)}
@@ -53,34 +42,21 @@ export function WorkspaceCard({
         animationDelay: `${140 + animationIndex * 55}ms`,
       }}
       className={cn(
-        "home-fade-up group relative flex w-full items-center justify-between gap-4 overflow-hidden rounded-xl border border-border/75 bg-card/80 px-4 py-3.5 text-left shadow-[0_1px_3px_rgba(15,23,42,0.04)] backdrop-blur-md transition-all duration-200 ease-out cursor-pointer sm:px-5 sm:py-4 dark:border-border/70 dark:bg-card/75 dark:shadow-[0_1px_3px_rgba(0,0,0,0.25)]",
-        "hover:-translate-y-0.5 hover:border-primary/35 hover:bg-card/95 hover:shadow-[0_8px_24px_-14px_rgba(15,23,42,0.16)] dark:hover:border-primary/40 dark:hover:bg-card/90 dark:hover:shadow-[0_8px_24px_-14px_rgba(0,0,0,0.55)]",
+        "home-fade-up group flex w-full cursor-pointer items-center justify-between gap-4 rounded-xl border px-4 py-3.5 text-left backdrop-blur-xl transition-all duration-150 ease-out sm:px-5 sm:py-4",
+        "border-black/[0.08] bg-white/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.65),0_1px_3px_rgba(15,23,42,0.05)]",
+        "dark:border-white/[0.09] dark:bg-[#161921]/75 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_2px_8px_rgba(0,0,0,0.3)]",
+        "hover:border-primary/40 hover:bg-white/92 hover:shadow-[0_6px_20px_-10px_rgba(15,23,42,0.14)]",
+        "dark:hover:border-primary/45 dark:hover:bg-[#1a1e28]/90 dark:hover:shadow-[0_8px_24px_-10px_rgba(0,0,0,0.55)]",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-        "active:translate-y-0 active:scale-[0.995]"
+        "active:scale-[0.995]"
       )}
     >
-      {/* Subtle cursor-tracking sheen */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-        style={{
-          background:
-            "radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--color-primary) 7%, transparent), transparent 72%)",
-        }}
-      />
-
-      {/* Subtle left accent bar on hover */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-y-2.5 left-0 w-0.5 origin-center scale-y-0 rounded-full bg-primary transition-transform duration-200 ease-out group-hover:scale-y-100"
-      />
-
-      <div className="relative z-10 flex min-w-0 items-center gap-3.5">
+      <div className="flex min-w-0 items-center gap-3.5">
         <span className="w-5 shrink-0 font-mono text-xs text-muted-foreground/80 transition-colors group-hover:text-primary">
           {feature.index}
         </span>
 
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border/70 bg-background/70 text-muted-foreground transition-all duration-200 group-hover:scale-105 group-hover:border-primary/30 group-hover:bg-primary/10 group-hover:text-primary">
+        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-black/[0.07] bg-background/75 text-muted-foreground transition-colors duration-150 group-hover:border-primary/30 group-hover:bg-primary/10 group-hover:text-primary dark:border-white/[0.08]">
           <Icon className="h-4 w-4" />
         </div>
 
@@ -89,14 +65,14 @@ export function WorkspaceCard({
         </span>
       </div>
 
-      <div className="relative z-10 flex shrink-0 items-center">
+      <div className="flex shrink-0 items-center">
         {isLocked ? (
           <Lock
             className="h-3.5 w-3.5 shrink-0 text-muted-foreground/70"
             aria-label="Login required"
           />
         ) : (
-          <ArrowRight className="h-4 w-4 text-muted-foreground transition-all duration-200 group-hover:translate-x-1 group-hover:text-primary" />
+          <ArrowRight className="h-4 w-4 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-primary" />
         )}
       </div>
     </button>

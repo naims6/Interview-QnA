@@ -22,7 +22,7 @@ import {
 import { BrandLogo } from "@/components/BrandLogo";
 import { Footer } from "@/components/Footer";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { AmbientFluidCanvas } from "@/components/home/AmbientFluidCanvas";
+import { WebGLBackground } from "@/components/background/WebGLBackground";
 import {
   WorkspaceCard,
   type WorkspaceFeatureItem,
@@ -92,7 +92,7 @@ export function HomePortal() {
 
   return (
     <div className="relative flex min-h-dvh flex-col justify-between overflow-x-hidden text-foreground">
-      <AmbientFluidCanvas isFocused={isCardHovered} />
+      <WebGLBackground isFocused={isCardHovered} />
 
       <div className="relative z-10 flex min-h-dvh flex-col justify-between">
         {/* Minimal Top Bar */}

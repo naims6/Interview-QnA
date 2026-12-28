@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import { Search, X } from "lucide-react";
 import { Footer } from "@/components/Footer";
-import { AmbientFluidCanvas } from "@/components/home/AmbientFluidCanvas";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { StoriesHeader } from "@/features/stories/components/StoriesHeader";
@@ -17,7 +16,6 @@ type CategoryFilter = "All" | StoryCategory;
 export function StoriesHub() {
   const [searchQuery, setSearchQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>("All");
-  const [isCardHovered, setIsCardHovered] = useState(false);
 
   const filteredStories = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -39,10 +37,8 @@ export function StoriesHub() {
   const hasFilters = Boolean(searchQuery.trim()) || categoryFilter !== "All";
 
   return (
-    <div className="relative flex min-h-dvh flex-col overflow-x-hidden text-foreground">
-      <AmbientFluidCanvas isFocused={isCardHovered} />
-
-      <div className="relative z-10 flex min-h-dvh flex-col">
+    <div className="flex min-h-dvh flex-col overflow-x-hidden bg-background text-foreground">
+      <div className="flex min-h-dvh flex-col">
         <StoriesHeader maxWidthClass="max-w-7xl" />
 
         <main className="mx-auto w-full max-w-7xl flex-1 px-5 py-8 sm:px-8 sm:py-10">
@@ -121,11 +117,7 @@ export function StoriesHub() {
           ) : (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
               {filteredStories.map((story) => (
-                <StoryCard
-                  key={story.slug}
-                  story={story}
-                  onHoverChange={setIsCardHovered}
-                />
+                <StoryCard key={story.slug} story={story} />
               ))}
             </div>
           )}
