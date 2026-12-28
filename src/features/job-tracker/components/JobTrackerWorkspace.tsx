@@ -158,7 +158,7 @@ export function JobTrackerWorkspace() {
 
   return (
     <div className="flex min-h-dvh flex-col bg-background text-foreground">
-      <AppHeader backHref="/" backLabel="Portal" maxWidthClass="max-w-6xl" sticky />
+      <AppHeader maxWidthClass="max-w-6xl" sticky />
 
       {/* Main Content */}
       <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-5 px-4 py-6 sm:px-6">

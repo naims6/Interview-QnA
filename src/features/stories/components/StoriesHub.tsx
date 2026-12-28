@@ -37,11 +37,7 @@ export function StoriesHub() {
 
   return (
     <div className="min-h-dvh bg-background text-foreground">
-      <StoriesHeader
-        backHref="/"
-        backLabel="Portal"
-        maxWidthClass="max-w-7xl"
-      />
+      <StoriesHeader maxWidthClass="max-w-7xl" />
 
       <main className="mx-auto max-w-7xl px-5 py-8 sm:px-8 sm:py-10">
         <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

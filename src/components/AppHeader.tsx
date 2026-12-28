@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { BrandLogo } from "@/components/BrandLogo";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { UserMenu } from "@/features/auth/components/UserMenu";
@@ -10,16 +10,12 @@ import { useAuth } from "@/features/auth/context/AuthContext";
 import { cn } from "@/lib/utils";
 
 interface AppHeaderProps {
-  backHref?: string;
-  backLabel?: string;
   maxWidthClass?: string;
   leadingSlot?: ReactNode;
   sticky?: boolean;
 }
 
 export function AppHeader({
-  backHref = "/",
-  backLabel = "Portal",
   maxWidthClass = "max-w-7xl",
   leadingSlot,
   sticky = false,
@@ -39,19 +35,9 @@ export function AppHeader({
           maxWidthClass
         )}
       >
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5">
           {leadingSlot}
-          <Button
-            asChild
-            variant="outline"
-            size="sm"
-            className="shrink-0 gap-1.5 bg-background px-2.5 text-foreground cursor-pointer"
-          >
-            <Link href={backHref} aria-label={`Back to ${backLabel}`}>
-              <ArrowLeft className="h-4 w-4" />
-              <span>{backLabel}</span>
-            </Link>
-          </Button>
+          <BrandLogo />
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">

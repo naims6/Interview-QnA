@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { BrandLogo } from "@/components/BrandLogo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Footer } from "@/components/Footer";
@@ -76,13 +76,7 @@ export function AuthForm({ mode }: AuthFormProps) {
   return (
     <div className="flex min-h-dvh md:h-dvh md:overflow-hidden flex-col justify-between bg-background text-foreground px-5 py-5 sm:px-10 sm:py-6">
       <header className="mx-auto flex w-full max-w-4xl items-center justify-between">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back
-        </Link>
+        <BrandLogo />
         <ThemeToggle />
       </header>
 

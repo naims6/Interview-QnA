@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { BrandLogo } from "@/components/BrandLogo";
 import { Footer } from "@/components/Footer";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
@@ -16,13 +15,7 @@ export function InfoPageShell({ title, children }: InfoPageShellProps) {
   return (
     <div className="flex min-h-screen flex-col justify-between bg-background px-6 py-8 md:px-12 md:py-10">
       <header className="mx-auto flex w-full max-w-4xl items-center justify-between">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to Home
-        </Link>
+        <BrandLogo />
         <ThemeToggle />
       </header>
 

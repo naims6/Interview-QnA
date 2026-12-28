@@ -19,6 +19,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { BrandLogo } from "@/components/BrandLogo";
 import { Footer } from "@/components/Footer";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { AmbientFluidCanvas } from "@/components/home/AmbientFluidCanvas";
@@ -95,12 +96,7 @@ export function HomePortal() {
       <div className="relative z-10 flex min-h-dvh flex-col justify-between px-5 py-5 sm:px-10 sm:py-6">
         {/* Minimal Top Bar */}
         <header className="home-fade-up mx-auto flex w-full max-w-4xl items-center justify-between gap-4">
-          <Link
-            href="/"
-            className="font-serif text-base font-bold tracking-tight text-foreground transition-opacity hover:opacity-80 sm:text-lg"
-          >
-            Career Track
-          </Link>
+          <BrandLogo priority />
 
           <div className="flex items-center gap-2">
             <ThemeToggle />

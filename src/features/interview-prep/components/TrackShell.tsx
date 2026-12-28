@@ -29,8 +29,6 @@ export function TrackShell({ children }: TrackShellProps) {
   return (
     <div className="flex min-h-dvh flex-col bg-background text-foreground">
       <AppHeader
-        backHref="/"
-        backLabel="Portal"
         maxWidthClass="max-w-full"
         sticky
         leadingSlot={
