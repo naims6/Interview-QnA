@@ -1,7 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUpRight, Check, CheckCircle2, Circle } from "lucide-react";
+import {
+  ArrowUpRight,
+  Check,
+  CheckCircle2,
+  Circle,
+  Pencil,
+  Trash2,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -23,6 +30,8 @@ interface NodeDetailDialogProps {
   onClose: () => void;
   onToggleTopic: (nodeId: string, topic: string) => void;
   onToggleNode: (node: RoadmapNode) => void;
+  onEditNode?: (node: RoadmapNode) => void;
+  onDeleteNode?: (node: RoadmapNode) => void;
 }
 
 export function NodeDetailDialog({
@@ -33,13 +42,16 @@ export function NodeDetailDialog({
   onClose,
   onToggleTopic,
   onToggleNode,
+  onEditNode,
+  onDeleteNode,
 }: NodeDetailDialogProps) {
   if (!node) return null;
 
   const Icon = NODE_ICONS[node.iconKey];
   const stepLabel = String(node.step).padStart(2, "0");
-  const total = node.topics.length;
-  const isComplete = total > 0 && learnedCount === total;
+  const hasTopics = node.topics.length > 0;
+  const total = hasTopics ? node.topics.length : 1;
+  const isComplete = learnedCount === total;
 
   return (
     <Dialog open={Boolean(node)} onOpenChange={(open) => !open && onClose()}>
@@ -106,13 +118,43 @@ export function NodeDetailDialog({
         </div>
 
         <DialogFooter className="flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <div>
+          <div className="flex flex-wrap items-center gap-2">
             {node.qnaHref && (
               <Button asChild variant="outline" size="sm" className="w-full sm:w-auto">
                 <Link href={node.qnaHref}>
                   Practice Q&amp;A
                   <ArrowUpRight className="ml-1.5 h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
+              </Button>
+            )}
+            {onEditNode && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  onClose();
+                  onEditNode(node);
+                }}
+                className="cursor-pointer"
+              >
+                <Pencil className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+                Edit
+              </Button>
+            )}
+            {onDeleteNode && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  onDeleteNode(node);
+                  onClose();
+                }}
+                className="cursor-pointer text-destructive hover:bg-destructive/10 hover:text-destructive"
+              >
+                <Trash2 className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+                Delete
               </Button>
             )}
           </div>
@@ -131,8 +173,12 @@ export function NodeDetailDialog({
             {!isAuthenticated
               ? "Sign in to Save"
               : isComplete
-                ? "All Learned"
-                : "Mark All Learned"}
+                ? hasTopics
+                  ? "All Learned"
+                  : "Learned"
+                : hasTopics
+                  ? "Mark All Learned"
+                  : "Mark Learned"}
           </Button>
         </DialogFooter>
       </DialogContent>

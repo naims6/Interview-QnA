@@ -22,7 +22,32 @@ export type NodeIconKey =
   | "layers"
   | "search"
   | "bot"
-  | "gauge";
+  | "gauge"
+  | "rocket"
+  | "book"
+  | "wrench"
+  | "zap"
+  | "globe"
+  | "lock"
+  | "blocks"
+  | "brain"
+  | "compass"
+  | "flame"
+  | "typescript"
+  | "javascript"
+  | "python"
+  | "react"
+  | "nextjs"
+  | "nodejs"
+  | "fastapi"
+  | "langchain"
+  | "docker"
+  | "kubernetes"
+  | "tailwind"
+  | "graphql"
+  | "postgres"
+  | "go"
+  | "rust";
 
 export interface RoadmapNode {
   id: string;
@@ -43,11 +68,20 @@ export interface RoadmapEdge {
   to: string;
 }
 
+export type RoadmapAccent = "sky" | "amber" | "violet";
+
 export interface RoadmapTrack {
-  id: RoadmapTrackId;
+  id: string;
   title: string;
   lastUpdated: string;
-  accent: "sky" | "amber" | "violet";
+  accent: RoadmapAccent;
+  isCustom?: boolean;
   nodes: RoadmapNode[];
   edges: RoadmapEdge[];
+}
+
+export interface CustomRoadmapTrack extends RoadmapTrack {
+  id: string;
+  isCustom: true;
+  createdAt: string;
 }

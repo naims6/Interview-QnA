@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Lato, Roboto_Slab } from "next/font/google";
 import { AuthProvider } from "@/features/auth/context/AuthContext";
 import { ReadProgressProvider } from "@/features/interview-prep/context/ReadProgressContext";
+import { CustomRoadmapsProvider } from "@/features/roadmap/context/CustomRoadmapsContext";
 import { RoadmapProgressProvider } from "@/features/roadmap/context/RoadmapProgressContext";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import "./globals.css";
@@ -43,7 +44,9 @@ export default function RootLayout({
         >
           <AuthProvider>
             <ReadProgressProvider>
-              <RoadmapProgressProvider>{children}</RoadmapProgressProvider>
+              <RoadmapProgressProvider>
+                <CustomRoadmapsProvider>{children}</CustomRoadmapsProvider>
+              </RoadmapProgressProvider>
             </ReadProgressProvider>
           </AuthProvider>
         </ThemeProvider>

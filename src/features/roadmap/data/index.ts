@@ -4,7 +4,9 @@ import { fullstackRoadmap } from "./fullstack";
 import type { RoadmapNode, RoadmapTrack, RoadmapTrackId } from "./types";
 
 export type {
+  CustomRoadmapTrack,
   NodeIconKey,
+  RoadmapAccent,
   RoadmapEdge,
   RoadmapNode,
   RoadmapTrack,

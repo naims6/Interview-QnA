@@ -13,11 +13,13 @@ import { useAuth } from "@/features/auth/context/AuthContext";
 import {
   getRoadmapTrack,
   getTopicKey,
+  isValidRoadmapTrackId,
   type RoadmapNode,
-  type RoadmapTrackId,
+  type RoadmapTrack,
 } from "@/features/roadmap/data";
 
 const STORAGE_KEY_PREFIX = "career_track_roadmap_topics_";
+const NODE_SELF_TOPIC = "__node__";
 
 type LearnedTopicsMap = Record<string, string>;
 
@@ -33,7 +35,8 @@ interface RoadmapProgressContextValue {
   isNodeLearned: (node: RoadmapNode) => boolean;
   toggleTopic: (nodeId: string, topic: string) => boolean;
   toggleNode: (node: RoadmapNode) => boolean;
-  resetTrackProgress: (trackId: RoadmapTrackId) => void;
+  resetTrackProgress: (trackOrId: string | RoadmapTrack) => void;
+  clearNodesProgress: (nodeIds: string[]) => void;
 }
 
 const RoadmapProgressContext =
@@ -88,8 +91,15 @@ export function RoadmapProgressProvider({ children }: { children: ReactNode }) {
 
   const getNodeProgress = useCallback(
     (node: RoadmapNode): NodeProgress => {
+      if (node.topics.length === 0) {
+        const done = Object.prototype.hasOwnProperty.call(
+          learnedMap,
+          getTopicKey(node.id, NODE_SELF_TOPIC)
+        );
+        return { completed: done ? 1 : 0, total: 1, isComplete: done };
+      }
+
       const total = node.topics.length;
-      if (total === 0) return { completed: 0, total: 0, isComplete: false };
       let completed = 0;
       for (const topic of node.topics) {
         if (
@@ -137,25 +147,24 @@ export function RoadmapProgressProvider({ children }: { children: ReactNode }) {
   const toggleNode = useCallback(
     (node: RoadmapNode): boolean => {
       if (!user) return false;
+      const keys =
+        node.topics.length > 0
+          ? node.topics.map((topic) => getTopicKey(node.id, topic))
+          : [getTopicKey(node.id, NODE_SELF_TOPIC)];
+
       setLearnedMap((prev) => {
         const next = { ...prev };
-        const allLearned =
-          node.topics.length > 0 &&
-          node.topics.every((topic) =>
-            Object.prototype.hasOwnProperty.call(
-              next,
-              getTopicKey(node.id, topic)
-            )
-          );
+        const allLearned = keys.every((key) =>
+          Object.prototype.hasOwnProperty.call(next, key)
+        );
 
         if (allLearned) {
-          for (const topic of node.topics) {
-            delete next[getTopicKey(node.id, topic)];
+          for (const key of keys) {
+            delete next[key];
           }
         } else {
           const now = new Date().toISOString();
-          for (const topic of node.topics) {
-            const key = getTopicKey(node.id, topic);
+          for (const key of keys) {
             if (!Object.prototype.hasOwnProperty.call(next, key)) {
               next[key] = now;
             }
@@ -169,17 +178,15 @@ export function RoadmapProgressProvider({ children }: { children: ReactNode }) {
     [user]
   );
 
-  const resetTrackProgress = useCallback(
-    (trackId: RoadmapTrackId) => {
-      if (!user) return;
-      const trackNodeIds = new Set(
-        getRoadmapTrack(trackId).nodes.map((node) => node.id)
-      );
+  const clearNodesProgress = useCallback(
+    (nodeIds: string[]) => {
+      if (!user || nodeIds.length === 0) return;
+      const nodeIdSet = new Set(nodeIds);
       setLearnedMap((prev) => {
         const next: LearnedTopicsMap = {};
         for (const [key, value] of Object.entries(prev)) {
           const nodeId = key.split("::")[0];
-          if (!trackNodeIds.has(nodeId)) {
+          if (!nodeIdSet.has(nodeId)) {
             next[key] = value;
           }
         }
@@ -190,6 +197,21 @@ export function RoadmapProgressProvider({ children }: { children: ReactNode }) {
     [user]
   );
 
+  const resetTrackProgress = useCallback(
+    (trackOrId: string | RoadmapTrack) => {
+      if (!user) return;
+      let nodes: RoadmapNode[] = [];
+      if (typeof trackOrId === "string") {
+        if (!isValidRoadmapTrackId(trackOrId)) return;
+        nodes = getRoadmapTrack(trackOrId).nodes;
+      } else {
+        nodes = trackOrId.nodes;
+      }
+      clearNodesProgress(nodes.map((node) => node.id));
+    },
+    [user, clearNodesProgress]
+  );
+
   const value = useMemo(
     () => ({
       isTopicLearned,
@@ -198,6 +220,7 @@ export function RoadmapProgressProvider({ children }: { children: ReactNode }) {
       toggleTopic,
       toggleNode,
       resetTrackProgress,
+      clearNodesProgress,
     }),
     [
       isTopicLearned,
@@ -206,6 +229,7 @@ export function RoadmapProgressProvider({ children }: { children: ReactNode }) {
       toggleTopic,
       toggleNode,
       resetTrackProgress,
+      clearNodesProgress,
     ]
   );
 
