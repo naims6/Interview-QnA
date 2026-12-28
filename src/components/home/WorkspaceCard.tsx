@@ -53,19 +53,19 @@ export function WorkspaceCard({
         animationDelay: `${140 + animationIndex * 55}ms`,
       }}
       className={cn(
-        "home-fade-up group relative flex w-full items-center justify-between gap-4 overflow-hidden rounded-xl border border-border/80 bg-card/75 px-4 py-3.5 text-left backdrop-blur-md transition-all duration-200 ease-out cursor-pointer sm:px-5 sm:py-4",
-        "hover:-translate-y-0.5 hover:border-primary/40 hover:bg-card/90 hover:shadow-[0_8px_30px_-12px_rgba(41,128,185,0.22)] dark:hover:shadow-[0_8px_30px_-12px_rgba(88,166,255,0.18)]",
+        "home-fade-up group relative flex w-full items-center justify-between gap-4 overflow-hidden rounded-xl border border-border/90 bg-card/90 px-4 py-3.5 text-left backdrop-blur-md transition-all duration-200 ease-out cursor-pointer sm:px-5 sm:py-4",
+        "hover:-translate-y-0.5 hover:border-foreground/25 hover:bg-card hover:shadow-[0_8px_24px_-14px_rgba(0,0,0,0.14)] dark:hover:shadow-[0_8px_24px_-14px_rgba(0,0,0,0.5)]",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         "active:translate-y-0 active:scale-[0.995]"
       )}
     >
-      {/* Cursor-tracking radial spotlight */}
+      {/* Subtle cursor-tracking sheen */}
       <span
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
         style={{
           background:
-            "radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--color-primary) 13%, transparent), transparent 72%)",
+            "radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--color-primary) 7%, transparent), transparent 72%)",
         }}
       />
 

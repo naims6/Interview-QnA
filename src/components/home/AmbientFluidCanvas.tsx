@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTheme } from "next-themes";
 
 interface AmbientFluidCanvasProps {
-  /** Subtle luminance/energy boost when a workspace item is hovered */
+  /** Subtle elevation/focus shift when a workspace item is hovered */
   isFocused?: boolean;
 }
 
@@ -30,12 +30,6 @@ uniform vec2 u_mouse;
 uniform float u_theme; // 0.0 = light, 1.0 = dark
 uniform float u_focus; // 0.0 = idle, 1.0 = card hovered
 
-float hash21(vec2 p) {
-  p = fract(p * vec2(123.34, 456.21));
-  p += dot(p, p + 45.32);
-  return fract(p.x * p.y);
-}
-
 vec2 hash22(vec2 p) {
   p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)));
   return -1.0 + 2.0 * fract(sin(p) * 43758.5453123);
@@ -54,72 +48,16 @@ float noise(vec2 p) {
   return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
 }
 
-// Crisp volumetric light ribbon SDF
-float ribbonLayer(vec2 uv, vec2 mouse, float t, float idx, float cursorInfluence) {
-  float phase = idx * 1.45;
-  float freq = 1.65 + idx * 0.28;
-  float speed = 0.24 + idx * 0.05;
-
-  // Organic wave height modulated by noise and cursor deflection
-  float n = noise(vec2(uv.x * 1.2 + t * 0.18 + phase, idx * 3.1));
-  float wave =
-    sin(uv.x * freq + t * speed + phase) * 0.16 +
-    sin(uv.x * (freq * 1.9) - t * (speed * 0.7) + phase * 2.0) * 0.065 +
-    n * 0.11;
-
-  // Vertical offset per ribbon
-  float yOffset = (idx - 2.0) * 0.11;
-
-  // Cursor gently parts/lifts the ribbon
-  float dx = uv.x - mouse.x;
-  float dy = uv.y - mouse.y;
-  float mDist = sqrt(dx * dx + dy * dy);
-  float deflect = exp(-mDist * 2.8) * (uv.y - mouse.y) * 0.22;
-
-  float dist = abs((uv.y - yOffset) - (wave + deflect));
-
-  // Crisp luminous core + soft volumetric aura
-  float core = 0.0042 / (dist + 0.0038);
-  float aura = exp(-dist * (7.5 - idx * 0.6)) * (0.45 + 0.22 * cursorInfluence);
-
-  return clamp(core * 0.34 + aura * 0.55, 0.0, 1.8);
-}
-
-// Multi-depth drifting particle / architectural node layer
-float particleLayer(vec2 uv, vec2 mouse, float t, float scale, float seedOffset) {
-  vec2 p = uv * scale;
-  vec2 id = floor(p);
-  vec2 gv = fract(p) - 0.5;
-
-  float rnd = hash21(id + seedOffset);
-  if (rnd < 0.58) return 0.0;
-
-  vec2 jitter = vec2(
-    sin(t * (0.35 + rnd * 0.4) + rnd * 6.2831),
-    cos(t * (0.30 + rnd * 0.35) + rnd * 12.566)
-  ) * 0.26;
-
-  float d = length(gv - jitter);
-  float size = mix(0.025, 0.055, fract(rnd * 17.3));
-
-  // Brighten nodes near cursor
-  vec2 worldPos = (id + 0.5 + jitter) / scale;
-  float mDist = length(worldPos - mouse);
-  float nearMouse = exp(-mDist * 2.5);
-
-  float dotMask = smoothstep(size, size * 0.25, d);
-  float halo = exp(-d * 18.0) * 0.35;
-  return (dotMask + halo) * (0.35 + 0.85 * nearMouse);
-}
-
-// Subtle perspective dot matrix
-float dotMatrix(vec2 uv, vec2 mouse) {
-  vec2 grid = uv * 26.0;
-  vec2 gv = fract(grid) - 0.5;
-  float d = length(gv);
-  float mDist = length(uv - mouse);
-  float mask = smoothstep(0.075, 0.02, d);
-  return mask * (0.045 + 0.14 * exp(-mDist * 2.2));
+float fbm(vec2 p) {
+  float value = 0.0;
+  float amp = 0.5;
+  mat2 rot = mat2(0.80, 0.60, -0.60, 0.80);
+  for (int i = 0; i < 4; i++) {
+    value += amp * noise(p);
+    p = rot * p * 1.95;
+    amp *= 0.5;
+  }
+  return value;
 }
 
 float dither(vec2 coord) {
@@ -132,67 +70,70 @@ void main() {
   vec2 uv = (v_uv - 0.5) * aspect;
   vec2 mouse = (u_mouse - 0.5) * aspect;
 
-  // Subtle camera parallax from pointer
-  vec2 parallax = mouse * 0.04;
-  float t = u_time;
-  float cursorInfluence = exp(-length(uv - mouse) * 2.1);
+  float t = u_time * 0.018;
 
-  // 1. Base atmospheric depth
-  float bgGrad = smoothstep(-0.85, 0.85, uv.y - uv.x * 0.35);
-  vec3 lightBg = mix(vec3(0.918, 0.937, 0.957), vec3(0.961, 0.973, 0.988), bgGrad);
-  vec3 darkBg  = mix(vec3(0.043, 0.055, 0.078), vec3(0.078, 0.106, 0.161), bgGrad);
+  // Calm, slow-breathing organic terrain elevation
+  vec2 p = uv * 1.25 + vec2(t * 0.30, -t * 0.18);
+  vec2 warp = vec2(
+    fbm(p + vec2(1.4, 2.9)),
+    fbm(p + vec2(6.2, 4.1) - t * 0.12)
+  );
+  float elevation = fbm(p + warp * 0.58);
 
-  // 2. Flowing Gemini-style volumetric light ribbons (5 layered waves)
-  float r0 = ribbonLayer(uv + parallax * 0.4, mouse, t, 0.0, cursorInfluence);
-  float r1 = ribbonLayer(uv + parallax * 0.7, mouse, t, 1.0, cursorInfluence);
-  float r2 = ribbonLayer(uv + parallax * 1.0, mouse, t, 2.0, cursorInfluence);
-  float r3 = ribbonLayer(uv + parallax * 1.3, mouse, t, 3.0, cursorInfluence);
-  float r4 = ribbonLayer(uv + parallax * 1.6, mouse, t, 4.0, cursorInfluence);
+  // Ultra-gentle, damped cursor presence (no fast ripples)
+  float mDist = length(uv - mouse);
+  float dome = exp(-mDist * mDist * 2.4) * (0.055 + 0.025 * u_focus);
+  elevation += dome;
 
-  float focusBoost = 1.0 + 0.18 * u_focus;
+  // Anti-aliased 1px architectural contour lines via screen-space derivatives
+  float majorFreq = 10.0;
+  float minorFreq = 20.0;
 
-  // Light Mode Ribbons: sculpted sky-blue, slate-azure, and crisp white-glass highlights
-  vec3 lightRibbonCol =
-    r0 * vec3(0.16, 0.50, 0.73) * 0.16 +
-    r1 * vec3(0.22, 0.58, 0.85) * 0.22 +
-    r2 * vec3(0.36, 0.67, 0.92) * 0.26 +
-    r3 * vec3(0.45, 0.58, 0.88) * 0.18 +
-    r4 * vec3(0.16, 0.50, 0.73) * 0.14;
+  float majorField = elevation * majorFreq;
+  float majorDist = abs(fract(majorField - 0.5) - 0.5) / max(fwidth(majorField), 0.0001);
+  float majorLine = 1.0 - smoothstep(0.0, 1.35, majorDist);
 
-  // Dark Mode Ribbons: luminous cobalt, ice-blue, and subtle indigo currents
-  vec3 darkRibbonCol =
-    r0 * vec3(0.12, 0.32, 0.68) * 0.45 +
-    r1 * vec3(0.20, 0.50, 0.92) * 0.58 +
-    r2 * vec3(0.34, 0.65, 1.00) * 0.68 +
-    r3 * vec3(0.44, 0.48, 0.95) * 0.46 +
-    r4 * vec3(0.18, 0.45, 0.82) * 0.38;
+  float minorField = elevation * minorFreq;
+  float minorDist = abs(fract(minorField - 0.5) - 0.5) / max(fwidth(minorField), 0.0001);
+  float minorLine = (1.0 - smoothstep(0.0, 1.25, minorDist)) * 0.25;
 
-  // 3. Architectural dot matrix + drifting 3D micro-particles
-  float matrix = dotMatrix(uv + parallax * 0.25, mouse);
-  float pNear = particleLayer(uv + parallax * 1.8 + vec2(t * 0.015, -t * 0.01), mouse, t, 7.5, 11.0);
-  float pFar  = particleLayer(uv + parallax * 0.8 + vec2(-t * 0.01, t * 0.008), mouse, t * 0.8, 13.0, 47.0);
+  float contour = clamp(majorLine + minorLine, 0.0, 1.0);
 
-  float particles = pNear * 0.65 + pFar * 0.42;
+  // Softly quiet the center workspace area & outer edges for maximum readability
+  float edgeFade = 1.0 - smoothstep(0.45, 1.35, length(uv));
+  float centerQuiet = smoothstep(0.18, 0.65, length(uv * vec2(1.0, 0.85)));
+  float visibilityMask = mix(0.45, 1.0, centerQuiet) * mix(0.65, 1.0, edgeFade);
+  float cursorHighlight = exp(-mDist * 2.0);
 
-  vec3 lightScene = lightBg;
-  // Blend ribbons softly into light background (glass/light-wave look)
-  lightScene = mix(lightScene, vec3(0.20, 0.52, 0.78), clamp(length(lightRibbonCol) * 0.42 * focusBoost, 0.0, 0.42));
-  lightScene += lightRibbonCol * 0.18 * focusBoost;
-  lightScene = mix(lightScene, vec3(0.16, 0.45, 0.70), clamp(matrix * 0.75, 0.0, 0.25));
-  lightScene = mix(lightScene, vec3(0.16, 0.50, 0.76), clamp(particles * 0.48, 0.0, 0.55));
+  // Light Mode: crisp alabaster paper + quiet slate/cobalt hairlines
+  vec3 lightBase = mix(
+    vec3(0.933, 0.945, 0.953), // #eef1f3
+    vec3(0.969, 0.976, 0.984), // #f7f9fb
+    smoothstep(-0.6, 0.7, uv.y - uv.x * 0.3)
+  );
+  vec3 lightInk = mix(
+    vec3(0.785, 0.815, 0.845),
+    vec3(0.161, 0.502, 0.725), // #2980b9 accent near cursor
+    cursorHighlight * (0.35 + 0.15 * u_focus)
+  );
+  float lightLineStrength = (0.26 + 0.18 * cursorHighlight) * visibilityMask;
+  vec3 lightScene = mix(lightBase, lightInk, contour * lightLineStrength);
+  lightScene = mix(lightScene, vec3(0.988, 0.992, 0.996), cursorHighlight * 0.10);
 
-  vec3 darkScene = darkBg + darkRibbonCol * focusBoost;
-  darkScene += vec3(0.35, 0.62, 0.95) * matrix * 0.55;
-  darkScene += vec3(0.55, 0.78, 1.00) * particles * 0.52;
-
-  // Cursor ambient glow
-  darkScene += vec3(0.22, 0.48, 0.85) * cursorInfluence * (0.08 + 0.06 * u_focus);
-  lightScene = mix(lightScene, vec3(0.84, 0.91, 0.98), cursorInfluence * (0.22 + 0.10 * u_focus));
-
-  // Subtle vignette
-  float vignette = 1.0 - smoothstep(0.55, 1.45, length(uv));
-  darkScene *= mix(0.78, 1.04, vignette);
-  lightScene = mix(lightScene * 0.97, lightScene, vignette);
+  // Dark Mode: matte obsidian-slate + quiet graphite/ice hairlines
+  vec3 darkBase = mix(
+    vec3(0.067, 0.075, 0.090), // #111317
+    vec3(0.088, 0.102, 0.128), // #161a21
+    smoothstep(-0.6, 0.7, uv.y - uv.x * 0.3)
+  );
+  vec3 darkInk = mix(
+    vec3(0.195, 0.225, 0.275),
+    vec3(0.345, 0.651, 1.000), // #58a6ff accent near cursor
+    cursorHighlight * (0.35 + 0.15 * u_focus)
+  );
+  float darkLineStrength = (0.30 + 0.20 * cursorHighlight) * visibilityMask;
+  vec3 darkScene = mix(darkBase, darkInk, contour * darkLineStrength);
+  darkScene += vec3(0.345, 0.651, 1.000) * cursorHighlight * (0.018 + 0.012 * u_focus);
 
   vec3 finalColor = mix(lightScene, darkScene, u_theme);
   finalColor += dither(gl_FragCoord.xy);
@@ -301,7 +242,7 @@ export function AmbientFluidCanvas({
     gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       const width = Math.max(1, Math.floor(window.innerWidth * dpr));
       const height = Math.max(1, Math.floor(window.innerHeight * dpr));
       if (canvas.width !== width || canvas.height !== height) {
@@ -340,10 +281,10 @@ export function AmbientFluidCanvas({
         ? 4.0
         : (now - startTime) * 0.001 + elapsedOffset;
 
-      mouseCurrent.x += (mouseTarget.x - mouseCurrent.x) * 0.055;
-      mouseCurrent.y += (mouseTarget.y - mouseCurrent.y) * 0.055;
+      mouseCurrent.x += (mouseTarget.x - mouseCurrent.x) * 0.012;
+      mouseCurrent.y += (mouseTarget.y - mouseCurrent.y) * 0.012;
       currentTheme += (targetThemeRef.current - currentTheme) * 0.08;
-      currentFocus += (targetFocusRef.current - currentFocus) * 0.08;
+      currentFocus += (targetFocusRef.current - currentFocus) * 0.04;
 
       gl.uniform2f(uRes, canvas.width, canvas.height);
       gl.uniform1f(uTime, elapsed);
@@ -405,7 +346,7 @@ export function AmbientFluidCanvas({
     return (
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(ellipse_at_top_right,var(--color-primary)/12%,transparent_55%),radial-gradient(ellipse_at_bottom_left,var(--color-primary)/8%,transparent_60%)]"
+        className="pointer-events-none fixed inset-0 z-0 bg-background"
       />
     );
   }
