@@ -77,6 +77,7 @@ src/
 
 - **Adding Q&A content:** Place new topic data under `src/features/interview-prep/data/<track>/`, conform strictly to `TechTopic` / `TechSection` / `QuestionItem`, and register it in `src/features/interview-prep/data/index.ts`.
 - **Unique identifiers:** Keep `slug` values URL-safe (kebab-case) and ensure every `QuestionItem.id` is unique within its topic/section.
+- **Next.js `cacheComponents` & Dynamic Route `params`:** `next.config.ts` has `cacheComponents: true` enabled. Never `await params` (or `searchParams`, `cookies()`, `headers()`) directly inside a top-level `export default async function Page(...)` — doing so causes a Next.js runtime/PPR error (`Uncached data was accessed outside of <Suspense>`). Always keep the default-exported page synchronous, wrap an inner `async` Server Component inside `<Suspense fallback={...}>`, and `await params` inside that inner component (or reuse `TopicSectionPage` for interview-prep section routes).
 
 ---
 

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { TechQnAPage } from "@/features/interview-prep/components/TechQnAPage";
+import { TechOverviewPage } from "@/features/interview-prep/components/TechOverviewPage";
 import { htmlTopic } from "@/features/interview-prep/data";
 
 export const metadata: Metadata = {
@@ -8,13 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function FullStackHtmlPage() {
-  return (
-    <TechQnAPage
-      title={`${htmlTopic.name} Interview Q&A`}
-      breadcrumbLabel={htmlTopic.name}
-      parents={[{ label: "Full Stack", href: "/fullstack" }]}
-      description={htmlTopic.description}
-      questions={htmlTopic.questions ?? []}
-    />
-  );
+  return <TechOverviewPage topic={htmlTopic} />;
 }

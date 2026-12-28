@@ -107,6 +107,23 @@ export function getOrderedPagesForTrack(trackId: CareerTrackId): NavPageLink[] {
   return pages;
 }
 
+export function getSectionQuestionOffset(
+  topic: TechTopic,
+  sectionSlug: string
+): number {
+  const sections = topic.sections ?? [];
+  let offset = 0;
+  for (const section of sections) {
+    if (section.slug === sectionSlug) break;
+    offset += section.questions.length;
+  }
+  return offset;
+}
+
+export function stripQuestionPrefix(question: string): string {
+  return question.replace(/^(?:Q?\d+\.\s*)/i, "");
+}
+
 export function getPrevNextForPath(
   pathname: string
 ): { prev?: NavPageLink; next?: NavPageLink } {
