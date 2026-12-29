@@ -57,6 +57,7 @@ const FEATURES: WorkspaceFeatureItem[] = [
     index: "04",
     title: "Mock Interview with AI",
     icon: Bot,
+    href: "/mock-interview",
     requiresAuth: true,
   },
   {
