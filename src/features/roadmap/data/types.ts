@@ -49,16 +49,41 @@ export type NodeIconKey =
   | "go"
   | "rust";
 
+export type RoadmapViewMode = "steps" | "levels";
+
+export interface TopicDetail {
+  title: string;
+  details: string;
+  keyConcepts?: string[];
+}
+
+export interface RoadmapResource {
+  label: string;
+  href: string;
+}
+
+export interface RoadmapLevel {
+  level: number;
+  slug: string;
+  title: string;
+  summary: string;
+  estimatedHours?: number;
+}
+
 export interface RoadmapNode {
   id: string;
   step: number;
+  level?: number;
   title: string;
   subtitle: string;
   iconKey: NodeIconKey;
   col: number;
   row: number;
   description: string;
+  whyItMatters?: string;
   topics: string[];
+  topicDetails?: TopicDetail[];
+  resources?: RoadmapResource[];
   qnaHref?: string;
 }
 
@@ -76,6 +101,7 @@ export interface RoadmapTrack {
   lastUpdated: string;
   accent: RoadmapAccent;
   isCustom?: boolean;
+  levels?: RoadmapLevel[];
   nodes: RoadmapNode[];
   edges: RoadmapEdge[];
 }

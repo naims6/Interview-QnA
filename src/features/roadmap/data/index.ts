@@ -1,16 +1,25 @@
 import { aiEngineerRoadmap } from "./ai-engineer";
 import { devopsRoadmap } from "./devops";
 import { fullstackRoadmap } from "./fullstack";
-import type { RoadmapNode, RoadmapTrack, RoadmapTrackId } from "./types";
+import type {
+  RoadmapLevel,
+  RoadmapNode,
+  RoadmapTrack,
+  RoadmapTrackId,
+} from "./types";
 
 export type {
   CustomRoadmapTrack,
   NodeIconKey,
   RoadmapAccent,
   RoadmapEdge,
+  RoadmapLevel,
   RoadmapNode,
+  RoadmapResource,
   RoadmapTrack,
   RoadmapTrackId,
+  RoadmapViewMode,
+  TopicDetail,
 } from "./types";
 
 export const ROADMAP_TRACKS: RoadmapTrack[] = [
@@ -55,5 +64,85 @@ export function getTrackProgress(
     completed,
     total,
     percentage: Math.round((completed / total) * 100),
+  };
+}
+
+export function getNodeLevel(node: RoadmapNode): number {
+  return node.level ?? Math.max(1, Math.ceil(node.step / 2));
+}
+
+export function getTrackLevels(track: RoadmapTrack): RoadmapLevel[] {
+  if (track.levels && track.levels.length > 0) {
+    return [...track.levels].sort((a, b) => a.level - b.level);
+  }
+
+  const levelNumbers = Array.from(
+    new Set(track.nodes.map((node) => getNodeLevel(node)))
+  ).sort((a, b) => a - b);
+
+  return levelNumbers.map((lvl) => ({
+    level: lvl,
+    slug: `level-${lvl}`,
+    title: `Level ${lvl}`,
+    summary: `Stage ${lvl} technologies and core concepts for ${track.title}.`,
+  }));
+}
+
+export function getNodesForLevel(
+  track: RoadmapTrack,
+  levelNumber: number
+): RoadmapNode[] {
+  return track.nodes
+    .filter((node) => getNodeLevel(node) === levelNumber)
+    .sort((a, b) => a.step - b.step);
+}
+
+export function getLevelProgress(
+  track: RoadmapTrack,
+  levelNumber: number,
+  getNodeProgress: (node: RoadmapNode) => {
+    completed: number;
+    total: number;
+    isComplete: boolean;
+  }
+): {
+  completedTopics: number;
+  totalTopics: number;
+  completedNodes: number;
+  totalNodes: number;
+  percentage: number;
+  isComplete: boolean;
+} {
+  const nodes = getNodesForLevel(track, levelNumber);
+  if (nodes.length === 0) {
+    return {
+      completedTopics: 0,
+      totalTopics: 0,
+      completedNodes: 0,
+      totalNodes: 0,
+      percentage: 0,
+      isComplete: false,
+    };
+  }
+
+  let completedTopics = 0;
+  let totalTopics = 0;
+  let completedNodes = 0;
+
+  for (const node of nodes) {
+    const p = getNodeProgress(node);
+    completedTopics += p.completed;
+    totalTopics += p.total;
+    if (p.isComplete) completedNodes += 1;
+  }
+
+  return {
+    completedTopics,
+    totalTopics,
+    completedNodes,
+    totalNodes: nodes.length,
+    percentage:
+      totalTopics > 0 ? Math.round((completedTopics / totalTopics) * 100) : 0,
+    isComplete: completedNodes === nodes.length,
   };
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import { LocateFixed, Minus, Plus } from "lucide-react";
+import { ArrowRight, LocateFixed, Minus, Plus } from "lucide-react";
 import type {
   RoadmapEdge,
   RoadmapNode,
@@ -254,6 +254,28 @@ export function RoadmapCanvas({
             );
           })}
         </div>
+
+        {/* Bottom-left Next Up quick jump */}
+        {(() => {
+          const nextUpNode = orderedNodes.find(
+            (n) => !getNodeProgress(n).isComplete
+          );
+          if (!nextUpNode) return null;
+          return (
+            <button
+              type="button"
+              onClick={() => onSelectNode(nextUpNode)}
+              className="absolute bottom-4 left-4 z-20 inline-flex cursor-pointer items-center gap-2 rounded-full border border-border bg-card/90 px-3.5 py-1.5 text-xs font-medium text-foreground shadow-xs backdrop-blur-xs transition-colors hover:border-foreground/30 hover:bg-card"
+            >
+              <span className="h-2 w-2 rounded-full bg-emerald-500" />
+              <span className="text-muted-foreground">Next up:</span>
+              <span className="font-semibold">
+                {String(nextUpNode.step).padStart(2, "0")} · {nextUpNode.title}
+              </span>
+              <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" />
+            </button>
+          );
+        })()}
 
         {/* Bottom-right subtle canvas controls */}
         <div className="absolute bottom-4 right-4 z-20 flex items-center gap-1 rounded-lg border border-border bg-card/90 p-1 shadow-xs backdrop-blur-xs">
