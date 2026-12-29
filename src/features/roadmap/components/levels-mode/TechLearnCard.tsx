@@ -9,10 +9,14 @@ import {
   ChevronDown,
   Circle,
   Pencil,
+  Plus,
   Trash2,
+  X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import type { RoadmapNode } from "@/features/roadmap/data/types";
+import { Input } from "@/components/ui/input";
+import type { CustomNodeInput } from "@/features/roadmap/context/CustomRoadmapsContext";
+import type { RoadmapLevel, RoadmapNode } from "@/features/roadmap/data/types";
 import { NODE_ICONS } from "@/features/roadmap/lib/node-theme";
 import { cn } from "@/lib/utils";
 
@@ -23,7 +27,11 @@ interface TechLearnCardProps {
   isTopicLearned: (nodeId: string, topic: string) => boolean;
   onToggleTopic: (nodeId: string, topic: string) => void;
   onToggleNode: (node: RoadmapNode) => void;
-  onEditNode?: (node: RoadmapNode) => void;
+  isEditMode?: boolean;
+  isSelected?: boolean;
+  levels?: RoadmapLevel[];
+  onSelectNode?: (node: RoadmapNode) => void;
+  onUpdateNode?: (nodeId: string, patch: Partial<CustomNodeInput>) => void;
   onDeleteNode?: (node: RoadmapNode) => void;
 }
 
@@ -34,39 +42,80 @@ export function TechLearnCard({
   isTopicLearned,
   onToggleTopic,
   onToggleNode,
-  onEditNode,
+  isEditMode = false,
+  isSelected = false,
+  levels = [],
+  onSelectNode,
+  onUpdateNode,
   onDeleteNode,
 }: TechLearnCardProps) {
   const [isOpen, setIsOpen] = useState(true);
+  const [topicDraft, setTopicDraft] = useState("");
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const Icon = NODE_ICONS[node.iconKey];
   const stepLabel = String(node.step).padStart(2, "0");
   const isComplete = totalTopics > 0 && learnedCount === totalTopics;
+  const currentLevel = node.level ?? Math.max(1, Math.ceil(node.step / 2));
 
   const detailByTitle = new Map(
     (node.topicDetails ?? []).map((item) => [item.title, item])
   );
 
+  const commitTopics = (raw: string) => {
+    if (!onUpdateNode) return;
+    const incoming = raw
+      .split(",")
+      .map((t) => t.trim())
+      .filter(Boolean);
+    if (incoming.length === 0) return;
+    const next = [...node.topics];
+    for (const item of incoming) {
+      if (!next.includes(item)) {
+        next.push(item);
+      }
+    }
+    onUpdateNode(node.id, { topics: next });
+    setTopicDraft("");
+  };
+
   return (
     <article
+      onClick={() => {
+        if (isEditMode && onSelectNode) {
+          onSelectNode(node);
+        }
+      }}
       className={cn(
-        "overflow-hidden rounded-2xl border bg-card transition-colors",
-        isComplete
-          ? "border-emerald-500/45 bg-emerald-500/[0.02]"
-          : "border-border"
+        "overflow-hidden rounded-2xl border bg-card transition-all",
+        !isEditMode &&
+          (isComplete
+            ? "border-emerald-500/45 bg-emerald-500/[0.02]"
+            : "border-border"),
+        isEditMode &&
+          (isSelected
+            ? "border-foreground ring-2 ring-foreground/20 shadow-sm"
+            : "cursor-pointer border-border hover:border-foreground/35")
       )}
     >
       {/* Collapsible Card Header */}
       <div className="flex items-center justify-between gap-2 p-4 sm:p-5">
         <button
           type="button"
-          onClick={() => setIsOpen((prev) => !prev)}
+          onClick={(e) => {
+            if (isEditMode && onSelectNode) {
+              e.stopPropagation();
+              onSelectNode(node);
+              return;
+            }
+            setIsOpen((prev) => !prev);
+          }}
           aria-expanded={isOpen}
           className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 text-left sm:gap-3.5"
         >
           <div
             className={cn(
               "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-colors",
-              isComplete
+              !isEditMode && isComplete
                 ? "border-emerald-500/30 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
                 : "border-border bg-muted/50 text-foreground"
             )}
@@ -82,61 +131,105 @@ export function TechLearnCard({
               <span
                 className={cn(
                   "text-[11px] font-medium tabular-nums",
-                  isComplete
+                  !isEditMode && isComplete
                     ? "text-emerald-600 dark:text-emerald-400"
                     : "text-muted-foreground"
                 )}
               >
-                · {learnedCount}/{totalTopics}
+                {isEditMode
+                  ? `· ${totalTopics} ${totalTopics === 1 ? "topic" : "topics"}`
+                  : `· ${learnedCount}/${totalTopics}`}
               </span>
             </div>
             <h2 className="truncate text-base font-semibold tracking-tight text-foreground sm:text-lg">
-              {node.title}
+              {node.title.trim() || "Untitled Step"}
             </h2>
           </div>
         </button>
 
-        <div className="flex shrink-0 items-center gap-1">
-          {onEditNode && (
+        <div
+          className="flex shrink-0 items-center gap-1"
+          onClick={(e) => e.stopPropagation()}
+        >
+          {isEditMode ? (
+            <>
+              {levels.length > 1 && onUpdateNode && (
+                <select
+                  aria-label={`Move ${node.title || "step"} to level`}
+                  value={currentLevel}
+                  onChange={(e) =>
+                    onUpdateNode(node.id, { level: Number(e.target.value) })
+                  }
+                  className="h-7 cursor-pointer rounded-lg border border-border bg-background px-2 text-[11px] font-medium text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground"
+                >
+                  {levels.map((lvl) => (
+                    <option key={lvl.level} value={lvl.level}>
+                      L{lvl.level}
+                    </option>
+                  ))}
+                </select>
+              )}
+              {onSelectNode && (
+                <Button
+                  type="button"
+                  variant={isSelected ? "secondary" : "ghost"}
+                  size="icon-xs"
+                  aria-label={`Inspect ${node.title || "step"}`}
+                  onClick={() => onSelectNode(node)}
+                  className="h-8 w-8 cursor-pointer text-muted-foreground hover:text-foreground"
+                >
+                  <Pencil className="h-3.5 w-3.5" />
+                </Button>
+              )}
+              {onDeleteNode &&
+                (!confirmDelete ? (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-xs"
+                    aria-label={`Delete ${node.title || "step"}`}
+                    onClick={() => setConfirmDelete(true)}
+                    className="h-8 w-8 cursor-pointer text-muted-foreground hover:text-destructive"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </Button>
+                ) : (
+                  <div className="flex items-center gap-1 rounded-lg border border-destructive/30 bg-destructive/10 px-1.5 py-0.5">
+                    <button
+                      type="button"
+                      onClick={() => onDeleteNode(node)}
+                      className="cursor-pointer px-1 text-[11px] font-semibold text-destructive hover:underline"
+                    >
+                      Delete
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDelete(false)}
+                      className="cursor-pointer px-1 text-[11px] text-muted-foreground hover:text-foreground"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                ))}
+            </>
+          ) : (
             <Button
               type="button"
-              variant="ghost"
-              size="icon-xs"
-              aria-label={`Edit ${node.title}`}
-              onClick={() => onEditNode(node)}
-              className="h-8 w-8 cursor-pointer text-muted-foreground hover:text-foreground"
+              size="xs"
+              variant={isComplete ? "outline" : "secondary"}
+              onClick={() => onToggleNode(node)}
+              className={cn(
+                "h-8 cursor-pointer px-2.5 text-xs sm:px-3",
+                isComplete &&
+                  "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-300"
+              )}
             >
-              <Pencil className="h-3.5 w-3.5" />
+              <Check className="h-3.5 w-3.5 sm:mr-1" aria-hidden="true" />
+              <span className="hidden sm:inline">
+                {isComplete ? "Completed" : "Mark All"}
+              </span>
             </Button>
           )}
-          {onDeleteNode && (
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-xs"
-              aria-label={`Delete ${node.title}`}
-              onClick={() => onDeleteNode(node)}
-              className="h-8 w-8 cursor-pointer text-muted-foreground hover:text-destructive"
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-            </Button>
-          )}
-          <Button
-            type="button"
-            size="xs"
-            variant={isComplete ? "outline" : "secondary"}
-            onClick={() => onToggleNode(node)}
-            className={cn(
-              "h-8 cursor-pointer px-2.5 text-xs sm:px-3",
-              isComplete &&
-                "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-300"
-            )}
-          >
-            <Check className="h-3.5 w-3.5 sm:mr-1" aria-hidden="true" />
-            <span className="hidden sm:inline">
-              {isComplete ? "Completed" : "Mark All"}
-            </span>
-          </Button>
           <Button
             type="button"
             variant="ghost"
@@ -159,51 +252,116 @@ export function TechLearnCard({
 
       {/* Collapsible Body */}
       {isOpen && (
-        <div className="border-t border-border/70 px-4 pb-4 pt-3.5 sm:px-5 sm:pb-5 sm:pt-4">
-          {node.topics.length > 0 && (
-            <div className="space-y-2">
-              {node.topics.map((topic) => {
-                const checked = isTopicLearned(node.id, topic);
-                const detail = detailByTitle.get(topic);
-                return (
-                  <button
-                    key={topic}
-                    type="button"
-                    onClick={() => onToggleTopic(node.id, topic)}
-                    aria-pressed={checked}
-                    className={cn(
-                      "flex w-full cursor-pointer items-start gap-3 rounded-xl border px-3.5 py-3 text-left transition-colors",
-                      checked
-                        ? "border-emerald-500/40 bg-emerald-500/[0.06] dark:bg-emerald-500/[0.08]"
-                        : "border-border/70 bg-background/60 hover:border-foreground/25 hover:bg-muted/40"
-                    )}
-                  >
-                    {checked ? (
-                      <CheckCircle2
-                        className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500"
-                        aria-hidden="true"
-                      />
-                    ) : (
-                      <Circle
-                        className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground/45"
-                        aria-hidden="true"
-                      />
-                    )}
-
-                    <div className="min-w-0 flex-1">
-                      <div className="text-sm font-medium text-foreground">
-                        {topic}
-                      </div>
-                      {detail?.details && (
-                        <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-                          {detail.details}
-                        </p>
+        <div
+          className="border-t border-border/70 px-4 pb-4 pt-3.5 sm:px-5 sm:pb-5 sm:pt-4"
+          onClick={(e) => {
+            if (isEditMode) e.stopPropagation();
+          }}
+        >
+          {isEditMode ? (
+            <div className="space-y-3">
+              {node.topics.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {node.topics.map((topic) => (
+                    <span
+                      key={topic}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-muted/50 px-2.5 py-1 text-xs font-medium text-foreground"
+                    >
+                      <span>{topic}</span>
+                      {onUpdateNode && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onUpdateNode(node.id, {
+                              topics: node.topics.filter((t) => t !== topic),
+                            })
+                          }
+                          aria-label={`Remove ${topic}`}
+                          className="cursor-pointer rounded-sm text-muted-foreground hover:text-destructive"
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
                       )}
-                    </div>
-                  </button>
-                );
-              })}
+                    </span>
+                  ))}
+                </div>
+              )}
+
+              {onUpdateNode && (
+                <div className="flex gap-1.5">
+                  <Input
+                    value={topicDraft}
+                    onChange={(e) => setTopicDraft(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === ",") {
+                        e.preventDefault();
+                        commitTopics(topicDraft);
+                      }
+                    }}
+                    placeholder="+ Add topic (Enter or comma-separated)..."
+                    className="h-8 text-xs"
+                  />
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="xs"
+                    disabled={!topicDraft.trim()}
+                    onClick={() => commitTopics(topicDraft)}
+                    className="h-8 shrink-0 cursor-pointer px-2.5 text-xs"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                  </Button>
+                </div>
+              )}
             </div>
+          ) : (
+            <>
+              {node.topics.length > 0 && (
+                <div className="space-y-2">
+                  {node.topics.map((topic) => {
+                    const checked = isTopicLearned(node.id, topic);
+                    const detail = detailByTitle.get(topic);
+                    return (
+                      <button
+                        key={topic}
+                        type="button"
+                        onClick={() => onToggleTopic(node.id, topic)}
+                        aria-pressed={checked}
+                        className={cn(
+                          "flex w-full cursor-pointer items-start gap-3 rounded-xl border px-3.5 py-3 text-left transition-colors",
+                          checked
+                            ? "border-emerald-500/40 bg-emerald-500/[0.06] dark:bg-emerald-500/[0.08]"
+                            : "border-border/70 bg-background/60 hover:border-foreground/25 hover:bg-muted/40"
+                        )}
+                      >
+                        {checked ? (
+                          <CheckCircle2
+                            className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500"
+                            aria-hidden="true"
+                          />
+                        ) : (
+                          <Circle
+                            className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground/45"
+                            aria-hidden="true"
+                          />
+                        )}
+
+                        <div className="min-w-0 flex-1">
+                          <div className="text-sm font-medium text-foreground">
+                            {topic}
+                          </div>
+                          {detail?.details && (
+                            <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                              {detail.details}
+                            </p>
+                          )}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </>
           )}
 
           {node.qnaHref && (

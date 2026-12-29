@@ -1,8 +1,9 @@
 "use client";
 
 import { useRef } from "react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import type { CustomNodeInput } from "@/features/roadmap/context/CustomRoadmapsContext";
 import {
   getLevelProgress,
   getNodesForLevel,
@@ -29,8 +30,19 @@ interface RoadmapLevelViewProps {
   isTopicLearned: (nodeId: string, topic: string) => boolean;
   onToggleTopic: (nodeId: string, topic: string) => void;
   onToggleNode: (node: RoadmapNode) => void;
-  onEditNode?: (node: RoadmapNode) => void;
+  isEditMode?: boolean;
+  selectedNodeId?: string | null;
+  onSelectNode?: (node: RoadmapNode) => void;
+  onUpdateNode?: (nodeId: string, patch: Partial<CustomNodeInput>) => void;
   onDeleteNode?: (node: RoadmapNode) => void;
+  onAddStepInLevel?: (levelNumber: number) => void;
+  onAddLevel?: () => void;
+  onUpdateLevel?: (
+    levelNumber: number,
+    patch: { title?: string; summary?: string }
+  ) => void;
+  onDeleteLevel?: (levelNumber: number) => void;
+  onReorderLevel?: (levelNumber: number, direction: "up" | "down") => void;
 }
 
 export function RoadmapLevelView({
@@ -41,8 +53,16 @@ export function RoadmapLevelView({
   isTopicLearned,
   onToggleTopic,
   onToggleNode,
-  onEditNode,
+  isEditMode = false,
+  selectedNodeId = null,
+  onSelectNode,
+  onUpdateNode,
   onDeleteNode,
+  onAddStepInLevel,
+  onAddLevel,
+  onUpdateLevel,
+  onDeleteLevel,
+  onReorderLevel,
 }: RoadmapLevelViewProps) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const levels = getTrackLevels(track);
@@ -99,6 +119,11 @@ export function RoadmapLevelView({
             getLevelProgress(track, lvlNum, getNodeProgress)
           }
           onSelectLevel={handleSelectLevel}
+          isEditMode={isEditMode}
+          onAddLevel={onAddLevel}
+          onUpdateLevel={onUpdateLevel}
+          onDeleteLevel={onDeleteLevel}
+          onReorderLevel={onReorderLevel}
         />
 
         <div className="min-w-0 flex-1 space-y-5">
@@ -122,11 +147,26 @@ export function RoadmapLevelView({
                   isTopicLearned={isTopicLearned}
                   onToggleTopic={onToggleTopic}
                   onToggleNode={onToggleNode}
-                  onEditNode={onEditNode}
+                  isEditMode={isEditMode}
+                  isSelected={isEditMode && node.id === selectedNodeId}
+                  levels={levels}
+                  onSelectNode={onSelectNode}
+                  onUpdateNode={onUpdateNode}
                   onDeleteNode={onDeleteNode}
                 />
               );
             })}
+
+            {isEditMode && onAddStepInLevel && (
+              <button
+                type="button"
+                onClick={() => onAddStepInLevel(currentLevel.level)}
+                className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-dashed border-border bg-card/50 py-5 text-sm font-medium text-muted-foreground transition-colors hover:border-foreground/40 hover:bg-card hover:text-foreground"
+              >
+                <Plus className="h-4 w-4" />
+                Add Step to Level {currentLevel.level}
+              </button>
+            )}
           </div>
 
           {/* Prev / Next Level Pagination */}

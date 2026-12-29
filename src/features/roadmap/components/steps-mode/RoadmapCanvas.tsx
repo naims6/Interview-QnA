@@ -1,7 +1,17 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import { ArrowRight, LocateFixed, Minus, Plus } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUp,
+  LocateFixed,
+  Minus,
+  Plus,
+  X,
+} from "lucide-react";
+import type { NodePlacement } from "@/features/roadmap/context/CustomRoadmapsContext";
 import type {
   RoadmapEdge,
   RoadmapNode,
@@ -26,8 +36,16 @@ interface RoadmapCanvasProps {
   nodes: RoadmapNode[];
   edges: RoadmapEdge[];
   getNodeProgress: (node: RoadmapNode) => NodeProgressInfo;
+  isEditMode?: boolean;
+  selectedNodeId?: string | null;
   onSelectNode: (node: RoadmapNode) => void;
   onToggleNode: (node: RoadmapNode) => void;
+  onInsertNode?: (placement: NodePlacement) => void;
+  onMoveNode?: (
+    nodeId: string,
+    direction: "left" | "right" | "up" | "down"
+  ) => void;
+  onDeleteEdge?: (edgeId: string) => void;
 }
 
 function getNodePosition(node: RoadmapNode) {
@@ -74,8 +92,13 @@ export function RoadmapCanvas({
   nodes,
   edges,
   getNodeProgress,
+  isEditMode = false,
+  selectedNodeId = null,
   onSelectNode,
   onToggleNode,
+  onInsertNode,
+  onMoveNode,
+  onDeleteEdge,
 }: RoadmapCanvasProps) {
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
@@ -230,6 +253,7 @@ export function RoadmapCanvas({
           {nodes.map((node) => {
             const pos = getNodePosition(node);
             const nodeProgress = getNodeProgress(node);
+            const isSelected = isEditMode && node.id === selectedNodeId;
             return (
               <div
                 key={node.id}
@@ -241,41 +265,166 @@ export function RoadmapCanvas({
                   height: `${NODE_HEIGHT}px`,
                 }}
               >
+                {isSelected && onMoveNode && (
+                  <div
+                    data-roadmap-node="true"
+                    className="absolute -top-8 left-1/2 z-30 flex -translate-x-1/2 items-center gap-0.5 rounded-lg border border-border bg-card/95 p-0.5 shadow-md backdrop-blur-xs"
+                  >
+                    <button
+                      type="button"
+                      title="Move left"
+                      aria-label="Move step left"
+                      disabled={node.col === 0}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onMoveNode(node.id, "left");
+                      }}
+                      className="flex h-5 w-5 cursor-pointer items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-35"
+                    >
+                      <ArrowLeft className="h-3 w-3" />
+                    </button>
+                    <button
+                      type="button"
+                      title="Move up"
+                      aria-label="Move step up"
+                      disabled={node.row === 0}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onMoveNode(node.id, "up");
+                      }}
+                      className="flex h-5 w-5 cursor-pointer items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-35"
+                    >
+                      <ArrowUp className="h-3 w-3" />
+                    </button>
+                    <button
+                      type="button"
+                      title="Move down"
+                      aria-label="Move step down"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onMoveNode(node.id, "down");
+                      }}
+                      className="flex h-5 w-5 cursor-pointer items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground"
+                    >
+                      <ArrowDown className="h-3 w-3" />
+                    </button>
+                    <button
+                      type="button"
+                      title="Move right"
+                      aria-label="Move step right"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onMoveNode(node.id, "right");
+                      }}
+                      className="flex h-5 w-5 cursor-pointer items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground"
+                    >
+                      <ArrowRight className="h-3 w-3" />
+                    </button>
+                  </div>
+                )}
+
                 <RoadmapNodeCard
                   node={node}
                   learnedCount={nodeProgress.completed}
                   totalTopics={nodeProgress.total}
                   hasIncoming={incomingSet.has(node.id)}
                   hasOutgoing={outgoingSet.has(node.id)}
+                  isEditMode={isEditMode}
+                  isSelected={isSelected}
                   onSelect={onSelectNode}
                   onToggleNode={onToggleNode}
+                  onInsertBefore={
+                    isEditMode && onInsertNode
+                      ? (n) => onInsertNode({ mode: "before", targetNodeId: n.id })
+                      : undefined
+                  }
+                  onInsertAfter={
+                    isEditMode && onInsertNode
+                      ? (n) => onInsertNode({ mode: "after", targetNodeId: n.id })
+                      : undefined
+                  }
+                  onInsertBranch={
+                    isEditMode && onInsertNode
+                      ? (n) => onInsertNode({ mode: "branch", targetNodeId: n.id })
+                      : undefined
+                  }
                 />
               </div>
             );
           })}
+
+          {/* Edit Mode edge unlink buttons */}
+          {isEditMode &&
+            onDeleteEdge &&
+            edges.map((edge) => {
+              const fromNode = nodeMap.get(edge.from);
+              const toNode = nodeMap.get(edge.to);
+              if (!fromNode || !toNode) return null;
+              const fromPos = getNodePosition(fromNode);
+              const toPos = getNodePosition(toNode);
+              const midX = (fromPos.x + NODE_WIDTH + toPos.x) / 2;
+              const midY = (fromPos.y + toPos.y + NODE_HEIGHT) / 2;
+              return (
+                <button
+                  key={`unlink-${edge.id}`}
+                  type="button"
+                  title="Unlink connection"
+                  aria-label="Unlink connection"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onDeleteEdge(edge.id);
+                  }}
+                  style={{
+                    left: `${midX}px`,
+                    top: `${midY}px`,
+                  }}
+                  className="absolute z-10 flex h-5 w-5 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-border bg-card/90 text-muted-foreground opacity-45 shadow-xs transition-all hover:scale-110 hover:border-destructive hover:bg-destructive hover:text-white hover:opacity-100"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              );
+            })}
         </div>
 
-        {/* Bottom-left Next Up quick jump */}
-        {(() => {
-          const nextUpNode = orderedNodes.find(
-            (n) => !getNodeProgress(n).isComplete
-          );
-          if (!nextUpNode) return null;
-          return (
-            <button
-              type="button"
-              onClick={() => onSelectNode(nextUpNode)}
-              className="absolute bottom-4 left-4 z-20 inline-flex cursor-pointer items-center gap-2 rounded-full border border-border bg-card/90 px-3.5 py-1.5 text-xs font-medium text-foreground shadow-xs backdrop-blur-xs transition-colors hover:border-foreground/30 hover:bg-card"
-            >
-              <span className="h-2 w-2 rounded-full bg-emerald-500" />
-              <span className="text-muted-foreground">Next up:</span>
-              <span className="font-semibold">
-                {String(nextUpNode.step).padStart(2, "0")} · {nextUpNode.title}
-              </span>
-              <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" />
-            </button>
-          );
-        })()}
+        {/* Bottom-left: Edit hint + Add Step in Edit Mode, or Next Up in Learn Mode */}
+        {isEditMode ? (
+          <div className="absolute bottom-4 left-4 z-20 flex items-center gap-2">
+            {onInsertNode && (
+              <button
+                type="button"
+                onClick={() => onInsertNode({ mode: "end" })}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-foreground bg-foreground px-3.5 py-1.5 text-xs font-medium text-background shadow-xs transition-opacity hover:opacity-90"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Add Step
+              </button>
+            )}
+            <span className="hidden rounded-full border border-border bg-card/90 px-3 py-1.5 text-[11px] text-muted-foreground backdrop-blur-xs lg:inline-block">
+              Click a node to edit · Use + ports to add or branch
+            </span>
+          </div>
+        ) : (
+          (() => {
+            const nextUpNode = orderedNodes.find(
+              (n) => !getNodeProgress(n).isComplete
+            );
+            if (!nextUpNode) return null;
+            return (
+              <button
+                type="button"
+                onClick={() => onSelectNode(nextUpNode)}
+                className="absolute bottom-4 left-4 z-20 inline-flex cursor-pointer items-center gap-2 rounded-full border border-border bg-card/90 px-3.5 py-1.5 text-xs font-medium text-foreground shadow-xs backdrop-blur-xs transition-colors hover:border-foreground/30 hover:bg-card"
+              >
+                <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                <span className="text-muted-foreground">Next up:</span>
+                <span className="font-semibold">
+                  {String(nextUpNode.step).padStart(2, "0")} · {nextUpNode.title}
+                </span>
+                <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" />
+              </button>
+            );
+          })()
+        )}
 
         {/* Bottom-right subtle canvas controls */}
         <div className="absolute bottom-4 right-4 z-20 flex items-center gap-1 rounded-lg border border-border bg-card/90 p-1 shadow-xs backdrop-blur-xs">
@@ -330,6 +479,8 @@ export function RoadmapCanvas({
                     totalTopics={nodeProgress.total}
                     hasIncoming={false}
                     hasOutgoing={false}
+                    isEditMode={isEditMode}
+                    isSelected={isEditMode && node.id === selectedNodeId}
                     onSelect={onSelectNode}
                     onToggleNode={onToggleNode}
                   />
@@ -339,7 +490,9 @@ export function RoadmapCanvas({
                     <div
                       className={cn(
                         "h-5 w-0.5 rounded-full",
-                        nodeProgress.isComplete ? "bg-emerald-500" : "bg-border"
+                        !isEditMode && nodeProgress.isComplete
+                          ? "bg-emerald-500"
+                          : "bg-border"
                       )}
                     />
                   </div>
@@ -347,6 +500,16 @@ export function RoadmapCanvas({
               </div>
             );
           })}
+          {isEditMode && onInsertNode && (
+            <button
+              type="button"
+              onClick={() => onInsertNode({ mode: "end" })}
+              className="mt-3 flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-dashed border-border bg-card/60 py-3 text-xs font-medium text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground"
+            >
+              <Plus className="h-4 w-4" />
+              Add Step
+            </button>
+          )}
         </div>
       </div>
     </div>

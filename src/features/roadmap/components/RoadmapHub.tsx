@@ -16,23 +16,17 @@ import {
   ROADMAP_TRACKS,
   getTrackProgress,
   type CustomRoadmapTrack,
-  type RoadmapAccent,
 } from "@/features/roadmap/data";
 import { TRACK_ACCENT_META } from "@/features/roadmap/lib/node-theme";
 import { cn } from "@/lib/utils";
-import { CreateRoadmapDialog } from "./CreateRoadmapDialog";
 import { DeleteRoadmapDialog } from "./DeleteRoadmapDialog";
 
 export function RoadmapHub() {
   const router = useRouter();
   const { isAuthenticated } = useAuth();
   const { isNodeLearned } = useRoadmapProgress();
-  const { customRoadmaps, createRoadmap, updateRoadmap, deleteRoadmap } =
-    useCustomRoadmaps();
+  const { customRoadmaps, createRoadmap, deleteRoadmap } = useCustomRoadmaps();
 
-  const [createOpen, setCreateOpen] = useState(false);
-  const [editingRoadmap, setEditingRoadmap] =
-    useState<CustomRoadmapTrack | null>(null);
   const [deletingRoadmap, setDeletingRoadmap] =
     useState<CustomRoadmapTrack | null>(null);
   const [deletedNotice, setDeletedNotice] = useState<string | null>(null);
@@ -48,19 +42,12 @@ export function RoadmapHub() {
       router.push("/login?reason=auth-required");
       return;
     }
-    setCreateOpen(true);
-  };
-
-  const handleCreateSubmit = ({
-    title,
-    accent,
-  }: {
-    title: string;
-    accent: RoadmapAccent;
-  }) => {
-    const created = createRoadmap({ title, accent });
+    const created = createRoadmap({
+      title: "Untitled Roadmap",
+      accent: "sky",
+    });
     if (created) {
-      router.push(`/roadmap/custom/${created.id}`);
+      router.push(`/roadmap/custom/${created.id}?edit=true`);
     }
   };
 
@@ -162,8 +149,10 @@ export function RoadmapHub() {
                               type="button"
                               variant="ghost"
                               size="icon-xs"
-                              aria-label={`Rename ${track.title}`}
-                              onClick={() => setEditingRoadmap(track)}
+                              aria-label={`Edit ${track.title}`}
+                              onClick={() =>
+                                router.push(`/roadmap/custom/${track.id}?edit=true`)
+                              }
                               className="cursor-pointer text-muted-foreground hover:text-foreground"
                             >
                               <Pencil className="h-3.5 w-3.5" />
@@ -263,27 +252,6 @@ export function RoadmapHub() {
 
         <Footer />
       </div>
-
-      <CreateRoadmapDialog
-        open={createOpen}
-        onOpenChange={setCreateOpen}
-        onSubmit={handleCreateSubmit}
-      />
-
-      <CreateRoadmapDialog
-        open={Boolean(editingRoadmap)}
-        onOpenChange={(open) => {
-          if (!open) setEditingRoadmap(null);
-        }}
-        mode="edit"
-        initialTitle={editingRoadmap?.title ?? ""}
-        initialAccent={editingRoadmap?.accent ?? "sky"}
-        onSubmit={(values) => {
-          if (editingRoadmap) {
-            updateRoadmap(editingRoadmap.id, values);
-          }
-        }}
-      />
 
       <DeleteRoadmapDialog
         open={Boolean(deletingRoadmap)}

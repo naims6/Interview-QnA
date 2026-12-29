@@ -16,7 +16,9 @@ import type {
   NodeIconKey,
   RoadmapAccent,
   RoadmapEdge,
+  RoadmapLevel,
   RoadmapNode,
+  RoadmapTrack,
 } from "@/features/roadmap/data";
 
 const STORAGE_KEY_PREFIX = "career_track_custom_roadmaps_";
@@ -27,6 +29,7 @@ export interface CustomNodeInput {
   description: string;
   iconKey: NodeIconKey;
   topics: string[];
+  level?: number;
 }
 
 export type NodePlacement =
@@ -44,6 +47,7 @@ interface CustomRoadmapsContextValue {
   createRoadmap: (input: {
     title: string;
     accent: RoadmapAccent;
+    template?: RoadmapTrack;
   }) => CustomRoadmapTrack | null;
   updateRoadmap: (
     id: string,
@@ -62,6 +66,24 @@ interface CustomRoadmapsContextValue {
     placement?: NodePlacement,
   ) => void;
   deleteNode: (trackId: string, nodeId: string) => void;
+  moveNodeInGrid: (
+    trackId: string,
+    nodeId: string,
+    direction: "left" | "right" | "up" | "down",
+  ) => void;
+  deleteEdge: (trackId: string, edgeId: string) => void;
+  addLevel: (trackId: string) => RoadmapLevel | null;
+  updateLevel: (
+    trackId: string,
+    levelNumber: number,
+    patch: { title?: string; summary?: string },
+  ) => void;
+  deleteLevel: (trackId: string, levelNumber: number) => void;
+  reorderLevel: (
+    trackId: string,
+    levelNumber: number,
+    direction: "up" | "down",
+  ) => void;
 }
 
 const CustomRoadmapsContext = createContext<CustomRoadmapsContextValue | null>(
@@ -305,20 +327,62 @@ export function CustomRoadmapsProvider({ children }: { children: ReactNode }) {
   );
 
   const createRoadmap = useCallback(
-    ({ title, accent }: { title: string; accent: RoadmapAccent }) => {
+    ({
+      title,
+      accent,
+      template,
+    }: {
+      title: string;
+      accent: RoadmapAccent;
+      template?: RoadmapTrack;
+    }) => {
       if (!user) return null;
-      const trimmed = title.trim();
-      if (!trimmed) return null;
+      const trimmed = title.trim() || "Untitled Roadmap";
       const today = formatToday();
+      const trackId = generateId("custom");
+
+      let nodes: RoadmapNode[] = [];
+      let edges: RoadmapEdge[] = [];
+      let levels: RoadmapLevel[] | undefined = undefined;
+
+      if (template) {
+        const idMap = new Map<string, string>();
+        nodes = template.nodes.map((n) => {
+          const newId = generateId(`${trackId}-node`);
+          idMap.set(n.id, newId);
+          return {
+            ...n,
+            id: newId,
+            topics: [...n.topics],
+          };
+        });
+        edges = template.edges
+          .map((e) => {
+            const from = idMap.get(e.from);
+            const to = idMap.get(e.to);
+            if (!from || !to) return null;
+            return {
+              id: generateId("edge"),
+              from,
+              to,
+            };
+          })
+          .filter((e): e is RoadmapEdge => e !== null);
+        if (template.levels && template.levels.length > 0) {
+          levels = template.levels.map((l) => ({ ...l }));
+        }
+      }
+
       const created: CustomRoadmapTrack = {
-        id: generateId("custom"),
+        id: trackId,
         title: trimmed,
         accent,
         isCustom: true,
         createdAt: today,
         lastUpdated: today,
-        nodes: [],
-        edges: [],
+        levels,
+        nodes,
+        edges,
       };
       persist((prev) => [created, ...prev]);
       return created;
@@ -333,7 +397,10 @@ export function CustomRoadmapsProvider({ children }: { children: ReactNode }) {
           if (roadmap.id !== id) return roadmap;
           return {
             ...roadmap,
-            title: patch.title?.trim() || roadmap.title,
+            title:
+              patch.title !== undefined
+                ? patch.title
+                : roadmap.title,
             accent: patch.accent ?? roadmap.accent,
             lastUpdated: formatToday(),
           };
@@ -366,11 +433,12 @@ export function CustomRoadmapsProvider({ children }: { children: ReactNode }) {
 
       const baseNode: Omit<RoadmapNode, "step" | "col" | "row"> = {
         id: generateId(`${trackId}-node`),
-        title: input.title.trim(),
-        subtitle: input.subtitle.trim(),
-        description: input.description.trim(),
+        title: input.title,
+        subtitle: input.subtitle,
+        description: input.description,
         iconKey: input.iconKey,
         topics: input.topics.map((t) => t.trim()).filter(Boolean),
+        ...(input.level !== undefined ? { level: input.level } : {}),
       };
 
       const { nodes, edges, placedNode } = insertNodeWithPlacement(
@@ -413,20 +481,21 @@ export function CustomRoadmapsProvider({ children }: { children: ReactNode }) {
           const updatedFields: RoadmapNode = {
             ...existing,
             title:
-              patch.title !== undefined ? patch.title.trim() : existing.title,
+              patch.title !== undefined ? patch.title : existing.title,
             subtitle:
               patch.subtitle !== undefined
-                ? patch.subtitle.trim()
+                ? patch.subtitle
                 : existing.subtitle,
             description:
               patch.description !== undefined
-                ? patch.description.trim()
+                ? patch.description
                 : existing.description,
             iconKey: patch.iconKey ?? existing.iconKey,
             topics:
               patch.topics !== undefined
                 ? patch.topics.map((t) => t.trim()).filter(Boolean)
                 : existing.topics,
+            level: patch.level !== undefined ? patch.level : existing.level,
           };
 
           if (placement.mode === "keep") {
@@ -467,6 +536,9 @@ export function CustomRoadmapsProvider({ children }: { children: ReactNode }) {
               description: updatedFields.description,
               iconKey: updatedFields.iconKey,
               topics: updatedFields.topics,
+              ...(updatedFields.level !== undefined
+                ? { level: updatedFields.level }
+                : {}),
             },
             placement,
           );
@@ -518,6 +590,226 @@ export function CustomRoadmapsProvider({ children }: { children: ReactNode }) {
     [clearNodesProgress, persist],
   );
 
+  const moveNodeInGrid = useCallback(
+    (
+      trackId: string,
+      nodeId: string,
+      direction: "left" | "right" | "up" | "down",
+    ) => {
+      persist((prev) =>
+        prev.map((roadmap) => {
+          if (roadmap.id !== trackId) return roadmap;
+          const target = roadmap.nodes.find((n) => n.id === nodeId);
+          if (!target) return roadmap;
+
+          const dCol =
+            direction === "left" ? -1 : direction === "right" ? 1 : 0;
+          const dRow = direction === "up" ? -1 : direction === "down" ? 1 : 0;
+          const nextCol = Math.max(0, target.col + dCol);
+          const nextRow = Math.max(0, target.row + dRow);
+          if (nextCol === target.col && nextRow === target.row) return roadmap;
+
+          const occupant = roadmap.nodes.find(
+            (n) => n.id !== nodeId && n.col === nextCol && n.row === nextRow,
+          );
+
+          const updatedNodes = roadmap.nodes.map((n) => {
+            if (n.id === nodeId) {
+              return { ...n, col: nextCol, row: nextRow };
+            }
+            if (occupant && n.id === occupant.id) {
+              return { ...n, col: target.col, row: target.row };
+            }
+            return n;
+          });
+
+          return {
+            ...roadmap,
+            lastUpdated: formatToday(),
+            nodes: normalizeSteps(updatedNodes),
+          };
+        }),
+      );
+    },
+    [persist],
+  );
+
+  const deleteEdge = useCallback(
+    (trackId: string, edgeId: string) => {
+      persist((prev) =>
+        prev.map((roadmap) => {
+          if (roadmap.id !== trackId) return roadmap;
+          return {
+            ...roadmap,
+            lastUpdated: formatToday(),
+            edges: roadmap.edges.filter((e) => e.id !== edgeId),
+          };
+        }),
+      );
+    },
+    [persist],
+  );
+
+  const resolveLevels = (roadmap: CustomRoadmapTrack): RoadmapLevel[] => {
+    if (roadmap.levels && roadmap.levels.length > 0) {
+      return [...roadmap.levels].sort((a, b) => a.level - b.level);
+    }
+    const nums = Array.from(
+      new Set(
+        roadmap.nodes.map(
+          (n) => n.level ?? Math.max(1, Math.ceil(n.step / 2)),
+        ),
+      ),
+    ).sort((a, b) => a - b);
+    if (nums.length === 0) {
+      return [
+        {
+          level: 1,
+          slug: "level-1",
+          title: "Level 1",
+          summary: `Core foundations for ${roadmap.title}.`,
+        },
+      ];
+    }
+    return nums.map((lvl) => ({
+      level: lvl,
+      slug: `level-${lvl}`,
+      title: `Level ${lvl}`,
+      summary: `Stage ${lvl} technologies and core concepts for ${roadmap.title}.`,
+    }));
+  };
+
+  const addLevel = useCallback(
+    (trackId: string): RoadmapLevel | null => {
+      const target = customRoadmaps.find((r) => r.id === trackId);
+      if (!target) return null;
+      const existingLevels = resolveLevels(target);
+      const nextNum =
+        existingLevels.length > 0
+          ? Math.max(...existingLevels.map((l) => l.level)) + 1
+          : 1;
+      const created: RoadmapLevel = {
+        level: nextNum,
+        slug: `level-${nextNum}`,
+        title: `Level ${nextNum}`,
+        summary: `Stage ${nextNum} topics and milestones.`,
+      };
+
+      persist((prev) =>
+        prev.map((roadmap) => {
+          if (roadmap.id !== trackId) return roadmap;
+          const base = resolveLevels(roadmap);
+          return {
+            ...roadmap,
+            lastUpdated: formatToday(),
+            levels: [...base, created],
+          };
+        }),
+      );
+
+      return created;
+    },
+    [customRoadmaps, persist],
+  );
+
+  const updateLevel = useCallback(
+    (
+      trackId: string,
+      levelNumber: number,
+      patch: { title?: string; summary?: string },
+    ) => {
+      persist((prev) =>
+        prev.map((roadmap) => {
+          if (roadmap.id !== trackId) return roadmap;
+          const base = resolveLevels(roadmap);
+          return {
+            ...roadmap,
+            lastUpdated: formatToday(),
+            levels: base.map((lvl) =>
+              lvl.level === levelNumber
+                ? {
+                    ...lvl,
+                    title: patch.title !== undefined ? patch.title : lvl.title,
+                    summary:
+                      patch.summary !== undefined ? patch.summary : lvl.summary,
+                  }
+                : lvl,
+            ),
+          };
+        }),
+      );
+    },
+    [persist],
+  );
+
+  const deleteLevel = useCallback(
+    (trackId: string, levelNumber: number) => {
+      persist((prev) =>
+        prev.map((roadmap) => {
+          if (roadmap.id !== trackId) return roadmap;
+          const base = resolveLevels(roadmap);
+          if (base.length <= 1) return roadmap;
+          const remaining = base.filter((l) => l.level !== levelNumber);
+          const fallbackLevel = remaining[0].level;
+          return {
+            ...roadmap,
+            lastUpdated: formatToday(),
+            levels: remaining,
+            nodes: roadmap.nodes.map((n) => {
+              const nodeLvl = n.level ?? Math.max(1, Math.ceil(n.step / 2));
+              return nodeLvl === levelNumber
+                ? { ...n, level: fallbackLevel }
+                : n;
+            }),
+          };
+        }),
+      );
+    },
+    [persist],
+  );
+
+  const reorderLevel = useCallback(
+    (trackId: string, levelNumber: number, direction: "up" | "down") => {
+      persist((prev) =>
+        prev.map((roadmap) => {
+          if (roadmap.id !== trackId) return roadmap;
+          const base = resolveLevels(roadmap);
+          const idx = base.findIndex((l) => l.level === levelNumber);
+          if (idx === -1) return roadmap;
+          const swapIdx = direction === "up" ? idx - 1 : idx + 1;
+          if (swapIdx < 0 || swapIdx >= base.length) return roadmap;
+
+          const a = base[idx];
+          const b = base[swapIdx];
+          const updatedLevels = base.map((lvl) => {
+            if (lvl.level === a.level) {
+              return { ...b, level: a.level, slug: `level-${a.level}` };
+            }
+            if (lvl.level === b.level) {
+              return { ...a, level: b.level, slug: `level-${b.level}` };
+            }
+            return lvl;
+          });
+
+          const updatedNodes = roadmap.nodes.map((n) => {
+            const nodeLvl = n.level ?? Math.max(1, Math.ceil(n.step / 2));
+            if (nodeLvl === a.level) return { ...n, level: b.level };
+            if (nodeLvl === b.level) return { ...n, level: a.level };
+            return n;
+          });
+
+          return {
+            ...roadmap,
+            lastUpdated: formatToday(),
+            levels: updatedLevels,
+            nodes: updatedNodes,
+          };
+        }),
+      );
+    },
+    [persist],
+  );
+
   const value = useMemo(
     () => ({
       customRoadmaps,
@@ -529,6 +821,12 @@ export function CustomRoadmapsProvider({ children }: { children: ReactNode }) {
       addNode,
       updateNode,
       deleteNode,
+      moveNodeInGrid,
+      deleteEdge,
+      addLevel,
+      updateLevel,
+      deleteLevel,
+      reorderLevel,
     }),
     [
       customRoadmaps,
@@ -540,6 +838,12 @@ export function CustomRoadmapsProvider({ children }: { children: ReactNode }) {
       addNode,
       updateNode,
       deleteNode,
+      moveNodeInGrid,
+      deleteEdge,
+      addLevel,
+      updateLevel,
+      deleteLevel,
+      reorderLevel,
     ],
   );
 
