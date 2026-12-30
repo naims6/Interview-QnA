@@ -51,7 +51,8 @@ export type NodeIconKey =
 
 export interface TopicDetail {
   title: string;
-  details: string;
+  details?: string;
+  subtopics?: string[];
   keyConcepts?: string[];
 }
 

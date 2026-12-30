@@ -50,12 +50,29 @@ export function TechLearnCard({
   onDeleteNode,
 }: TechLearnCardProps) {
   const [isOpen, setIsOpen] = useState(true);
+  const [expandedTopics, setExpandedTopics] = useState<Record<string, boolean>>(
+    {}
+  );
   const [topicDraft, setTopicDraft] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const Icon = NODE_ICONS[node.iconKey];
   const stepLabel = String(node.step).padStart(2, "0");
   const isComplete = totalTopics > 0 && learnedCount === totalTopics;
   const currentLevel = node.level ?? Math.max(1, Math.ceil(node.step / 2));
+
+  const subtopicsByTitle = new Map(
+    (node.topicDetails ?? []).map((item) => [
+      item.title,
+      item.subtopics ?? item.keyConcepts ?? [],
+    ])
+  );
+
+  const toggleTopicExpand = (topic: string) => {
+    setExpandedTopics((prev) => ({
+      ...prev,
+      [topic]: !prev[topic],
+    }));
+  };
 
   const commitTopics = (raw: string) => {
     if (!onUpdateNode) return;
@@ -316,35 +333,91 @@ export function TechLearnCard({
                 <div className="space-y-1.5">
                   {node.topics.map((topic) => {
                     const checked = isTopicLearned(node.id, topic);
+                    const subtopics = subtopicsByTitle.get(topic) ?? [];
+                    const hasSubtopics = subtopics.length > 0;
+                    const isTopicExpanded = Boolean(expandedTopics[topic]);
+
                     return (
-                      <button
+                      <div
                         key={topic}
-                        type="button"
-                        onClick={() => onToggleTopic(node.id, topic)}
-                        aria-pressed={checked}
                         className={cn(
-                          "flex w-full cursor-pointer items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left transition-colors",
+                          "rounded-xl border transition-colors",
                           checked
                             ? "border-emerald-500/40 bg-emerald-500/[0.06] dark:bg-emerald-500/[0.08]"
-                            : "border-border/70 bg-background/60 hover:border-foreground/25 hover:bg-muted/40"
+                            : "border-border/70 bg-background/60 hover:border-foreground/25"
                         )}
                       >
-                        {checked ? (
-                          <CheckCircle2
-                            className="h-4 w-4 shrink-0 text-emerald-500"
-                            aria-hidden="true"
-                          />
-                        ) : (
-                          <Circle
-                            className="h-4 w-4 shrink-0 text-muted-foreground/45"
-                            aria-hidden="true"
-                          />
-                        )}
+                        <div className="flex items-center gap-2 px-3 py-2.5">
+                          <button
+                            type="button"
+                            onClick={() => onToggleTopic(node.id, topic)}
+                            aria-pressed={checked}
+                            aria-label={
+                              checked
+                                ? `Mark ${topic} as not learned`
+                                : `Mark ${topic} as learned`
+                            }
+                            className="flex shrink-0 cursor-pointer items-center justify-center rounded-full p-0.5 transition-transform hover:scale-110"
+                          >
+                            {checked ? (
+                              <CheckCircle2
+                                className="h-4 w-4 text-emerald-500"
+                                aria-hidden="true"
+                              />
+                            ) : (
+                              <Circle
+                                className="h-4 w-4 text-muted-foreground/45 hover:text-foreground/70"
+                                aria-hidden="true"
+                              />
+                            )}
+                          </button>
 
-                        <span className="min-w-0 flex-1 text-sm font-medium text-foreground">
-                          {topic}
-                        </span>
-                      </button>
+                          {hasSubtopics ? (
+                            <button
+                              type="button"
+                              onClick={() => toggleTopicExpand(topic)}
+                              aria-expanded={isTopicExpanded}
+                              className="flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-2 text-left"
+                            >
+                              <span className="min-w-0 flex-1 text-sm font-medium text-foreground">
+                                {topic}
+                              </span>
+                              <ChevronDown
+                                className={cn(
+                                  "h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200",
+                                  isTopicExpanded && "rotate-180"
+                                )}
+                                aria-hidden="true"
+                              />
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => onToggleTopic(node.id, topic)}
+                              className="min-w-0 flex-1 cursor-pointer text-left text-sm font-medium text-foreground"
+                            >
+                              {topic}
+                            </button>
+                          )}
+                        </div>
+
+                        {hasSubtopics && isTopicExpanded && (
+                          <ul className="space-y-1.5 border-t border-border/50 px-4 py-2.5 pl-10">
+                            {subtopics.map((sub) => (
+                              <li
+                                key={sub}
+                                className="flex items-center gap-2 text-xs text-muted-foreground"
+                              >
+                                <span
+                                  className="h-1 w-1 shrink-0 rounded-full bg-muted-foreground/60"
+                                  aria-hidden="true"
+                                />
+                                <span>{sub}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
                     );
                   })}
                 </div>
