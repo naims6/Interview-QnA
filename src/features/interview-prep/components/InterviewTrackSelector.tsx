@@ -178,9 +178,7 @@ export function InterviewTrackSelector() {
                         </p>
                       </div>
 
-                      {(track.id === "devops" ||
-                        track.id === "ai-engineer" ||
-                        (isAuthenticated && read > 0)) && (
+                      {isAuthenticated && (
                         <div className="space-y-1.5 border-t border-border/60 pt-3">
                           <div className="flex items-center justify-between text-xs">
                             <span className="text-muted-foreground tabular-nums">
