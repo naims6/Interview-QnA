@@ -51,7 +51,7 @@ const FEATURES: WorkspaceFeatureItem[] = [
     index: "03",
     title: "Interview Question",
     icon: MessageSquareCode,
-    href: "/fullstack",
+    href: "/interview-questions",
   },
   {
     id: "mock-interview",

@@ -16,6 +16,7 @@ export function CareerOverviewPage({ track }: CareerOverviewPageProps) {
   return (
     <article>
       <Breadcrumb
+        parents={[{ label: "Interview Questions", href: "/interview-questions" }]}
         currentLabel={track.label}
         rightText={`${topics.length} ${
           topics.length === 1 ? "Technology" : "Technologies"

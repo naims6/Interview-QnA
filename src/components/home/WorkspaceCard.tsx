@@ -1,6 +1,7 @@
 "use client";
 
 import type { ComponentType } from "react";
+import Link from "next/link";
 import { ArrowRight, Lock } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -21,6 +22,16 @@ interface WorkspaceCardProps {
   onHoverChange: (hovered: boolean) => void;
 }
 
+const cardClassName = cn(
+  "home-fade-up group flex w-full cursor-pointer items-center justify-between gap-4 rounded-xl border px-4 py-3.5 text-left backdrop-blur-xl transition-all duration-150 ease-out sm:px-5 sm:py-4",
+  "border-black/[0.08] bg-white/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.65),0_1px_3px_rgba(15,23,42,0.05)]",
+  "dark:border-white/[0.09] dark:bg-[#161921]/75 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_2px_8px_rgba(0,0,0,0.3)]",
+  "hover:border-primary/40 hover:bg-white/92 hover:shadow-[0_6px_20px_-10px_rgba(15,23,42,0.14)]",
+  "dark:hover:border-primary/45 dark:hover:bg-[#1a1e28]/90 dark:hover:shadow-[0_8px_24px_-10px_rgba(0,0,0,0.55)]",
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+  "active:scale-[0.995]"
+);
+
 export function WorkspaceCard({
   feature,
   isLocked,
@@ -29,28 +40,19 @@ export function WorkspaceCard({
   onHoverChange,
 }: WorkspaceCardProps) {
   const Icon = feature.icon;
+  const href = isLocked ? "/login?reason=auth-required" : feature.href;
 
-  return (
-    <button
-      type="button"
-      onClick={() => onSelect(feature)}
-      onPointerEnter={() => onHoverChange(true)}
-      onPointerLeave={() => onHoverChange(false)}
-      onFocus={() => onHoverChange(true)}
-      onBlur={() => onHoverChange(false)}
-      style={{
-        animationDelay: `${140 + animationIndex * 55}ms`,
-      }}
-      className={cn(
-        "home-fade-up group flex w-full cursor-pointer items-center justify-between gap-4 rounded-xl border px-4 py-3.5 text-left backdrop-blur-xl transition-all duration-150 ease-out sm:px-5 sm:py-4",
-        "border-black/[0.08] bg-white/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.65),0_1px_3px_rgba(15,23,42,0.05)]",
-        "dark:border-white/[0.09] dark:bg-[#161921]/75 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_2px_8px_rgba(0,0,0,0.3)]",
-        "hover:border-primary/40 hover:bg-white/92 hover:shadow-[0_6px_20px_-10px_rgba(15,23,42,0.14)]",
-        "dark:hover:border-primary/45 dark:hover:bg-[#1a1e28]/90 dark:hover:shadow-[0_8px_24px_-10px_rgba(0,0,0,0.55)]",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-        "active:scale-[0.995]"
-      )}
-    >
+  const sharedProps = {
+    className: cardClassName,
+    style: { animationDelay: `${140 + animationIndex * 55}ms` },
+    onPointerEnter: () => onHoverChange(true),
+    onPointerLeave: () => onHoverChange(false),
+    onFocus: () => onHoverChange(true),
+    onBlur: () => onHoverChange(false),
+  };
+
+  const content = (
+    <>
       <div className="flex min-w-0 items-center gap-3.5">
         <span className="w-5 shrink-0 font-mono text-xs text-muted-foreground/80 transition-colors group-hover:text-primary">
           {feature.index}
@@ -75,6 +77,20 @@ export function WorkspaceCard({
           <ArrowRight className="h-4 w-4 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-primary" />
         )}
       </div>
+    </>
+  );
+
+  if (href) {
+    return (
+      <Link href={href} {...sharedProps}>
+        {content}
+      </Link>
+    );
+  }
+
+  return (
+    <button type="button" onClick={() => onSelect(feature)} {...sharedProps}>
+      {content}
     </button>
   );
 }
