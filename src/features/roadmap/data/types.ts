@@ -49,8 +49,6 @@ export type NodeIconKey =
   | "go"
   | "rust";
 
-export type RoadmapViewMode = "steps" | "levels";
-
 export interface TopicDetail {
   title: string;
   details: string;

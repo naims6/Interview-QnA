@@ -6,13 +6,11 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowLeft,
   Check,
-  Layers,
   Pencil,
   Plus,
   RotateCcw,
   Sparkles,
   Trash2,
-  Workflow,
 } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
 import { Button } from "@/components/ui/button";
@@ -42,14 +40,11 @@ import {
   type RoadmapNode,
   type RoadmapTrack,
   type RoadmapTrackId,
-  type RoadmapViewMode,
 } from "@/features/roadmap/data";
 import { TRACK_ACCENT_META } from "@/features/roadmap/lib/node-theme";
 import { cn } from "@/lib/utils";
 import { RoadmapLevelView } from "./levels-mode/RoadmapLevelView";
 import { NodeInspectorPanel } from "./NodeInspectorPanel";
-import { NodeDetailDialog } from "./steps-mode/NodeDetailDialog";
-import { RoadmapCanvas } from "./steps-mode/RoadmapCanvas";
 
 const ACCENT_OPTIONS: { value: RoadmapAccent; label: string }[] = [
   { value: "sky", label: "Sky" },
@@ -60,14 +55,12 @@ const ACCENT_OPTIONS: { value: RoadmapAccent; label: string }[] = [
 interface RoadmapWorkspaceProps {
   trackId?: RoadmapTrackId;
   customTrackId?: string;
-  initialMode?: RoadmapViewMode;
   initialLevel?: number;
 }
 
 export function RoadmapWorkspace({
   trackId,
   customTrackId,
-  initialMode,
   initialLevel,
 }: RoadmapWorkspaceProps) {
   const router = useRouter();
@@ -92,8 +85,6 @@ export function RoadmapWorkspace({
     addNode,
     updateNode,
     deleteNode,
-    moveNodeInGrid,
-    deleteEdge,
     addLevel,
     updateLevel,
     deleteLevel,
@@ -101,7 +92,6 @@ export function RoadmapWorkspace({
   } = useCustomRoadmaps();
 
   const isCustomMode = Boolean(customTrackId);
-  const [selectedNode, setSelectedNode] = useState<RoadmapNode | null>(null);
   const [isEditMode, setIsEditMode] = useState(
     () => isCustomMode && searchParams.get("edit") === "true"
   );
@@ -174,10 +164,6 @@ export function RoadmapWorkspace({
   const progress = getTrackProgress(track, isNodeLearned);
   const allTracks: RoadmapTrack[] = [...customRoadmaps, ...ROADMAP_TRACKS];
 
-  const queryMode = searchParams.get("mode");
-  const activeMode: RoadmapViewMode =
-    initialMode ?? (queryMode === "steps" ? "steps" : "levels");
-
   const trackLevels = getTrackLevels(track);
   const queryLevel = Number(searchParams.get("level"));
   const resolvedLevel =
@@ -188,38 +174,12 @@ export function RoadmapWorkspace({
     trackLevels[0]?.level ??
     1;
 
-  const handleModeChange = (nextMode: RoadmapViewMode) => {
-    if (nextMode === activeMode) return;
-    if (nextMode === "levels") {
-      if (!isCustomMode && trackId) {
-        router.push(`/roadmap/${trackId}/level/${activeLevel}`);
-        return;
-      }
-      const params = new URLSearchParams(searchParams.toString());
-      params.set("mode", "levels");
-      params.set("level", String(activeLevel));
-      router.replace(`${pathname}?${params.toString()}`);
-      return;
-    }
-
-    // Switching back to Step-by-Step mode
-    if (!isCustomMode && trackId) {
-      router.push(`/roadmap/${trackId}?mode=steps`);
-      return;
-    }
-    const params = new URLSearchParams(searchParams.toString());
-    params.set("mode", "steps");
-    params.delete("level");
-    router.replace(`${pathname}?${params.toString()}`);
-  };
-
   const handleSelectLevel = (levelNumber: number) => {
     if (!isCustomMode && trackId) {
       router.push(`/roadmap/${trackId}/level/${levelNumber}`);
       return;
     }
     const params = new URLSearchParams(searchParams.toString());
-    params.set("mode", "levels");
     params.set("level", String(levelNumber));
     router.replace(`${pathname}?${params.toString()}`);
   };
@@ -259,8 +219,6 @@ export function RoadmapWorkspace({
       if (customTrack && !customTrack.title.trim()) {
         updateRoadmap(customTrack.id, { title: "Untitled Roadmap" });
       }
-    } else {
-      setSelectedNode(null);
     }
   };
 
@@ -295,9 +253,6 @@ export function RoadmapWorkspace({
   const handleDeleteNode = (node: RoadmapNode) => {
     if (!customTrack) return;
     deleteNode(customTrack.id, node.id);
-    if (selectedNode?.id === node.id) {
-      setSelectedNode(null);
-    }
     if (inspectedNodeId === node.id) {
       setInspectedNodeId(null);
     }
@@ -414,10 +369,8 @@ export function RoadmapWorkspace({
                   const target = allTracks.find((t) => t.id === nextId);
                   if (!target) return;
                   const href = target.isCustom
-                    ? `/roadmap/custom/${target.id}${activeMode === "levels" ? "?mode=levels&level=1" : "?mode=steps"}`
-                    : activeMode === "levels"
-                      ? `/roadmap/${target.id}/level/1`
-                      : `/roadmap/${target.id}?mode=steps`;
+                    ? `/roadmap/custom/${target.id}?level=1`
+                    : `/roadmap/${target.id}/level/1`;
                   router.push(href);
                 }}
               >
@@ -520,42 +473,6 @@ export function RoadmapWorkspace({
                 </SelectContent>
               </Select>
             )}
-
-            {/* Two-mode segmented switcher */}
-            <div
-              role="group"
-              aria-label="Roadmap view mode"
-              className="inline-flex shrink-0 items-center rounded-xl border border-border bg-muted/60 p-0.5"
-            >
-              <button
-                type="button"
-                onClick={() => handleModeChange("levels")}
-                aria-pressed={activeMode === "levels"}
-                className={cn(
-                  "inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors sm:px-3",
-                  activeMode === "levels"
-                    ? "bg-background text-foreground shadow-xs"
-                    : "text-muted-foreground hover:text-foreground"
-                )}
-              >
-                <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Levels</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleModeChange("steps")}
-                aria-pressed={activeMode === "steps"}
-                className={cn(
-                  "inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors sm:px-3",
-                  activeMode === "steps"
-                    ? "bg-background text-foreground shadow-xs"
-                    : "text-muted-foreground hover:text-foreground"
-                )}
-              >
-                <Workflow className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Steps</span>
-              </button>
-            </div>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2.5 sm:justify-end">
@@ -568,10 +485,7 @@ export function RoadmapWorkspace({
                       size="xs"
                       variant="outline"
                       onClick={() =>
-                        handleCreateQuickStep(
-                          { mode: "end" },
-                          activeMode === "levels" ? activeLevel : undefined
-                        )
+                        handleCreateQuickStep({ mode: "end" }, activeLevel)
                       }
                       className="h-7 cursor-pointer px-2.5 text-xs"
                     >
@@ -721,7 +635,7 @@ export function RoadmapWorkspace({
                 </div>
               </div>
             </div>
-          ) : activeMode === "levels" ? (
+          ) : (
             <RoadmapLevelView
               track={track}
               activeLevel={activeLevel}
@@ -769,34 +683,6 @@ export function RoadmapWorkspace({
                   : undefined
               }
             />
-          ) : (
-            <RoadmapCanvas
-              nodes={track.nodes}
-              edges={track.edges}
-              getNodeProgress={getNodeProgress}
-              isEditMode={isCustomMode && isEditMode}
-              selectedNodeId={inspectedNode?.id ?? null}
-              onSelectNode={(node) => {
-                if (isCustomMode && isEditMode) {
-                  setAutoFocusNodeId(null);
-                  setInspectedNodeId(node.id);
-                } else {
-                  setSelectedNode(node);
-                }
-              }}
-              onToggleNode={handleToggleNode}
-              onInsertNode={(placement) => handleCreateQuickStep(placement)}
-              onMoveNode={
-                customTrack
-                  ? (nodeId, dir) => moveNodeInGrid(customTrack.id, nodeId, dir)
-                  : undefined
-              }
-              onDeleteEdge={
-                customTrack
-                  ? (edgeId) => deleteEdge(customTrack.id, edgeId)
-                  : undefined
-              }
-            />
           )}
         </div>
 
@@ -817,26 +703,6 @@ export function RoadmapWorkspace({
           />
         )}
       </main>
-
-      <NodeDetailDialog
-        node={isEditMode ? null : selectedNode}
-        learnedCount={selectedNode ? getNodeProgress(selectedNode).completed : 0}
-        isTopicLearned={isTopicLearned}
-        isAuthenticated={isAuthenticated}
-        onClose={() => setSelectedNode(null)}
-        onToggleTopic={handleToggleTopic}
-        onToggleNode={handleToggleNode}
-        onEditNode={
-          isCustomMode
-            ? (node) => {
-                setSelectedNode(null);
-                setEditModeActive(true);
-                setInspectedNodeId(node.id);
-              }
-            : undefined
-        }
-        onDeleteNode={isCustomMode ? handleDeleteNode : undefined}
-      />
     </div>
   );
 }

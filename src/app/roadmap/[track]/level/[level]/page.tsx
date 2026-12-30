@@ -61,7 +61,6 @@ async function RoadmapLevelContent({ params }: RoadmapLevelPageProps) {
   return (
     <RoadmapWorkspace
       trackId={track}
-      initialMode="levels"
       initialLevel={levelNumber}
     />
   );

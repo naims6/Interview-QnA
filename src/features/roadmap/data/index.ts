@@ -18,7 +18,6 @@ export type {
   RoadmapResource,
   RoadmapTrack,
   RoadmapTrackId,
-  RoadmapViewMode,
   TopicDetail,
 } from "./types";
 
