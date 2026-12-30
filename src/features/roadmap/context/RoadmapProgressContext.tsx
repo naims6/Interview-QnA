@@ -35,6 +35,7 @@ interface RoadmapProgressContextValue {
   isNodeLearned: (node: RoadmapNode) => boolean;
   toggleTopic: (nodeId: string, topic: string) => boolean;
   toggleNode: (node: RoadmapNode) => boolean;
+  setNodesLearned: (nodes: RoadmapNode[], learned: boolean) => boolean;
   resetTrackProgress: (trackOrId: string | RoadmapTrack) => void;
   clearNodesProgress: (nodeIds: string[]) => void;
 }
@@ -178,6 +179,37 @@ export function RoadmapProgressProvider({ children }: { children: ReactNode }) {
     [user]
   );
 
+  const setNodesLearned = useCallback(
+    (nodes: RoadmapNode[], learned: boolean): boolean => {
+      if (!user || nodes.length === 0) return false;
+      const keys = nodes.flatMap((node) =>
+        node.topics.length > 0
+          ? node.topics.map((topic) => getTopicKey(node.id, topic))
+          : [getTopicKey(node.id, NODE_SELF_TOPIC)]
+      );
+
+      setLearnedMap((prev) => {
+        const next = { ...prev };
+        if (learned) {
+          const now = new Date().toISOString();
+          for (const key of keys) {
+            if (!Object.prototype.hasOwnProperty.call(next, key)) {
+              next[key] = now;
+            }
+          }
+        } else {
+          for (const key of keys) {
+            delete next[key];
+          }
+        }
+        writeStoredProgress(user.id, next);
+        return next;
+      });
+      return true;
+    },
+    [user]
+  );
+
   const clearNodesProgress = useCallback(
     (nodeIds: string[]) => {
       if (!user || nodeIds.length === 0) return;
@@ -219,6 +251,7 @@ export function RoadmapProgressProvider({ children }: { children: ReactNode }) {
       isNodeLearned,
       toggleTopic,
       toggleNode,
+      setNodesLearned,
       resetTrackProgress,
       clearNodesProgress,
     }),
@@ -228,6 +261,7 @@ export function RoadmapProgressProvider({ children }: { children: ReactNode }) {
       isNodeLearned,
       toggleTopic,
       toggleNode,
+      setNodesLearned,
       resetTrackProgress,
       clearNodesProgress,
     ]

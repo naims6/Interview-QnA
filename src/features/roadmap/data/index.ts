@@ -176,3 +176,135 @@ export function getLevelProgress(
     isComplete: completedNodes === nodes.length,
   };
 }
+
+export interface SerialLockState {
+  isLocked: boolean;
+  hasLaterProgress: boolean;
+  lockReason: string | null;
+}
+
+type NodeProgressGetter = (node: RoadmapNode) => {
+  completed: number;
+  total: number;
+  isComplete: boolean;
+};
+
+/**
+ * Returns active nodes ordered serially by level order, then step number.
+ */
+export function getOrderedActiveNodes(
+  track: RoadmapTrack,
+  stackSelections?: Record<string, string>
+): RoadmapNode[] {
+  const levels = getTrackLevels(track);
+  const ordered: RoadmapNode[] = [];
+  for (const lvl of levels) {
+    ordered.push(...getNodesForLevel(track, lvl.level, stackSelections));
+  }
+  return ordered;
+}
+
+/**
+ * Determines whether a level is locked for progress (previous non-empty level incomplete)
+ * and whether any later level already has recorded progress.
+ */
+export function getLevelLockState(
+  track: RoadmapTrack,
+  levelNumber: number,
+  getNodeProgress: NodeProgressGetter,
+  stackSelections?: Record<string, string>
+): SerialLockState {
+  const levels = getTrackLevels(track);
+  const idx = levels.findIndex((l) => l.level === levelNumber);
+  if (idx === -1) {
+    return { isLocked: false, hasLaterProgress: false, lockReason: null };
+  }
+
+  let lockReason: string | null = null;
+  for (let i = 0; i < idx; i++) {
+    const prev = levels[i];
+    const progress = getLevelProgress(
+      track,
+      prev.level,
+      getNodeProgress,
+      stackSelections
+    );
+    if (progress.totalNodes > 0 && !progress.isComplete) {
+      lockReason = `Complete Level ${prev.level} to unlock`;
+      break;
+    }
+  }
+
+  let hasLaterProgress = false;
+  for (let i = idx + 1; i < levels.length; i++) {
+    const next = levels[i];
+    const progress = getLevelProgress(
+      track,
+      next.level,
+      getNodeProgress,
+      stackSelections
+    );
+    if (progress.completedTopics > 0 || progress.completedNodes > 0) {
+      hasLaterProgress = true;
+      break;
+    }
+  }
+
+  return {
+    isLocked: lockReason !== null,
+    hasLaterProgress,
+    lockReason,
+  };
+}
+
+/**
+ * Determines whether a step/node is locked for progress (any previous step incomplete)
+ * and whether any later step already has recorded progress.
+ */
+export function getNodeLockState(
+  track: RoadmapTrack,
+  node: RoadmapNode,
+  getNodeProgress: NodeProgressGetter,
+  stackSelections?: Record<string, string>
+): SerialLockState {
+  const ordered = getOrderedActiveNodes(track, stackSelections);
+  const idx = ordered.findIndex((n) => n.id === node.id);
+  if (idx === -1) {
+    return { isLocked: false, hasLaterProgress: false, lockReason: null };
+  }
+
+  let lockReason: string | null = null;
+  const nodeLevel = getNodeLevel(node);
+  const levelLock = getLevelLockState(
+    track,
+    nodeLevel,
+    getNodeProgress,
+    stackSelections
+  );
+  if (levelLock.isLocked) {
+    lockReason = levelLock.lockReason;
+  } else {
+    for (let i = 0; i < idx; i++) {
+      const prev = ordered[i];
+      if (!getNodeProgress(prev).isComplete) {
+        const stepLabel = String(prev.step).padStart(2, "0");
+        lockReason = `Complete Step ${stepLabel} to unlock`;
+        break;
+      }
+    }
+  }
+
+  let hasLaterProgress = false;
+  for (let i = idx + 1; i < ordered.length; i++) {
+    if (getNodeProgress(ordered[i]).completed > 0) {
+      hasLaterProgress = true;
+      break;
+    }
+  }
+
+  return {
+    isLocked: lockReason !== null,
+    hasLaterProgress,
+    lockReason,
+  };
+}

@@ -33,6 +33,9 @@ import {
 import { useRoadmapProgress } from "@/features/roadmap/context/RoadmapProgressContext";
 import {
   ROADMAP_TRACKS,
+  getLevelLockState,
+  getNodeLockState,
+  getNodesForLevel,
   getRoadmapTrack,
   getTrackLevels,
   getTrackProgress,
@@ -97,6 +100,7 @@ export function RoadmapWorkspace({
     isNodeLearned,
     toggleTopic,
     toggleNode,
+    setNodesLearned,
     resetTrackProgress,
   } = useRoadmapProgress();
   const {
@@ -246,6 +250,14 @@ export function RoadmapWorkspace({
       router.push("/login?reason=auth-required");
       return;
     }
+    const lock = getNodeLockState(
+      track,
+      node,
+      getNodeProgress,
+      activeStackSelections
+    );
+    if (lock.isLocked) return;
+    if (isNodeLearned(node) && lock.hasLaterProgress) return;
     toggleNode(node);
   };
 
@@ -254,7 +266,41 @@ export function RoadmapWorkspace({
       router.push("/login?reason=auth-required");
       return;
     }
+    const targetNode = track.nodes.find((n) => n.id === nodeId);
+    if (targetNode) {
+      const lock = getNodeLockState(
+        track,
+        targetNode,
+        getNodeProgress,
+        activeStackSelections
+      );
+      if (lock.isLocked) return;
+      if (
+        isTopicLearned(nodeId, topic) &&
+        isNodeLearned(targetNode) &&
+        lock.hasLaterProgress
+      ) {
+        return;
+      }
+    }
     toggleTopic(nodeId, topic);
+  };
+
+  const handleSetLevelComplete = (levelNumber: number, complete: boolean) => {
+    if (!isAuthenticated) {
+      router.push("/login?reason=auth-required");
+      return;
+    }
+    const lock = getLevelLockState(
+      track,
+      levelNumber,
+      getNodeProgress,
+      activeStackSelections
+    );
+    if (lock.isLocked) return;
+    if (!complete && lock.hasLaterProgress) return;
+    const nodes = getNodesForLevel(track, levelNumber, activeStackSelections);
+    setNodesLearned(nodes, complete);
   };
 
   const inspectedNode =
@@ -701,6 +747,7 @@ export function RoadmapWorkspace({
               isTopicLearned={isTopicLearned}
               onToggleTopic={handleToggleTopic}
               onToggleNode={handleToggleNode}
+              onSetLevelComplete={handleSetLevelComplete}
               isEditMode={isCustomMode && isEditMode}
               selectedNodeId={inspectedNode?.id ?? null}
               stackSelections={activeStackSelections}

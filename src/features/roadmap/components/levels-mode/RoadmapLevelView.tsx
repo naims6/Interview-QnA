@@ -6,7 +6,9 @@ import { Button } from "@/components/ui/button";
 import type { CustomNodeInput } from "@/features/roadmap/context/CustomRoadmapsContext";
 import {
   getDefaultStackSelections,
+  getLevelLockState,
   getLevelProgress,
+  getNodeLockState,
   getNodesForLevel,
   getTrackLevels,
   type RoadmapNode,
@@ -32,6 +34,7 @@ interface RoadmapLevelViewProps {
   isTopicLearned: (nodeId: string, topic: string) => boolean;
   onToggleTopic: (nodeId: string, topic: string) => void;
   onToggleNode: (node: RoadmapNode) => void;
+  onSetLevelComplete?: (levelNumber: number, complete: boolean) => void;
   isEditMode?: boolean;
   selectedNodeId?: string | null;
   stackSelections?: Record<string, string>;
@@ -57,6 +60,7 @@ export function RoadmapLevelView({
   isTopicLearned,
   onToggleTopic,
   onToggleNode,
+  onSetLevelComplete,
   isEditMode = false,
   selectedNodeId = null,
   stackSelections,
@@ -90,6 +94,14 @@ export function RoadmapLevelView({
     getNodeProgress,
     resolvedStacks
   );
+  const currentLevelLock = isEditMode
+    ? { isLocked: false, hasLaterProgress: false, lockReason: null }
+    : getLevelLockState(
+        track,
+        currentLevel.level,
+        getNodeProgress,
+        resolvedStacks
+      );
 
   const currentIdx = levels.findIndex((l) => l.level === currentLevel.level);
   const prevLevel = currentIdx > 0 ? levels[currentIdx - 1] : null;
@@ -104,7 +116,13 @@ export function RoadmapLevelView({
   };
 
   const handleToggleLevelComplete = () => {
+    if (currentLevelLock.isLocked) return;
     const allComplete = currentProgress.isComplete;
+    if (allComplete && currentLevelLock.hasLaterProgress) return;
+    if (onSetLevelComplete) {
+      onSetLevelComplete(currentLevel.level, !allComplete);
+      return;
+    }
     for (const node of levelNodes) {
       const nodeDone = getNodeProgress(node).isComplete;
       if (allComplete && nodeDone) {
@@ -127,6 +145,10 @@ export function RoadmapLevelView({
           getLevelProgress={(lvlNum) =>
             getLevelProgress(track, lvlNum, getNodeProgress, resolvedStacks)
           }
+          isLevelLocked={(lvlNum) =>
+            getLevelLockState(track, lvlNum, getNodeProgress, resolvedStacks)
+              .isLocked
+          }
           onSelectLevel={handleSelectLevel}
           isEditMode={isEditMode}
           onAddLevel={onAddLevel}
@@ -141,6 +163,9 @@ export function RoadmapLevelView({
             totalLevels={levels.length}
             progress={currentProgress}
             progressIndicatorClass={accent.progressClass}
+            isLocked={currentLevelLock.isLocked}
+            hasLaterProgress={currentLevelLock.hasLaterProgress}
+            lockReason={currentLevelLock.lockReason}
             onToggleLevelComplete={handleToggleLevelComplete}
           />
 
@@ -196,6 +221,14 @@ export function RoadmapLevelView({
           <div className="space-y-4">
             {levelNodes.map((node) => {
               const p = getNodeProgress(node);
+              const lockState = isEditMode
+                ? { isLocked: false, hasLaterProgress: false, lockReason: null }
+                : getNodeLockState(
+                    track,
+                    node,
+                    getNodeProgress,
+                    resolvedStacks
+                  );
               return (
                 <TechLearnCard
                   key={node.id}
@@ -207,6 +240,9 @@ export function RoadmapLevelView({
                   onToggleNode={onToggleNode}
                   isEditMode={isEditMode}
                   isSelected={isEditMode && node.id === selectedNodeId}
+                  isLocked={lockState.isLocked}
+                  hasLaterProgress={lockState.hasLaterProgress}
+                  lockReason={lockState.lockReason}
                   levels={levels}
                   onSelectNode={onSelectNode}
                   onUpdateNode={onUpdateNode}

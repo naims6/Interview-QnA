@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowDown, ArrowUp, Check, CheckCircle2, Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, CheckCircle2, Lock, Pencil, Plus, Trash2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -26,6 +26,7 @@ interface LevelSidebarNavProps {
   levels: RoadmapLevel[];
   activeLevel: number;
   getLevelProgress: (levelNumber: number) => LevelProgressSummary;
+  isLevelLocked?: (levelNumber: number) => boolean;
   onSelectLevel: (levelNumber: number) => void;
   isEditMode?: boolean;
   onAddLevel?: () => void;
@@ -41,6 +42,7 @@ export function LevelSidebarNav({
   levels,
   activeLevel,
   getLevelProgress,
+  isLevelLocked,
   onSelectLevel,
   isEditMode = false,
   onAddLevel,
@@ -105,6 +107,7 @@ export function LevelSidebarNav({
           >
             {levels.map((lvl) => {
               const progress = getLevelProgress(lvl.level);
+              const locked = !isEditMode && Boolean(isLevelLocked?.(lvl.level));
               return (
                 <SelectItem
                   key={lvl.level}
@@ -117,11 +120,15 @@ export function LevelSidebarNav({
                         "flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-semibold tabular-nums",
                         progress.isComplete
                           ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
-                          : "bg-muted text-muted-foreground"
+                          : locked
+                            ? "bg-muted/70 text-muted-foreground/70"
+                            : "bg-muted text-muted-foreground"
                       )}
                     >
                       {progress.isComplete ? (
                         <CheckCircle2 className="h-3.5 w-3.5" />
+                      ) : locked ? (
+                        <Lock className="h-3 w-3" />
                       ) : (
                         lvl.level
                       )}
@@ -131,8 +138,9 @@ export function LevelSidebarNav({
                         Level {lvl.level}: {lvl.title}
                       </div>
                       <div className="text-[11px] tabular-nums text-muted-foreground">
-                        {progress.completedTopics}/{progress.totalTopics} topics
-                        learned
+                        {locked
+                          ? "View only · Complete previous level to mark"
+                          : `${progress.completedTopics}/${progress.totalTopics} topics learned`}
                       </div>
                     </div>
                   </div>
@@ -173,6 +181,7 @@ export function LevelSidebarNav({
         {levels.map((lvl, index) => {
           const active = lvl.level === activeLevel;
           const progress = getLevelProgress(lvl.level);
+          const locked = !isEditMode && Boolean(isLevelLocked?.(lvl.level));
           const isRenaming = renamingLevel === lvl.level;
 
           const commitRename = () => {
@@ -190,13 +199,19 @@ export function LevelSidebarNav({
                   "mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-xs font-semibold tabular-nums transition-colors",
                   !isEditMode && progress.isComplete
                     ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
-                    : active
-                      ? "bg-foreground text-background"
-                      : "bg-muted text-muted-foreground group-hover:text-foreground"
+                    : locked
+                      ? active
+                        ? "bg-muted text-foreground"
+                        : "bg-muted/70 text-muted-foreground/70"
+                      : active
+                        ? "bg-foreground text-background"
+                        : "bg-muted text-muted-foreground group-hover:text-foreground"
                 )}
               >
                 {!isEditMode && progress.isComplete ? (
                   <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                ) : locked ? (
+                  <Lock className="h-3 w-3" aria-hidden="true" />
                 ) : (
                   lvl.level
                 )}

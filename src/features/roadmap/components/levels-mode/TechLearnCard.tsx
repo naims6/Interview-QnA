@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   ChevronDown,
   Circle,
+  Lock,
   Pencil,
   Plus,
   Trash2,
@@ -29,6 +30,9 @@ interface TechLearnCardProps {
   onToggleNode: (node: RoadmapNode) => void;
   isEditMode?: boolean;
   isSelected?: boolean;
+  isLocked?: boolean;
+  hasLaterProgress?: boolean;
+  lockReason?: string | null;
   levels?: RoadmapLevel[];
   onSelectNode?: (node: RoadmapNode) => void;
   onUpdateNode?: (nodeId: string, patch: Partial<CustomNodeInput>) => void;
@@ -44,6 +48,9 @@ export function TechLearnCard({
   onToggleNode,
   isEditMode = false,
   isSelected = false,
+  isLocked = false,
+  hasLaterProgress = false,
+  lockReason = null,
   levels = [],
   onSelectNode,
   onUpdateNode,
@@ -153,6 +160,12 @@ export function TechLearnCard({
                   ? `· ${totalTopics} ${totalTopics === 1 ? "topic" : "topics"}`
                   : `· ${learnedCount}/${totalTopics}`}
               </span>
+              {!isEditMode && isLocked && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
+                  <Lock className="h-2.5 w-2.5" aria-hidden="true" />
+                  {lockReason ?? "Locked"}
+                </span>
+              )}
             </div>
             <h2 className="truncate text-base font-semibold tracking-tight text-foreground sm:text-lg">
               {node.title.trim() || "Untitled Step"}
@@ -230,14 +243,26 @@ export function TechLearnCard({
               type="button"
               size="xs"
               variant={isComplete ? "outline" : "secondary"}
+              disabled={isLocked || (isComplete && hasLaterProgress)}
+              title={
+                isLocked
+                  ? lockReason ?? "Complete previous step to unlock"
+                  : isComplete && hasLaterProgress
+                    ? "Clear progress on later steps first"
+                    : undefined
+              }
               onClick={() => onToggleNode(node)}
               className={cn(
-                "h-8 cursor-pointer px-2.5 text-xs sm:px-3",
+                "h-8 cursor-pointer px-2.5 text-xs disabled:cursor-not-allowed sm:px-3",
                 isComplete &&
                   "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-300"
               )}
             >
-              <Check className="h-3.5 w-3.5 sm:mr-1" aria-hidden="true" />
+              {isLocked ? (
+                <Lock className="h-3.5 w-3.5 sm:mr-1" aria-hidden="true" />
+              ) : (
+                <Check className="h-3.5 w-3.5 sm:mr-1" aria-hidden="true" />
+              )}
               <span className="hidden sm:inline">
                 {isComplete ? "Completed" : "Mark All"}
               </span>
@@ -336,6 +361,13 @@ export function TechLearnCard({
                     const subtopics = subtopicsByTitle.get(topic) ?? [];
                     const hasSubtopics = subtopics.length > 0;
                     const isTopicExpanded = Boolean(expandedTopics[topic]);
+                    const topicDisabled =
+                      isLocked || (checked && isComplete && hasLaterProgress);
+                    const topicDisabledReason = isLocked
+                      ? lockReason ?? "Complete previous step to unlock"
+                      : checked && isComplete && hasLaterProgress
+                        ? "Clear progress on later steps first"
+                        : undefined;
 
                     return (
                       <div
@@ -344,24 +376,35 @@ export function TechLearnCard({
                           "rounded-xl border transition-colors",
                           checked
                             ? "border-emerald-500/40 bg-emerald-500/[0.06] dark:bg-emerald-500/[0.08]"
-                            : "border-border/70 bg-background/60 hover:border-foreground/25"
+                            : isLocked
+                              ? "border-border/50 bg-background/40 opacity-80"
+                              : "border-border/70 bg-background/60 hover:border-foreground/25"
                         )}
                       >
                         <div className="flex items-center gap-2 px-3 py-2.5">
                           <button
                             type="button"
+                            disabled={topicDisabled}
+                            title={topicDisabledReason}
                             onClick={() => onToggleTopic(node.id, topic)}
                             aria-pressed={checked}
                             aria-label={
-                              checked
-                                ? `Mark ${topic} as not learned`
-                                : `Mark ${topic} as learned`
+                              topicDisabled
+                                ? `${topic} (${topicDisabledReason})`
+                                : checked
+                                  ? `Mark ${topic} as not learned`
+                                  : `Mark ${topic} as learned`
                             }
-                            className="flex shrink-0 cursor-pointer items-center justify-center rounded-full p-0.5 transition-transform hover:scale-110"
+                            className="flex shrink-0 cursor-pointer items-center justify-center rounded-full p-0.5 transition-transform hover:scale-110 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100"
                           >
                             {checked ? (
                               <CheckCircle2
                                 className="h-4 w-4 text-emerald-500"
+                                aria-hidden="true"
+                              />
+                            ) : isLocked ? (
+                              <Lock
+                                className="h-3.5 w-3.5 text-muted-foreground/60"
                                 aria-hidden="true"
                               />
                             ) : (
@@ -393,8 +436,10 @@ export function TechLearnCard({
                           ) : (
                             <button
                               type="button"
+                              disabled={topicDisabled}
+                              title={topicDisabledReason}
                               onClick={() => onToggleTopic(node.id, topic)}
-                              className="min-w-0 flex-1 cursor-pointer text-left text-sm font-medium text-foreground"
+                              className="min-w-0 flex-1 cursor-pointer text-left text-sm font-medium text-foreground disabled:cursor-not-allowed"
                             >
                               {topic}
                             </button>
