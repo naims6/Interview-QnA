@@ -68,10 +68,24 @@ export interface RoadmapLevel {
   estimatedHours?: number;
 }
 
+export interface StackChoiceOption {
+  id: string;
+  label: string;
+}
+
+export interface StackChoiceGroup {
+  id: string;
+  label: string;
+  defaultOptionId: string;
+  options: StackChoiceOption[];
+}
+
 export interface RoadmapNode {
   id: string;
   step: number;
   level?: number;
+  choiceGroup?: string;
+  stackOption?: string;
   title: string;
   subtitle: string;
   iconKey: NodeIconKey;
@@ -99,6 +113,7 @@ export interface RoadmapTrack {
   lastUpdated: string;
   accent: RoadmapAccent;
   isCustom?: boolean;
+  stackChoices?: StackChoiceGroup[];
   levels?: RoadmapLevel[];
   nodes: RoadmapNode[];
   edges: RoadmapEdge[];

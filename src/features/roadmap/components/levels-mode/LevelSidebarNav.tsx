@@ -183,6 +183,89 @@ export function LevelSidebarNav({
             setRenamingLevel(null);
           };
 
+          const levelSummaryContent = (
+            <>
+              <span
+                className={cn(
+                  "mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-xs font-semibold tabular-nums transition-colors",
+                  !isEditMode && progress.isComplete
+                    ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                    : active
+                      ? "bg-foreground text-background"
+                      : "bg-muted text-muted-foreground group-hover:text-foreground"
+                )}
+              >
+                {!isEditMode && progress.isComplete ? (
+                  <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                ) : (
+                  lvl.level
+                )}
+              </span>
+
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-medium text-muted-foreground">
+                    Level {lvl.level}
+                  </span>
+                  {!isEditMode && (
+                    <span
+                      className={cn(
+                        "text-[11px] tabular-nums",
+                        progress.isComplete
+                          ? "font-medium text-emerald-600 dark:text-emerald-400"
+                          : "text-muted-foreground"
+                      )}
+                    >
+                      {progress.completedTopics}/{progress.totalTopics}
+                    </span>
+                  )}
+                </div>
+                {isRenaming ? (
+                  <div
+                    className="mt-1 flex items-center gap-1"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <Input
+                      value={renameDraft}
+                      onChange={(e) => setRenameDraft(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          commitRename();
+                        } else if (e.key === "Escape") {
+                          setRenamingLevel(null);
+                        }
+                      }}
+                      onBlur={commitRename}
+                      className="h-7 px-2 text-xs font-semibold"
+                      autoFocus
+                    />
+                    <button
+                      type="button"
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        commitRename();
+                      }}
+                      aria-label="Save level name"
+                      className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md bg-foreground text-background"
+                    >
+                      <Check className="h-3 w-3" />
+                    </button>
+                  </div>
+                ) : (
+                  <p
+                    className={cn(
+                      "mt-0.5 line-clamp-1 text-sm font-semibold",
+                      active ? "text-foreground" : "text-foreground/85"
+                    )}
+                  >
+                    {lvl.title}
+                  </p>
+                )}
+              </div>
+            </>
+          );
+
           return (
             <div
               key={lvl.level}
@@ -193,90 +276,19 @@ export function LevelSidebarNav({
                   : "border-transparent hover:border-border/80 hover:bg-background/60"
               )}
             >
-              <button
-                type="button"
-                onClick={() => onSelectLevel(lvl.level)}
-                className="flex min-w-0 flex-1 cursor-pointer items-start gap-3 text-left"
-              >
-                <span
-                  className={cn(
-                    "mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-xs font-semibold tabular-nums transition-colors",
-                    !isEditMode && progress.isComplete
-                      ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
-                      : active
-                        ? "bg-foreground text-background"
-                        : "bg-muted text-muted-foreground group-hover:text-foreground"
-                  )}
-                >
-                  {!isEditMode && progress.isComplete ? (
-                    <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  ) : (
-                    lvl.level
-                  )}
-                </span>
-
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-medium text-muted-foreground">
-                      Level {lvl.level}
-                    </span>
-                    {!isEditMode && (
-                      <span
-                        className={cn(
-                          "text-[11px] tabular-nums",
-                          progress.isComplete
-                            ? "font-medium text-emerald-600 dark:text-emerald-400"
-                            : "text-muted-foreground"
-                        )}
-                      >
-                        {progress.completedTopics}/{progress.totalTopics}
-                      </span>
-                    )}
-                  </div>
-                  {isRenaming ? (
-                    <div
-                      className="mt-1 flex items-center gap-1"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      <Input
-                        value={renameDraft}
-                        onChange={(e) => setRenameDraft(e.target.value)}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter") {
-                            e.preventDefault();
-                            commitRename();
-                          } else if (e.key === "Escape") {
-                            setRenamingLevel(null);
-                          }
-                        }}
-                        onBlur={commitRename}
-                        className="h-7 px-2 text-xs font-semibold"
-                        autoFocus
-                      />
-                      <button
-                        type="button"
-                        onMouseDown={(e) => {
-                          e.preventDefault();
-                          commitRename();
-                        }}
-                        aria-label="Save level name"
-                        className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md bg-foreground text-background"
-                      >
-                        <Check className="h-3 w-3" />
-                      </button>
-                    </div>
-                  ) : (
-                    <p
-                      className={cn(
-                        "mt-0.5 line-clamp-1 text-sm font-semibold",
-                        active ? "text-foreground" : "text-foreground/85"
-                      )}
-                    >
-                      {lvl.title}
-                    </p>
-                  )}
+              {isRenaming ? (
+                <div className="flex min-w-0 flex-1 items-start gap-3 text-left">
+                  {levelSummaryContent}
                 </div>
-              </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => onSelectLevel(lvl.level)}
+                  className="flex min-w-0 flex-1 cursor-pointer items-start gap-3 text-left"
+                >
+                  {levelSummaryContent}
+                </button>
+              )}
 
               {isEditMode && !isRenaming && (
                 <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">

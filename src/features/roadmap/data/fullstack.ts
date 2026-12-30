@@ -3,39 +3,59 @@ import type { RoadmapTrack } from "./types";
 export const fullstackRoadmap: RoadmapTrack = {
   id: "fullstack",
   title: "Full Stack",
-  lastUpdated: "Dec 29, 2026",
+  lastUpdated: "Dec 30, 2026",
   accent: "sky",
+  stackChoices: [
+    {
+      id: "frontend-framework",
+      label: "Frontend",
+      defaultOptionId: "react",
+      options: [
+        { id: "react", label: "React & Next.js" },
+        { id: "vue", label: "Vue & Nuxt" },
+      ],
+    },
+    {
+      id: "backend-stack",
+      label: "Backend",
+      defaultOptionId: "node-ts",
+      options: [
+        { id: "node-ts", label: "Node.js & TypeScript" },
+        { id: "python", label: "Python & FastAPI" },
+      ],
+    },
+  ],
   levels: [
     {
       level: 1,
       slug: "web-foundations",
-      title: "HTML & CSS Foundations",
+      title: "Web Foundations",
       summary:
-        "Master semantic, accessible markup and responsive modern layouts.",
+        "Master semantic HTML, modern CSS layouts, and Git version control.",
       estimatedHours: 16,
     },
     {
       level: 2,
-      slug: "js-ts",
-      title: "JavaScript & TypeScript",
+      slug: "js-ts-frontend",
+      title: "JavaScript, TypeScript & Frontend",
       summary:
-        "Understand async JS internals and enforce strict static type safety.",
-      estimatedHours: 22,
+        "Learn core JS/TS internals and build interactive UIs with React or Vue.",
+      estimatedHours: 24,
     },
     {
       level: 3,
-      slug: "frontend-backend",
-      title: "React, Next.js & Node.js APIs",
+      slug: "backend-apis",
+      title: "Backend & API Engineering",
       summary:
-        "Build full-stack web apps with Server Components, REST APIs, and authentication.",
-      estimatedHours: 28,
+        "Design production REST APIs, authentication, and business logic in TypeScript or Python.",
+      estimatedHours: 26,
     },
     {
       level: 4,
       slug: "data-deploy",
-      title: "PostgreSQL & Cloud Deployment",
+      title: "Databases, Testing & Deployment",
       summary:
-        "Design indexed relational schemas and ship containerized apps via CI/CD.",
+        "Model relational data in PostgreSQL and ship containerized apps via CI/CD.",
       estimatedHours: 20,
     },
   ],
@@ -51,39 +71,16 @@ export const fullstackRoadmap: RoadmapTrack = {
       row: 0,
       description:
         "Semantic document structure, accessible forms, landmarks, and SEO markup.",
-      whyItMatters:
-        "Clean semantic HTML gives you accessibility, keyboard navigation, and SEO for free before writing a line of JavaScript.",
       topics: [
-        "Semantic HTML5 & accessibility",
-        "Forms, inputs & native validation",
-        "ARIA roles & keyboard navigation",
-        "Meta tags & SEO fundamentals",
-      ],
-      topicDetails: [
-        {
-          title: "Semantic HTML5 & accessibility",
-          details:
-            "Use header, nav, main, article, section, and proper heading hierarchy so screen readers parse pages accurately.",
-          keyConcepts: ["Landmarks", "Heading order", "Screen readers"],
-        },
-        {
-          title: "Forms, inputs & native validation",
-          details:
-            "Pair labels with inputs, pick semantic input types, and leverage native constraint attributes.",
-          keyConcepts: ["label/for", "autocomplete", "required/pattern"],
-        },
-        {
-          title: "ARIA roles & keyboard navigation",
-          details:
-            "Manage focus order, aria-expanded/aria-live states, and Escape/Enter handling for custom widgets.",
-          keyConcepts: ["tabindex", "aria-live", "Focus trapping"],
-        },
-        {
-          title: "Meta tags & SEO fundamentals",
-          details:
-            "Configure canonical URLs, Open Graph tags, and structured metadata for search engines and link previews.",
-          keyConcepts: ["Open Graph", "Canonical URL", "Robots"],
-        },
+        "How the Browser Parses HTML & Builds the DOM",
+        "Semantic Landmarks: header, nav, main, article & section",
+        "Heading Hierarchy & Document Outline",
+        "Forms, Labels & Native Input Types",
+        "Native Form Validation & Constraint Attributes",
+        "ARIA Roles, States & Properties",
+        "Keyboard Navigation, Focus Order & tabindex",
+        "Images, Media & Responsive srcset",
+        "Meta Tags, Open Graph & Technical SEO",
       ],
       qnaHref: "/fullstack/html",
     },
@@ -91,334 +88,247 @@ export const fullstackRoadmap: RoadmapTrack = {
       id: "fs-css",
       step: 2,
       level: 1,
-      title: "CSS3",
+      title: "CSS3 & Tailwind",
       subtitle: "Layouts & Styling",
       iconKey: "palette",
       col: 1,
       row: 0,
       description:
         "Modern layouts with Flexbox and Grid, responsive breakpoints, and CSS variables.",
-      whyItMatters:
-        "Predictable layout and design-token systems let you build responsive UIs fast without fighting CSS specificity.",
       topics: [
-        "Flexbox & CSS Grid layouts",
-        "Responsive design & CSS variables",
-        "Specificity, cascade & box model",
-        "Animations & Tailwind CSS",
-      ],
-      topicDetails: [
-        {
-          title: "Flexbox & CSS Grid layouts",
-          details:
-            "Use Flexbox for 1D alignment and CSS Grid for 2D page layouts, auto-fit tracks, and gap spacing.",
-          keyConcepts: ["flex-wrap", "grid-template-columns", "minmax()"],
-        },
-        {
-          title: "Responsive design & CSS variables",
-          details:
-            "Build mobile-first breakpoints, fluid typography with clamp(), and theme tokens using custom properties.",
-          keyConcepts: ["Media queries", "clamp()", "--css-vars"],
-        },
-        {
-          title: "Specificity, cascade & box model",
-          details:
-            "Understand border-box sizing, stacking contexts (z-index), and cascade layers.",
-          keyConcepts: ["box-sizing", "Stacking context", "@layer"],
-        },
-        {
-          title: "Animations & Tailwind CSS",
-          details:
-            "Compose utility-first interfaces in Tailwind and craft smooth, GPU-friendly transitions.",
-          keyConcepts: ["transform/opacity", "prefers-reduced-motion", "Tailwind"],
-        },
+        "The Box Model, Sizing & box-sizing",
+        "Selectors, Specificity & the Cascade",
+        "CSS Custom Properties & Design Tokens",
+        "Flexbox: 1D Alignment & Wrapping",
+        "CSS Grid: 2D Layouts, Tracks & Areas",
+        "Positioning, Stacking Context & z-index",
+        "Responsive Design, Media Queries & clamp()",
+        "Transitions, Keyframe Animations & Transforms",
+        "Utility-First Styling with Tailwind CSS",
+        "Dark Mode, Themes & Accessible Contrast",
       ],
       qnaHref: "/fullstack/css",
     },
     {
-      id: "fs-js",
+      id: "fs-git",
       step: 3,
-      level: 2,
-      title: "JavaScript",
-      subtitle: "ES6+, Async & DOM",
-      iconKey: "braces",
+      level: 1,
+      title: "Git & Developer Workflow",
+      subtitle: "Version Control",
+      iconKey: "git",
       col: 2,
       row: 0,
       description:
-        "Core JavaScript mechanics: closures, event loop, Promises, and DOM APIs.",
-      whyItMatters:
-        "Every frontend framework and Node.js runtime builds directly on closures, prototypes, and the async event loop.",
+        "Branching, rebasing, pull requests, and collaborative repository hygiene.",
       topics: [
-        "Closures, scope & hoisting",
-        "Event loop & microtasks",
-        "Promises, async/await & fetch",
-        "DOM manipulation & events",
+        "Git Internals: Commits, Trees & HEAD",
+        "Staging, Committing & Viewing Diffs",
+        "Branching & Merging Strategies",
+        "Rebasing vs. Merging & Interactive Rebase",
+        "Resolving Merge Conflicts Cleanly",
+        "Stashing, Cherry-Picking & Resetting",
+        "Pull Requests, Code Reviews & Conventional Commits",
+        "Package Managers & Lockfiles (npm / pnpm)",
       ],
-      topicDetails: [
-        {
-          title: "Closures, scope & hoisting",
-          details:
-            "Master lexical scoping, TDZ with let/const, and how closures capture state in callbacks and hooks.",
-          keyConcepts: ["Lexical scope", "TDZ", "Closure memory"],
-        },
-        {
-          title: "Event loop & microtasks",
-          details:
-            "Trace execution order across the call stack, microtask queue (Promises), and macrotask queue (timers).",
-          keyConcepts: ["Call stack", "Microtasks", "requestAnimationFrame"],
-        },
-        {
-          title: "Promises, async/await & fetch",
-          details:
-            "Handle parallel requests with Promise.all/allSettled, AbortController cancellation, and HTTP error checks.",
-          keyConcepts: ["Promise.allSettled", "AbortController", "try/catch"],
-        },
-        {
-          title: "DOM manipulation & events",
-          details:
-            "Use event delegation, bubbling/capturing phases, and IntersectionObserver for performant UI behavior.",
-          keyConcepts: ["Event delegation", "Bubbling", "IntersectionObserver"],
-        },
+    },
+    {
+      id: "fs-js",
+      step: 4,
+      level: 2,
+      title: "JavaScript & TypeScript",
+      subtitle: "Language & Type Safety",
+      iconKey: "typescript",
+      col: 0,
+      row: 1,
+      description:
+        "Async JS internals, browser APIs, and strict static type modeling.",
+      topics: [
+        "Execution Context, Hoisting & Closures",
+        "Prototypes, this Binding & Classes",
+        "The Event Loop, Microtasks & Macrotasks",
+        "Promises, async/await & Error Handling",
+        "Fetch API, AbortController & HTTP Caching",
+        "DOM Manipulation, Events & Delegation",
+        "TypeScript Primitives, Unions & Narrowing",
+        "Interfaces vs. Types & Structural Typing",
+        "Generics, Constraints & Utility Types",
+        "Discriminated Unions & Exhaustiveness Checks",
+        "Strict tsconfig & Runtime Validation with Zod",
       ],
       qnaHref: "/fullstack/javascript",
     },
     {
-      id: "fs-ts",
-      step: 4,
+      id: "fs-react",
+      step: 5,
       level: 2,
-      title: "TypeScript",
-      subtitle: "Static Type Safety",
-      iconKey: "shield",
-      col: 3,
-      row: 0,
+      choiceGroup: "frontend-framework",
+      stackOption: "react",
+      title: "React & Next.js",
+      subtitle: "Frontend Track",
+      iconKey: "react",
+      col: 1,
+      row: 1,
       description:
-        "Strict typing with interfaces, union types, generics, and type narrowing.",
-      whyItMatters:
-        "TypeScript catches API contract mismatches and null bugs at compile time across both frontend and backend.",
+        "Component architecture, hooks, state management, and Next.js App Router.",
       topics: [
-        "Interfaces, types & unions",
-        "Generics & utility types",
-        "Type narrowing & guards",
-        "Strict tsconfig configuration",
-      ],
-      topicDetails: [
-        {
-          title: "Interfaces, types & unions",
-          details:
-            "Model domain states with discriminated unions instead of loose boolean flags.",
-          keyConcepts: ["Discriminated unions", "readonly", "keyof"],
-        },
-        {
-          title: "Generics & utility types",
-          details:
-            "Write reusable typed helpers using generics and built-ins like Pick, Omit, Partial, and Record.",
-          keyConcepts: ["<T>", "Pick/Omit", "ReturnType"],
-        },
-        {
-          title: "Type narrowing & guards",
-          details:
-            "Safely narrow unknown values with typeof, in, instanceof, and custom type predicate functions.",
-          keyConcepts: ["unknown", "is Type", "Exhaustive never"],
-        },
-        {
-          title: "Strict tsconfig configuration",
-          details:
-            "Enable strict, noUncheckedIndexedAccess, and isolatedModules to eliminate silent any leaks.",
-          keyConcepts: ["strictNullChecks", "noUncheckedIndexedAccess"],
-        },
+        "JSX, Components & Reconciliation",
+        "Props, Composition & Children Patterns",
+        "useState, useReducer & State Modeling",
+        "useEffect Lifecycle & Avoiding Stale Closures",
+        "Context API, Custom Hooks & Refs",
+        "Rendering Performance: Memoization & Key Rules",
+        "Data Fetching, Caching & Optimistic Updates",
+        "Next.js App Router, Layouts & Dynamic Routes",
+        "Server Components vs. Client Components",
+        "Server Actions, Streaming & Suspense",
+        "Metadata, Static Generation & Edge Caching",
       ],
     },
     {
-      id: "fs-react",
+      id: "fs-vue",
       step: 5,
-      level: 3,
-      title: "React & Next.js",
-      subtitle: "UI & App Router",
-      iconKey: "atom",
-      col: 0,
+      level: 2,
+      choiceGroup: "frontend-framework",
+      stackOption: "vue",
+      title: "Vue & Nuxt",
+      subtitle: "Frontend Track",
+      iconKey: "layers",
+      col: 1,
       row: 1,
       description:
-        "Component architecture, hooks, Server Components, and Next.js routing.",
-      whyItMatters:
-        "Understanding rendering boundaries and data caching in React & Next.js is essential for fast, maintainable web apps.",
+        "Vue 3 Composition API, Pinia state management, and Nuxt full-stack rendering.",
       topics: [
-        "Hooks, state & effects",
-        "Server vs Client Components",
-        "App Router, layouts & caching",
-        "Forms & optimistic updates",
-      ],
-      topicDetails: [
-        {
-          title: "Hooks, state & effects",
-          details:
-            "Keep state minimal, derive values during render, and avoid unnecessary useEffect synchronization bugs.",
-          keyConcepts: ["useState", "useReducer", "Derived state"],
-        },
-        {
-          title: "Server vs Client Components",
-          details:
-            "Push data fetching and heavy dependencies to Server Components while keeping interactivity in Client leaf nodes.",
-          keyConcepts: ["RSC", "'use client'", "Serialization"],
-        },
-        {
-          title: "App Router, layouts & caching",
-          details:
-            "Structure nested layouts, loading/error boundaries, and static vs dynamic route revalidation.",
-          keyConcepts: ["layout.tsx", "Suspense", "revalidatePath"],
-        },
-        {
-          title: "Forms & optimistic updates",
-          details:
-            "Build resilient mutations with Server Actions or API routes, pending states, and instant UI feedback.",
-          keyConcepts: ["useTransition", "Optimistic UI", "Validation"],
-        },
+        "Single-File Components & Template Syntax",
+        "Reactivity Fundamentals: ref, reactive & toRefs",
+        "Computed Properties & Watchers",
+        "Component Props, Emits & Slots",
+        "Composition API & Reusable Composables",
+        "Lifecycle Hooks & Template Refs",
+        "Vue Router: Dynamic Routes & Navigation Guards",
+        "State Management with Pinia",
+        "Nuxt File-Based Routing & Auto-Imports",
+        "SSR, Hybrid Rendering & Server Routes in Nuxt",
       ],
     },
     {
       id: "fs-node",
       step: 6,
       level: 3,
-      title: "Node.js & APIs",
-      subtitle: "REST, Auth & Validation",
-      iconKey: "server",
-      col: 1,
-      row: 1,
+      choiceGroup: "backend-stack",
+      stackOption: "node-ts",
+      title: "Node.js & TypeScript APIs",
+      subtitle: "Backend Track",
+      iconKey: "nodejs",
+      col: 0,
+      row: 2,
       description:
-        "HTTP APIs, middleware, schema validation, and session/JWT authentication.",
-      whyItMatters:
-        "Secure, well-structured APIs protect user data and keep client-server contracts predictable as features grow.",
+        "Event-driven Node.js services, Express/Fastify middleware, and structured APIs.",
       topics: [
-        "REST routing & status codes",
-        "JWT, cookies & OAuth flows",
-        "Middleware & error handling",
-        "Rate limiting & input validation",
+        "Node.js Runtime, Event Loop & Worker Threads",
+        "Modules, Environment Variables & Config Validation",
+        "Streams, Buffers & File System Operations",
+        "Building HTTP Servers with Express / Fastify",
+        "Middleware Pipelines & Centralized Error Handling",
+        "Request Validation & Typed Controllers",
+        "Background Jobs, Queues & Cron Tasks",
+        "Structured Logging & Health Check Endpoints",
+        "Testing APIs with Vitest & Supertest",
       ],
-      topicDetails: [
-        {
-          title: "REST routing & status codes",
-          details:
-            "Design resource-oriented endpoints with proper HTTP verbs, idempotency, pagination, and status codes.",
-          keyConcepts: ["201/204/400/401/409", "Cursor pagination"],
-        },
-        {
-          title: "JWT, cookies & OAuth flows",
-          details:
-            "Implement HttpOnly secure cookie sessions, refresh token rotation, and OAuth2 PKCE flows.",
-          keyConcepts: ["HttpOnly cookies", "CSRF", "OAuth2 PKCE"],
-        },
-        {
-          title: "Middleware & error handling",
-          details:
-            "Centralize auth checks, request logging, and structured error envelopes without leaking stack traces.",
-          keyConcepts: ["Request ID", "Error middleware", "CORS"],
-        },
-        {
-          title: "Rate limiting & input validation",
-          details:
-            "Validate request bodies/params with Zod schemas and throttle abusive traffic per IP or user.",
-          keyConcepts: ["Zod", "Sliding window", "Sanitization"],
-        },
+    },
+    {
+      id: "fs-python",
+      step: 6,
+      level: 3,
+      choiceGroup: "backend-stack",
+      stackOption: "python",
+      title: "Python & FastAPI",
+      subtitle: "Backend Track",
+      iconKey: "python",
+      col: 0,
+      row: 2,
+      description:
+        "Modern typed Python backends with FastAPI, Pydantic, and async I/O.",
+      topics: [
+        "Modern Python Typing, Dataclasses & Protocols",
+        "Virtual Environments & Dependency Management with uv",
+        "Async I/O with asyncio, Tasks & Semaphores",
+        "FastAPI Routing, Path & Query Parameters",
+        "Request & Response Schemas with Pydantic v2",
+        "Dependency Injection with Depends()",
+        "Middleware, Lifespan Events & Background Tasks",
+        "Centralized Exception Handlers & Status Codes",
+        "Testing FastAPI Endpoints with pytest & httpx",
+      ],
+    },
+    {
+      id: "fs-api-security",
+      step: 7,
+      level: 3,
+      title: "API Design, Auth & Security",
+      subtitle: "Backend Essentials",
+      iconKey: "shield",
+      col: 1,
+      row: 2,
+      description:
+        "RESTful conventions, authentication flows, and web security fundamentals.",
+      topics: [
+        "REST Resource Modeling, Status Codes & Versioning",
+        "Pagination, Filtering & Idempotency Keys",
+        "Password Hashing with Argon2 / bcrypt",
+        "Sessions & HTTP-Only Cookies vs. JWTs",
+        "OAuth 2.0, OIDC & Social Login Flows",
+        "Role-Based Access Control (RBAC)",
+        "CORS, CSRF & Content Security Policy (CSP)",
+        "Rate Limiting, Input Sanitization & SQLi Prevention",
+        "OpenAPI / Swagger Documentation",
       ],
     },
     {
       id: "fs-postgres",
-      step: 7,
+      step: 8,
       level: 4,
-      title: "PostgreSQL",
-      subtitle: "Schemas & Indexes",
-      iconKey: "database",
-      col: 2,
-      row: 1,
+      title: "PostgreSQL & Data Modeling",
+      subtitle: "Relational Storage",
+      iconKey: "postgres",
+      col: 0,
+      row: 3,
       description:
-        "Relational modeling, SQL joins, indexing strategies, and migrations.",
-      whyItMatters:
-        "Most production bottlenecks are database query issues; knowing indexes and transactions saves teams from outages.",
+        "Relational schema design, indexing, transactions, and query tuning.",
       topics: [
-        "Normalization & foreign keys",
-        "Joins, aggregations & CTEs",
-        "B-tree indexes & EXPLAIN",
-        "Transactions & migrations",
-      ],
-      topicDetails: [
-        {
-          title: "Normalization & foreign keys",
-          details:
-            "Model 1:N and M:N relationships cleanly with constraints, cascading rules, and appropriate column types.",
-          keyConcepts: ["3NF", "Foreign keys", "UUID vs BIGINT"],
-        },
-        {
-          title: "Joins, aggregations & CTEs",
-          details:
-            "Write readable analytical and transactional queries using INNER/LEFT joins, GROUP BY, and window functions.",
-          keyConcepts: ["LEFT JOIN", "CTE", "Window functions"],
-        },
-        {
-          title: "B-tree indexes & EXPLAIN",
-          details:
-            "Read EXPLAIN ANALYZE plans to spot sequential scans and design composite or partial indexes.",
-          keyConcepts: ["EXPLAIN ANALYZE", "Composite index", "Selectivity"],
-        },
-        {
-          title: "Transactions & migrations",
-          details:
-            "Wrap multi-step writes in ACID transactions and ship zero-downtime schema migrations.",
-          keyConcepts: ["ACID", "Deadlocks", "Expand-contract"],
-        },
+        "Relational Modeling, Normalization & Foreign Keys",
+        "SQL Queries, Joins, Aggregations & CTEs",
+        "Indexes: B-Tree, Composite & Partial Indexes",
+        "Reading EXPLAIN ANALYZE Query Plans",
+        "ACID Transactions & Isolation Levels",
+        "Handling Race Conditions with Row Locking",
+        "Schema Migrations & Zero-Downtime Rollouts",
+        "ORMs & Query Builders (Prisma / Drizzle / SQLAlchemy)",
+        "Connection Pooling & Read Replicas",
+        "Redis Caching Patterns & Cache Invalidation",
       ],
     },
     {
-      id: "fs-docker",
-      step: 8,
+      id: "fs-deploy",
+      step: 9,
       level: 4,
-      title: "Docker & Deploy",
-      subtitle: "Containers & CI/CD",
-      iconKey: "cloud",
-      col: 3,
-      row: 1,
+      title: "Docker, CI/CD & Cloud Deployment",
+      subtitle: "Production Shipping",
+      iconKey: "docker",
+      col: 1,
+      row: 3,
       description:
-        "Containerizing services, automated CI/CD pipelines, and production monitoring.",
-      whyItMatters:
-        "Consistent builds and automated checks let you deploy multiple times a day without breaking production.",
+        "Containerization, automated pipelines, observability, and cloud hosting.",
       topics: [
-        "Multi-stage Dockerfiles",
-        "GitHub Actions CI/CD",
-        "Reverse proxies & HTTPS",
-        "Logs, metrics & error tracking",
-      ],
-      topicDetails: [
-        {
-          title: "Multi-stage Dockerfiles",
-          details:
-            "Separate build dependencies from runtime images to produce small, fast, secure containers.",
-          keyConcepts: ["Layer caching", "Alpine/slim", ".dockerignore"],
-        },
-        {
-          title: "GitHub Actions CI/CD",
-          details:
-            "Automate typecheck, lint, unit tests, image builds, and deployments on every pull request and merge.",
-          keyConcepts: ["Workflows", "Secrets", "Build cache"],
-        },
-        {
-          title: "Reverse proxies & HTTPS",
-          details:
-            "Terminate TLS, configure security headers, and route traffic cleanly behind Nginx, Caddy, or a cloud load balancer.",
-          keyConcepts: ["TLS", "Healthchecks", "Zero-downtime"],
-        },
-        {
-          title: "Logs, metrics & error tracking",
-          details:
-            "Capture structured JSON logs, uptime alerts, and stack traces so you spot regressions before users report them.",
-          keyConcepts: ["Structured logs", "Sentry", "Uptime probes"],
-        },
+        "Writing Multi-Stage Dockerfiles",
+        "Local Multi-Service Stacks with Docker Compose",
+        "Reverse Proxies, TLS/HTTPS & DNS",
+        "Environment Secrets & Config Management",
+        "CI Pipelines: Lint, Typecheck & Automated Tests",
+        "CD Pipelines & Preview Deployments",
+        "Error Tracking, Metrics & Structured Logs",
+        "Zero-Downtime Deploys & Rollback Strategies",
       ],
     },
   ],
-  edges: [
-    { id: "e-fs-1", from: "fs-html", to: "fs-css" },
-    { id: "e-fs-2", from: "fs-css", to: "fs-js" },
-    { id: "e-fs-3", from: "fs-js", to: "fs-ts" },
-    { id: "e-fs-4", from: "fs-ts", to: "fs-react" },
-    { id: "e-fs-5", from: "fs-react", to: "fs-node" },
-    { id: "e-fs-6", from: "fs-node", to: "fs-postgres" },
-    { id: "e-fs-7", from: "fs-postgres", to: "fs-docker" },
-  ],
+  edges: [],
 };

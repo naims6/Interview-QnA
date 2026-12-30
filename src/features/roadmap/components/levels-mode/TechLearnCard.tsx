@@ -57,10 +57,6 @@ export function TechLearnCard({
   const isComplete = totalTopics > 0 && learnedCount === totalTopics;
   const currentLevel = node.level ?? Math.max(1, Math.ceil(node.step / 2));
 
-  const detailByTitle = new Map(
-    (node.topicDetails ?? []).map((item) => [item.title, item])
-  );
-
   const commitTopics = (raw: string) => {
     if (!onUpdateNode) return;
     const incoming = raw
@@ -317,10 +313,9 @@ export function TechLearnCard({
           ) : (
             <>
               {node.topics.length > 0 && (
-                <div className="space-y-2">
+                <div className="space-y-1.5">
                   {node.topics.map((topic) => {
                     const checked = isTopicLearned(node.id, topic);
-                    const detail = detailByTitle.get(topic);
                     return (
                       <button
                         key={topic}
@@ -328,7 +323,7 @@ export function TechLearnCard({
                         onClick={() => onToggleTopic(node.id, topic)}
                         aria-pressed={checked}
                         className={cn(
-                          "flex w-full cursor-pointer items-start gap-3 rounded-xl border px-3.5 py-3 text-left transition-colors",
+                          "flex w-full cursor-pointer items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left transition-colors",
                           checked
                             ? "border-emerald-500/40 bg-emerald-500/[0.06] dark:bg-emerald-500/[0.08]"
                             : "border-border/70 bg-background/60 hover:border-foreground/25 hover:bg-muted/40"
@@ -336,26 +331,19 @@ export function TechLearnCard({
                       >
                         {checked ? (
                           <CheckCircle2
-                            className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500"
+                            className="h-4 w-4 shrink-0 text-emerald-500"
                             aria-hidden="true"
                           />
                         ) : (
                           <Circle
-                            className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground/45"
+                            className="h-4 w-4 shrink-0 text-muted-foreground/45"
                             aria-hidden="true"
                           />
                         )}
 
-                        <div className="min-w-0 flex-1">
-                          <div className="text-sm font-medium text-foreground">
-                            {topic}
-                          </div>
-                          {detail?.details && (
-                            <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-                              {detail.details}
-                            </p>
-                          )}
-                        </div>
+                        <span className="min-w-0 flex-1 text-sm font-medium text-foreground">
+                          {topic}
+                        </span>
                       </button>
                     );
                   })}

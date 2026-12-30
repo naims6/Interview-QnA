@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
@@ -45,6 +45,30 @@ import { TRACK_ACCENT_META } from "@/features/roadmap/lib/node-theme";
 import { cn } from "@/lib/utils";
 import { RoadmapLevelView } from "./levels-mode/RoadmapLevelView";
 import { NodeInspectorPanel } from "./NodeInspectorPanel";
+
+const STACK_STORAGE_KEY = "career-track:roadmap-stacks:v1";
+const STACK_CHANGE_EVENT = "career-track:stacks-changed";
+
+function subscribeStackSelections(callback: () => void) {
+  window.addEventListener("storage", callback);
+  window.addEventListener(STACK_CHANGE_EVENT, callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener(STACK_CHANGE_EVENT, callback);
+  };
+}
+
+function getStackSelectionsSnapshot(): string {
+  try {
+    return window.localStorage.getItem(STACK_STORAGE_KEY) ?? "{}";
+  } catch {
+    return "{}";
+  }
+}
+
+function getServerStackSelectionsSnapshot(): string {
+  return "{}";
+}
 
 const ACCENT_OPTIONS: { value: RoadmapAccent; label: string }[] = [
   { value: "sky", label: "Sky" },
@@ -99,6 +123,19 @@ export function RoadmapWorkspace({
   const [autoFocusNodeId, setAutoFocusNodeId] = useState<string | null>(null);
   const [accentPopoverOpen, setAccentPopoverOpen] = useState(false);
   const [confirmDeleteRoadmap, setConfirmDeleteRoadmap] = useState(false);
+  const rawStackSelections = useSyncExternalStore(
+    subscribeStackSelections,
+    getStackSelectionsSnapshot,
+    getServerStackSelectionsSnapshot
+  );
+  const stackSelectionsByTrack: Record<string, Record<string, string>> = (() => {
+    try {
+      const parsed = JSON.parse(rawStackSelections);
+      return parsed && typeof parsed === "object" ? parsed : {};
+    } catch {
+      return {};
+    }
+  })();
   const accentPopoverRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -161,7 +198,27 @@ export function RoadmapWorkspace({
   }
 
   const accent = TRACK_ACCENT_META[track.accent];
-  const progress = getTrackProgress(track, isNodeLearned);
+  const activeStackSelections = stackSelectionsByTrack[track.id] ?? {};
+  const handleSelectStackOption = (choiceGroupId: string, optionId: string) => {
+    const next = {
+      ...stackSelectionsByTrack,
+      [track.id]: {
+        ...(stackSelectionsByTrack[track.id] ?? {}),
+        [choiceGroupId]: optionId,
+      },
+    };
+    try {
+      window.localStorage.setItem(STACK_STORAGE_KEY, JSON.stringify(next));
+      window.dispatchEvent(new Event(STACK_CHANGE_EVENT));
+    } catch {
+      // Ignore storage quota errors
+    }
+  };
+  const progress = getTrackProgress(
+    track,
+    isNodeLearned,
+    activeStackSelections
+  );
   const allTracks: RoadmapTrack[] = [...customRoadmaps, ...ROADMAP_TRACKS];
 
   const trackLevels = getTrackLevels(track);
@@ -646,6 +703,8 @@ export function RoadmapWorkspace({
               onToggleNode={handleToggleNode}
               isEditMode={isCustomMode && isEditMode}
               selectedNodeId={inspectedNode?.id ?? null}
+              stackSelections={activeStackSelections}
+              onSelectStackOption={handleSelectStackOption}
               onSelectNode={(node) => {
                 setAutoFocusNodeId(null);
                 setInspectedNodeId(node.id);

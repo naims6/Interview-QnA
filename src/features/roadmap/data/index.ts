@@ -18,6 +18,8 @@ export type {
   RoadmapResource,
   RoadmapTrack,
   RoadmapTrackId,
+  StackChoiceGroup,
+  StackChoiceOption,
   TopicDetail,
 } from "./types";
 
@@ -45,15 +47,42 @@ export function getTopicKey(nodeId: string, topic: string): string {
   return `${nodeId}::${topic}`;
 }
 
+export function getDefaultStackSelections(
+  track: RoadmapTrack
+): Record<string, string> {
+  const defaults: Record<string, string> = {};
+  for (const group of track.stackChoices ?? []) {
+    defaults[group.id] = group.defaultOptionId;
+  }
+  return defaults;
+}
+
+export function getActiveTrackNodes(
+  track: RoadmapTrack,
+  stackSelections?: Record<string, string>
+): RoadmapNode[] {
+  if (!track.stackChoices || track.stackChoices.length === 0) {
+    return track.nodes;
+  }
+  const defaults = getDefaultStackSelections(track);
+  return track.nodes.filter((node) => {
+    if (!node.choiceGroup) return true;
+    const selected = stackSelections?.[node.choiceGroup] ?? defaults[node.choiceGroup];
+    return !selected || node.stackOption === selected;
+  });
+}
+
 export function getTrackProgress(
   track: RoadmapTrack,
-  isNodeLearned: (node: RoadmapNode) => boolean
+  isNodeLearned: (node: RoadmapNode) => boolean,
+  stackSelections?: Record<string, string>
 ): { completed: number; total: number; percentage: number } {
-  const total = track.nodes.length;
+  const activeNodes = getActiveTrackNodes(track, stackSelections);
+  const total = activeNodes.length;
   if (total === 0) return { completed: 0, total: 0, percentage: 0 };
 
   let completed = 0;
-  for (const node of track.nodes) {
+  for (const node of activeNodes) {
     if (isNodeLearned(node)) {
       completed += 1;
     }
@@ -89,9 +118,10 @@ export function getTrackLevels(track: RoadmapTrack): RoadmapLevel[] {
 
 export function getNodesForLevel(
   track: RoadmapTrack,
-  levelNumber: number
+  levelNumber: number,
+  stackSelections?: Record<string, string>
 ): RoadmapNode[] {
-  return track.nodes
+  return getActiveTrackNodes(track, stackSelections)
     .filter((node) => getNodeLevel(node) === levelNumber)
     .sort((a, b) => a.step - b.step);
 }
@@ -103,7 +133,8 @@ export function getLevelProgress(
     completed: number;
     total: number;
     isComplete: boolean;
-  }
+  },
+  stackSelections?: Record<string, string>
 ): {
   completedTopics: number;
   totalTopics: number;
@@ -112,7 +143,7 @@ export function getLevelProgress(
   percentage: number;
   isComplete: boolean;
 } {
-  const nodes = getNodesForLevel(track, levelNumber);
+  const nodes = getNodesForLevel(track, levelNumber, stackSelections);
   if (nodes.length === 0) {
     return {
       completedTopics: 0,

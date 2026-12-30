@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { CustomNodeInput } from "@/features/roadmap/context/CustomRoadmapsContext";
 import {
+  getDefaultStackSelections,
   getLevelProgress,
   getNodesForLevel,
   getTrackLevels,
@@ -12,6 +13,7 @@ import {
   type RoadmapTrack,
 } from "@/features/roadmap/data";
 import { TRACK_ACCENT_META } from "@/features/roadmap/lib/node-theme";
+import { cn } from "@/lib/utils";
 import { LevelHeaderCard } from "./LevelHeaderCard";
 import { LevelSidebarNav } from "./LevelSidebarNav";
 import { TechLearnCard } from "./TechLearnCard";
@@ -32,6 +34,8 @@ interface RoadmapLevelViewProps {
   onToggleNode: (node: RoadmapNode) => void;
   isEditMode?: boolean;
   selectedNodeId?: string | null;
+  stackSelections?: Record<string, string>;
+  onSelectStackOption?: (choiceGroupId: string, optionId: string) => void;
   onSelectNode?: (node: RoadmapNode) => void;
   onUpdateNode?: (nodeId: string, patch: Partial<CustomNodeInput>) => void;
   onDeleteNode?: (node: RoadmapNode) => void;
@@ -55,6 +59,8 @@ export function RoadmapLevelView({
   onToggleNode,
   isEditMode = false,
   selectedNodeId = null,
+  stackSelections,
+  onSelectStackOption,
   onSelectNode,
   onUpdateNode,
   onDeleteNode,
@@ -75,11 +81,14 @@ export function RoadmapLevelView({
     return null;
   }
 
-  const levelNodes = getNodesForLevel(track, currentLevel.level);
+  const defaultStacks = getDefaultStackSelections(track);
+  const resolvedStacks = { ...defaultStacks, ...stackSelections };
+  const levelNodes = getNodesForLevel(track, currentLevel.level, resolvedStacks);
   const currentProgress = getLevelProgress(
     track,
     currentLevel.level,
-    getNodeProgress
+    getNodeProgress,
+    resolvedStacks
   );
 
   const currentIdx = levels.findIndex((l) => l.level === currentLevel.level);
@@ -116,7 +125,7 @@ export function RoadmapLevelView({
           levels={levels}
           activeLevel={currentLevel.level}
           getLevelProgress={(lvlNum) =>
-            getLevelProgress(track, lvlNum, getNodeProgress)
+            getLevelProgress(track, lvlNum, getNodeProgress, resolvedStacks)
           }
           onSelectLevel={handleSelectLevel}
           isEditMode={isEditMode}
@@ -134,6 +143,55 @@ export function RoadmapLevelView({
             progressIndicatorClass={accent.progressClass}
             onToggleLevelComplete={handleToggleLevelComplete}
           />
+
+          {!isEditMode &&
+            track.stackChoices &&
+            track.stackChoices.length > 0 &&
+            onSelectStackOption && (
+              <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card/70 px-4 py-3">
+                {track.stackChoices.map((group) => {
+                  const activeOption =
+                    resolvedStacks[group.id] ?? group.defaultOptionId;
+                  return (
+                    <div
+                      key={group.id}
+                      className="flex flex-wrap items-center gap-2"
+                    >
+                      <span className="text-xs font-medium text-muted-foreground">
+                        {group.label}:
+                      </span>
+                      <div
+                        role="group"
+                        aria-label={`${group.label} stack choice`}
+                        className="inline-flex items-center rounded-xl border border-border bg-muted/60 p-0.5"
+                      >
+                        {group.options.map((opt) => {
+                          const isSelected = activeOption === opt.id;
+                          return (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              onClick={() =>
+                                onSelectStackOption(group.id, opt.id)
+                              }
+                              aria-pressed={isSelected}
+                              className={cn(
+                                "cursor-pointer rounded-lg px-2.5 py-1 text-xs font-medium transition-colors",
+                                isSelected
+                                  ? "bg-background text-foreground shadow-xs"
+                                  : "text-muted-foreground hover:text-foreground"
+                              )}
+                            >
+                              {opt.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
 
           <div className="space-y-4">
             {levelNodes.map((node) => {
