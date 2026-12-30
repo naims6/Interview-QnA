@@ -17,6 +17,11 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { CustomNodeInput } from "@/features/roadmap/context/CustomRoadmapsContext";
+import {
+  addSubtopicsToDetails,
+  removeSubtopicFromDetails,
+  removeTopicDetailsEntry,
+} from "@/features/roadmap/data";
 import type { RoadmapLevel, RoadmapNode } from "@/features/roadmap/data/types";
 import { NODE_ICONS } from "@/features/roadmap/lib/node-theme";
 import { cn } from "@/lib/utils";
@@ -34,6 +39,7 @@ interface TechLearnCardProps {
   hasLaterProgress?: boolean;
   lockReason?: string | null;
   levels?: RoadmapLevel[];
+  occupiedLevels?: number[];
   onSelectNode?: (node: RoadmapNode) => void;
   onUpdateNode?: (nodeId: string, patch: Partial<CustomNodeInput>) => void;
   onDeleteNode?: (node: RoadmapNode) => void;
@@ -52,6 +58,7 @@ export function TechLearnCard({
   hasLaterProgress = false,
   lockReason = null,
   levels = [],
+  occupiedLevels = [],
   onSelectNode,
   onUpdateNode,
   onDeleteNode,
@@ -61,6 +68,9 @@ export function TechLearnCard({
     {}
   );
   const [topicDraft, setTopicDraft] = useState("");
+  const [subtopicDrafts, setSubtopicDrafts] = useState<Record<string, string>>(
+    {}
+  );
   const [confirmDelete, setConfirmDelete] = useState(false);
   const Icon = NODE_ICONS[node.iconKey];
   const stepLabel = String(node.step).padStart(2, "0");
@@ -179,22 +189,38 @@ export function TechLearnCard({
         >
           {isEditMode ? (
             <>
-              {levels.length > 1 && onUpdateNode && (
-                <select
-                  aria-label={`Move ${node.title || "step"} to level`}
-                  value={currentLevel}
-                  onChange={(e) =>
-                    onUpdateNode(node.id, { level: Number(e.target.value) })
-                  }
-                  className="h-7 cursor-pointer rounded-lg border border-border bg-background px-2 text-[11px] font-medium text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground"
-                >
-                  {levels.map((lvl) => (
-                    <option key={lvl.level} value={lvl.level}>
-                      L{lvl.level}
-                    </option>
-                  ))}
-                </select>
-              )}
+              {levels.length > 1 &&
+                onUpdateNode &&
+                levels.some(
+                  (lvl) =>
+                    lvl.level === currentLevel ||
+                    !occupiedLevels.includes(lvl.level)
+                ) && (
+                  <select
+                    aria-label={`Move ${node.title || "step"} to level`}
+                    value={currentLevel}
+                    onChange={(e) =>
+                      onUpdateNode(node.id, { level: Number(e.target.value) })
+                    }
+                    className="h-7 cursor-pointer rounded-lg border border-border bg-background px-2 text-[11px] font-medium text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground"
+                  >
+                    {levels.map((lvl) => {
+                      const isOccupied =
+                        lvl.level !== currentLevel &&
+                        occupiedLevels.includes(lvl.level);
+                      return (
+                        <option
+                          key={lvl.level}
+                          value={lvl.level}
+                          disabled={isOccupied}
+                        >
+                          L{lvl.level}
+                          {isOccupied ? " (full)" : ""}
+                        </option>
+                      );
+                    })}
+                  </select>
+                )}
               {onSelectNode && (
                 <Button
                   type="button"
@@ -299,29 +325,168 @@ export function TechLearnCard({
           {isEditMode ? (
             <div className="space-y-3">
               {node.topics.length > 0 && (
-                <div className="flex flex-wrap gap-1.5">
-                  {node.topics.map((topic) => (
-                    <span
-                      key={topic}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-muted/50 px-2.5 py-1 text-xs font-medium text-foreground"
-                    >
-                      <span>{topic}</span>
-                      {onUpdateNode && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            onUpdateNode(node.id, {
-                              topics: node.topics.filter((t) => t !== topic),
-                            })
-                          }
-                          aria-label={`Remove ${topic}`}
-                          className="cursor-pointer rounded-sm text-muted-foreground hover:text-destructive"
-                        >
-                          <X className="h-3 w-3" />
-                        </button>
-                      )}
-                    </span>
-                  ))}
+                <div className="space-y-1.5">
+                  {node.topics.map((topic) => {
+                    const subtopics = subtopicsByTitle.get(topic) ?? [];
+                    const isTopicExpanded = Boolean(expandedTopics[topic]);
+                    const subDraft = subtopicDrafts[topic] ?? "";
+
+                    return (
+                      <div
+                        key={topic}
+                        className="rounded-xl border border-border/70 bg-background/60"
+                      >
+                        <div className="flex items-center gap-2 px-3 py-2.5">
+                          <button
+                            type="button"
+                            onClick={() => toggleTopicExpand(topic)}
+                            aria-expanded={isTopicExpanded}
+                            className="flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-2 text-left"
+                          >
+                            <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
+                              {topic}
+                            </span>
+                            <span className="flex shrink-0 items-center gap-1.5 text-[11px] tabular-nums text-muted-foreground">
+                              {subtopics.length > 0 && (
+                                <span>
+                                  {subtopics.length}{" "}
+                                  {subtopics.length === 1
+                                    ? "subtopic"
+                                    : "subtopics"}
+                                </span>
+                              )}
+                              <ChevronDown
+                                className={cn(
+                                  "h-4 w-4 transition-transform duration-200",
+                                  isTopicExpanded && "rotate-180"
+                                )}
+                                aria-hidden="true"
+                              />
+                            </span>
+                          </button>
+
+                          {onUpdateNode && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onUpdateNode(node.id, {
+                                  topics: node.topics.filter(
+                                    (t) => t !== topic
+                                  ),
+                                  topicDetails: removeTopicDetailsEntry(
+                                    node.topicDetails,
+                                    topic
+                                  ),
+                                })
+                              }
+                              aria-label={`Remove ${topic}`}
+                              className="shrink-0 cursor-pointer rounded-sm p-0.5 text-muted-foreground hover:text-destructive"
+                            >
+                              <X className="h-3.5 w-3.5" />
+                            </button>
+                          )}
+                        </div>
+
+                        {isTopicExpanded && (
+                          <div className="space-y-2 border-t border-border/50 px-4 py-2.5">
+                            {subtopics.length > 0 && (
+                              <ul className="space-y-1.5">
+                                {subtopics.map((sub) => (
+                                  <li
+                                    key={sub}
+                                    className="flex items-center justify-between gap-2 text-xs text-muted-foreground"
+                                  >
+                                    <span className="flex min-w-0 items-center gap-2">
+                                      <span
+                                        className="h-1 w-1 shrink-0 rounded-full bg-muted-foreground/60"
+                                        aria-hidden="true"
+                                      />
+                                      <span className="truncate">{sub}</span>
+                                    </span>
+                                    {onUpdateNode && (
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          onUpdateNode(node.id, {
+                                            topicDetails:
+                                              removeSubtopicFromDetails(
+                                                node.topicDetails,
+                                                topic,
+                                                sub
+                                              ),
+                                          })
+                                        }
+                                        aria-label={`Remove ${sub}`}
+                                        className="shrink-0 cursor-pointer text-muted-foreground hover:text-destructive"
+                                      >
+                                        <X className="h-3 w-3" />
+                                      </button>
+                                    )}
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+
+                            {onUpdateNode && (
+                              <div className="flex gap-1.5">
+                                <Input
+                                  value={subDraft}
+                                  onChange={(e) =>
+                                    setSubtopicDrafts((prev) => ({
+                                      ...prev,
+                                      [topic]: e.target.value,
+                                    }))
+                                  }
+                                  onKeyDown={(e) => {
+                                    if (e.key === "Enter" || e.key === ",") {
+                                      e.preventDefault();
+                                      if (!subDraft.trim()) return;
+                                      onUpdateNode(node.id, {
+                                        topicDetails: addSubtopicsToDetails(
+                                          node.topicDetails,
+                                          topic,
+                                          subDraft
+                                        ),
+                                      });
+                                      setSubtopicDrafts((prev) => ({
+                                        ...prev,
+                                        [topic]: "",
+                                      }));
+                                    }
+                                  }}
+                                  placeholder="+ Add subtopic (Enter or comma-separated)..."
+                                  className="h-7 text-xs"
+                                />
+                                <Button
+                                  type="button"
+                                  variant="secondary"
+                                  size="xs"
+                                  disabled={!subDraft.trim()}
+                                  onClick={() => {
+                                    if (!subDraft.trim()) return;
+                                    onUpdateNode(node.id, {
+                                      topicDetails: addSubtopicsToDetails(
+                                        node.topicDetails,
+                                        topic,
+                                        subDraft
+                                      ),
+                                    });
+                                    setSubtopicDrafts((prev) => ({
+                                      ...prev,
+                                      [topic]: "",
+                                    }));
+                                  }}
+                                  className="h-7 shrink-0 cursor-pointer px-2 text-xs"
+                                >
+                                  <Plus className="h-3 w-3" />
+                                </Button>
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
               )}
 

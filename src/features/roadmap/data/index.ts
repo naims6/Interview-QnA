@@ -6,6 +6,7 @@ import type {
   RoadmapNode,
   RoadmapTrack,
   RoadmapTrackId,
+  TopicDetail,
 } from "./types";
 
 export type {
@@ -22,6 +23,63 @@ export type {
   StackChoiceOption,
   TopicDetail,
 } from "./types";
+
+export function getSubtopicsForTopic(
+  topicDetails: TopicDetail[] | undefined,
+  topicTitle: string
+): string[] {
+  const match = topicDetails?.find((d) => d.title === topicTitle);
+  return match?.subtopics ?? match?.keyConcepts ?? [];
+}
+
+export function addSubtopicsToDetails(
+  topicDetails: TopicDetail[] | undefined,
+  topicTitle: string,
+  rawSubtopics: string
+): TopicDetail[] {
+  const incoming = rawSubtopics
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const current = [...(topicDetails ?? [])];
+  if (incoming.length === 0) return current;
+
+  const idx = current.findIndex((d) => d.title === topicTitle);
+  if (idx === -1) {
+    return [...current, { title: topicTitle, subtopics: incoming }];
+  }
+
+  const existing = current[idx];
+  const merged = [...(existing.subtopics ?? existing.keyConcepts ?? [])];
+  for (const item of incoming) {
+    if (!merged.includes(item)) merged.push(item);
+  }
+  current[idx] = { ...existing, subtopics: merged };
+  return current;
+}
+
+export function removeSubtopicFromDetails(
+  topicDetails: TopicDetail[] | undefined,
+  topicTitle: string,
+  subtopicToRemove: string
+): TopicDetail[] {
+  return (topicDetails ?? [])
+    .map((d) => {
+      if (d.title !== topicTitle) return d;
+      const nextSubs = (d.subtopics ?? d.keyConcepts ?? []).filter(
+        (s) => s !== subtopicToRemove
+      );
+      return { ...d, subtopics: nextSubs };
+    })
+    .filter((d) => (d.subtopics?.length ?? d.keyConcepts?.length ?? 0) > 0);
+}
+
+export function removeTopicDetailsEntry(
+  topicDetails: TopicDetail[] | undefined,
+  topicTitle: string
+): TopicDetail[] {
+  return (topicDetails ?? []).filter((d) => d.title !== topicTitle);
+}
 
 export const ROADMAP_TRACKS: RoadmapTrack[] = [
   fullstackRoadmap,

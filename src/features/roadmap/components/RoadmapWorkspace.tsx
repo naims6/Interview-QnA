@@ -34,6 +34,7 @@ import { useRoadmapProgress } from "@/features/roadmap/context/RoadmapProgressCo
 import {
   ROADMAP_TRACKS,
   getLevelLockState,
+  getNodeLevel,
   getNodeLockState,
   getNodesForLevel,
   getRoadmapTrack,
@@ -334,6 +335,10 @@ export function RoadmapWorkspace({
       return;
     }
     if (!customTrack) return;
+    const targetLevel = levelNumber ?? 1;
+    if (customTrack.nodes.some((n) => getNodeLevel(n) === targetLevel)) {
+      return;
+    }
     if (!isEditMode) setIsEditMode(true);
     const created = addNode(
       customTrack.id,
@@ -583,18 +588,24 @@ export function RoadmapWorkspace({
               <div className="flex items-center gap-1.5">
                 {isEditMode ? (
                   <>
-                    <Button
-                      type="button"
-                      size="xs"
-                      variant="outline"
-                      onClick={() =>
-                        handleCreateQuickStep({ mode: "end" }, activeLevel)
-                      }
-                      className="h-7 cursor-pointer px-2.5 text-xs"
-                    >
-                      <Plus className="mr-1 h-3.5 w-3.5" aria-hidden="true" />
-                      Add Step
-                    </Button>
+                    {!getNodesForLevel(
+                      track,
+                      activeLevel,
+                      activeStackSelections
+                    ).length && (
+                      <Button
+                        type="button"
+                        size="xs"
+                        variant="outline"
+                        onClick={() =>
+                          handleCreateQuickStep({ mode: "end" }, activeLevel)
+                        }
+                        className="h-7 cursor-pointer px-2.5 text-xs"
+                      >
+                        <Plus className="mr-1 h-3.5 w-3.5" aria-hidden="true" />
+                        Add Step
+                      </Button>
+                    )}
 
                     {!confirmDeleteRoadmap ? (
                       <Button
@@ -780,7 +791,12 @@ export function RoadmapWorkspace({
               }
               onDeleteLevel={
                 customTrack
-                  ? (lvlNum) => deleteLevel(customTrack.id, lvlNum)
+                  ? (lvlNum) => {
+                      deleteLevel(customTrack.id, lvlNum);
+                      if (activeLevel === lvlNum && lvlNum > 1) {
+                        handleSelectLevel(lvlNum - 1);
+                      }
+                    }
                   : undefined
               }
               onReorderLevel={
@@ -797,6 +813,7 @@ export function RoadmapWorkspace({
             key={inspectedNode.id}
             node={inspectedNode}
             levels={trackLevels}
+            occupiedLevels={track.nodes.map((n) => getNodeLevel(n))}
             autoFocusTitle={autoFocusNodeId === inspectedNode.id}
             onChange={(nodeId, patch) =>
               updateNode(customTrack.id, nodeId, patch)

@@ -1,15 +1,18 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, Plus, Search, Trash2, X } from "lucide-react";
+import { ChevronDown, Plus, Search, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import type { CustomNodeInput } from "@/features/roadmap/context/CustomRoadmapsContext";
-import type {
-  NodeIconKey,
-  RoadmapLevel,
-  RoadmapNode,
+import {
+  addSubtopicsToDetails,
+  getSubtopicsForTopic,
+  removeSubtopicFromDetails,
+  removeTopicDetailsEntry,
+  type NodeIconKey,
+  type RoadmapLevel,
+  type RoadmapNode,
 } from "@/features/roadmap/data";
 import {
   NODE_ICONS,
@@ -20,6 +23,7 @@ import { cn } from "@/lib/utils";
 interface NodeInspectorPanelProps {
   node: RoadmapNode;
   levels: RoadmapLevel[];
+  occupiedLevels?: number[];
   autoFocusTitle?: boolean;
   onChange: (nodeId: string, patch: Partial<CustomNodeInput>) => void;
   onDelete: (node: RoadmapNode) => void;
@@ -29,6 +33,7 @@ interface NodeInspectorPanelProps {
 export function NodeInspectorPanel({
   node,
   levels,
+  occupiedLevels = [],
   autoFocusTitle = false,
   onChange,
   onDelete,
@@ -37,6 +42,12 @@ export function NodeInspectorPanel({
   const [iconPickerOpen, setIconPickerOpen] = useState(false);
   const [iconSearch, setIconSearch] = useState("");
   const [topicDraft, setTopicDraft] = useState("");
+  const [expandedTopics, setExpandedTopics] = useState<Record<string, boolean>>(
+    {},
+  );
+  const [subtopicDrafts, setSubtopicDrafts] = useState<Record<string, string>>(
+    {},
+  );
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   const titleInputRef = useRef<HTMLInputElement>(null);
@@ -98,6 +109,26 @@ export function NodeInspectorPanel({
   const handleRemoveTopic = (topicToRemove: string) => {
     onChange(node.id, {
       topics: node.topics.filter((t) => t !== topicToRemove),
+      topicDetails: removeTopicDetailsEntry(node.topicDetails, topicToRemove),
+    });
+  };
+
+  const handleCommitSubtopics = (topicTitle: string) => {
+    const raw = subtopicDrafts[topicTitle] ?? "";
+    if (!raw.trim()) return;
+    onChange(node.id, {
+      topicDetails: addSubtopicsToDetails(node.topicDetails, topicTitle, raw),
+    });
+    setSubtopicDrafts((prev) => ({ ...prev, [topicTitle]: "" }));
+  };
+
+  const handleRemoveSubtopic = (topicTitle: string, subtopic: string) => {
+    onChange(node.id, {
+      topicDetails: removeSubtopicFromDetails(
+        node.topicDetails,
+        topicTitle,
+        subtopic,
+      ),
     });
   };
 
@@ -116,10 +147,6 @@ export function NodeInspectorPanel({
         <div className="flex items-center gap-2">
           <span className="rounded-md bg-muted px-2 py-0.5 text-[11px] font-semibold tabular-nums text-foreground">
             Step {String(node.step).padStart(2, "0")}
-          </span>
-          <span className="flex items-center gap-1 text-[11px] text-muted-foreground">
-            <Check className="h-3 w-3 text-emerald-500" aria-hidden="true" />
-            Auto-saved
           </span>
         </div>
         <Button
@@ -191,7 +218,7 @@ export function NodeInspectorPanel({
               )}
             </div>
 
-            <div className="min-w-0 flex-1 space-y-2">
+            <div className="min-w-0 flex-1">
               <Input
                 ref={titleInputRef}
                 value={node.title}
@@ -199,15 +226,6 @@ export function NodeInspectorPanel({
                 placeholder="Step title (e.g. TypeScript)"
                 maxLength={60}
                 className="h-9 font-medium"
-              />
-              <Input
-                value={node.subtitle}
-                onChange={(e) =>
-                  onChange(node.id, { subtitle: e.target.value })
-                }
-                placeholder="Short subtitle (optional)"
-                maxLength={80}
-                className="h-8 text-xs text-muted-foreground"
               />
             </div>
           </div>
@@ -222,13 +240,21 @@ export function NodeInspectorPanel({
             <div className="flex flex-wrap gap-1.5">
               {levels.map((lvl) => {
                 const active = currentLevel === lvl.level;
+                const isOccupied =
+                  !active && occupiedLevels.includes(lvl.level);
                 return (
                   <button
                     key={lvl.level}
                     type="button"
+                    disabled={isOccupied}
+                    title={
+                      isOccupied
+                        ? `Level ${lvl.level} already has a step`
+                        : undefined
+                    }
                     onClick={() => onChange(node.id, { level: lvl.level })}
                     className={cn(
-                      "cursor-pointer rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors",
+                      "cursor-pointer rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-45",
                       active
                         ? "border-foreground bg-foreground text-background"
                         : "border-border bg-background text-muted-foreground hover:border-foreground/30 hover:text-foreground",
@@ -279,47 +305,128 @@ export function NodeInspectorPanel({
           </div>
 
           {node.topics.length > 0 ? (
-            <div className="flex flex-wrap gap-1.5 pt-1">
-              {node.topics.map((topic) => (
-                <span
-                  key={topic}
-                  className="inline-flex items-center gap-1 rounded-md border border-border bg-muted/50 px-2 py-1 text-xs text-foreground"
-                >
-                  <span className="max-w-[200px] truncate">{topic}</span>
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveTopic(topic)}
-                    aria-label={`Remove ${topic}`}
-                    className="cursor-pointer rounded-sm text-muted-foreground hover:text-destructive"
+            <div className="space-y-1.5 pt-1">
+              {node.topics.map((topic) => {
+                const subtopics = getSubtopicsForTopic(
+                  node.topicDetails,
+                  topic,
+                );
+                const isExpanded = Boolean(expandedTopics[topic]);
+                const draft = subtopicDrafts[topic] ?? "";
+
+                return (
+                  <div
+                    key={topic}
+                    className="rounded-xl border border-border/80 bg-background/60"
                   >
-                    <X className="h-3 w-3" />
-                  </button>
-                </span>
-              ))}
+                    <div className="flex items-center gap-2 px-2.5 py-2">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExpandedTopics((prev) => ({
+                            ...prev,
+                            [topic]: !prev[topic],
+                          }))
+                        }
+                        aria-expanded={isExpanded}
+                        className="flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-2 text-left"
+                      >
+                        <span className="truncate text-xs font-medium text-foreground">
+                          {topic}
+                        </span>
+                        <span className="flex shrink-0 items-center gap-1 text-[10px] tabular-nums text-muted-foreground">
+                          {subtopics.length > 0 && (
+                            <span>{subtopics.length} sub</span>
+                          )}
+                          <ChevronDown
+                            className={cn(
+                              "h-3.5 w-3.5 transition-transform duration-200",
+                              isExpanded && "rotate-180",
+                            )}
+                          />
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveTopic(topic)}
+                        aria-label={`Remove ${topic}`}
+                        className="cursor-pointer rounded-sm p-0.5 text-muted-foreground hover:text-destructive"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+
+                    {isExpanded && (
+                      <div className="space-y-2 border-t border-border/60 px-2.5 py-2">
+                        {subtopics.length > 0 && (
+                          <ul className="space-y-1">
+                            {subtopics.map((sub) => (
+                              <li
+                                key={sub}
+                                className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground"
+                              >
+                                <span className="flex min-w-0 items-center gap-1.5">
+                                  <span
+                                    className="h-1 w-1 shrink-0 rounded-full bg-muted-foreground/60"
+                                    aria-hidden="true"
+                                  />
+                                  <span className="truncate">{sub}</span>
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    handleRemoveSubtopic(topic, sub)
+                                  }
+                                  aria-label={`Remove ${sub}`}
+                                  className="shrink-0 cursor-pointer text-muted-foreground hover:text-destructive"
+                                >
+                                  <X className="h-3 w-3" />
+                                </button>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+
+                        <div className="flex gap-1">
+                          <Input
+                            value={draft}
+                            onChange={(e) =>
+                              setSubtopicDrafts((prev) => ({
+                                ...prev,
+                                [topic]: e.target.value,
+                              }))
+                            }
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter" || e.key === ",") {
+                                e.preventDefault();
+                                handleCommitSubtopics(topic);
+                              }
+                            }}
+                            placeholder="+ Add subtopic..."
+                            className="h-7 text-[11px]"
+                          />
+                          <Button
+                            type="button"
+                            variant="secondary"
+                            size="xs"
+                            disabled={!draft.trim()}
+                            onClick={() => handleCommitSubtopics(topic)}
+                            className="h-7 shrink-0 cursor-pointer px-2 text-[11px]"
+                          >
+                            <Plus className="h-3 w-3" />
+                          </Button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           ) : (
             <p className="rounded-lg border border-dashed border-border/80 px-3 py-2 text-xs text-muted-foreground">
               No topics yet. Add topics to track granular progress.
             </p>
           )}
-        </div>
-
-        {/* Description / Notes */}
-        <div className="space-y-1.5">
-          <label
-            htmlFor="inspector-description"
-            className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground"
-          >
-            Notes &amp; Description
-          </label>
-          <Textarea
-            id="inspector-description"
-            value={node.description}
-            onChange={(e) => onChange(node.id, { description: e.target.value })}
-            placeholder="Why this step matters, key goals, or study notes..."
-            rows={3}
-            className="resize-y text-xs leading-relaxed"
-          />
         </div>
       </div>
 

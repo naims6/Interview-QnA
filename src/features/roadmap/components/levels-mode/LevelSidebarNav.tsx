@@ -352,20 +352,22 @@ export function LevelSidebarNav({
                       </button>
                     </>
                   )}
-                  {onDeleteLevel && levels.length > 1 && (
-                    <button
-                      type="button"
-                      title="Delete level"
-                      aria-label={`Delete Level ${lvl.level}`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onDeleteLevel(lvl.level);
-                      }}
-                      className="flex h-6 w-6 cursor-pointer items-center justify-center rounded text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                    >
-                      <Trash2 className="h-3 w-3" />
-                    </button>
-                  )}
+                  {onDeleteLevel &&
+                    levels.length > 1 &&
+                    index === levels.length - 1 && (
+                      <button
+                        type="button"
+                        title="Delete last level"
+                        aria-label={`Delete Level ${lvl.level}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onDeleteLevel(lvl.level);
+                        }}
+                        className="flex h-6 w-6 cursor-pointer items-center justify-center rounded text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </button>
+                    )}
                 </div>
               )}
             </div>

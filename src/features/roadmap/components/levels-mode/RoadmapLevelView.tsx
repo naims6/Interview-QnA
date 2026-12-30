@@ -8,6 +8,7 @@ import {
   getDefaultStackSelections,
   getLevelLockState,
   getLevelProgress,
+  getNodeLevel,
   getNodeLockState,
   getNodesForLevel,
   getTrackLevels,
@@ -88,6 +89,7 @@ export function RoadmapLevelView({
   const defaultStacks = getDefaultStackSelections(track);
   const resolvedStacks = { ...defaultStacks, ...stackSelections };
   const levelNodes = getNodesForLevel(track, currentLevel.level, resolvedStacks);
+  const occupiedLevels = track.nodes.map((n) => getNodeLevel(n));
   const currentProgress = getLevelProgress(
     track,
     currentLevel.level,
@@ -244,6 +246,7 @@ export function RoadmapLevelView({
                   hasLaterProgress={lockState.hasLaterProgress}
                   lockReason={lockState.lockReason}
                   levels={levels}
+                  occupiedLevels={occupiedLevels}
                   onSelectNode={onSelectNode}
                   onUpdateNode={onUpdateNode}
                   onDeleteNode={onDeleteNode}
@@ -251,7 +254,7 @@ export function RoadmapLevelView({
               );
             })}
 
-            {isEditMode && onAddStepInLevel && (
+            {isEditMode && onAddStepInLevel && levelNodes.length === 0 && (
               <button
                 type="button"
                 onClick={() => onAddStepInLevel(currentLevel.level)}
