@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { Footer } from "@/components/Footer";
+import { GitHubLink } from "@/components/GitHubLink";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
 interface InfoPageShellProps {
@@ -17,7 +18,10 @@ export function InfoPageShell({ title, children }: InfoPageShellProps) {
       <div className="px-6 pt-8 md:px-12 md:pt-10">
         <header className="mx-auto flex w-full max-w-4xl items-center justify-between">
           <BrandLogo />
-          <ThemeToggle />
+          <div className="flex items-center gap-2">
+            <GitHubLink />
+            <ThemeToggle />
+          </div>
         </header>
       </div>
 

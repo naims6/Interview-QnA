@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/dialog";
 import { BrandLogo } from "@/components/BrandLogo";
 import { Footer } from "@/components/Footer";
+import { GitHubLink } from "@/components/GitHubLink";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { WebGLBackground } from "@/components/background/WebGLBackground";
 import {
@@ -102,6 +103,7 @@ export function HomePortal() {
           <BrandLogo priority />
 
           <div className="flex items-center gap-2">
+            <GitHubLink />
             <ThemeToggle />
 
             {!isLoading && isAuthenticated && user ? (
