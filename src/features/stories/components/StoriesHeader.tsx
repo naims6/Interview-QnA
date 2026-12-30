@@ -7,7 +7,7 @@ interface StoriesHeaderProps {
 }
 
 export function StoriesHeader({
-  maxWidthClass = "max-w-5xl",
+  maxWidthClass = "max-w-7xl",
 }: StoriesHeaderProps) {
   return <AppHeader maxWidthClass={maxWidthClass} sticky />;
 }

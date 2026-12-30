@@ -159,10 +159,10 @@ export function JobTrackerWorkspace() {
 
   return (
     <div className="flex min-h-dvh flex-col bg-background text-foreground">
-      <AppHeader maxWidthClass="max-w-6xl" sticky />
+      <AppHeader sticky />
 
       {/* Main Content */}
-      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-5 px-4 py-6 sm:px-6">
+      <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-5 px-4 py-6 sm:px-6">
         <h1 className="font-serif text-3xl font-bold tracking-tight text-foreground">
           Job Application Tracker
         </h1>
@@ -410,7 +410,7 @@ export function JobTrackerWorkspace() {
         )}
       </main>
 
-      <Footer maxWidthClass="max-w-6xl" />
+      <Footer />
 
       {/* Job Details Modal */}
       <JobDetailDialog

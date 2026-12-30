@@ -41,7 +41,7 @@ export function StoriesHub() {
       <div className="flex min-h-dvh flex-col">
         <StoriesHeader maxWidthClass="max-w-7xl" />
 
-        <main className="mx-auto w-full max-w-7xl flex-1 px-5 py-8 sm:px-8 sm:py-10">
+        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
           <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <h1 className="font-serif text-3xl font-bold tracking-tight text-foreground">
               Story Behind Tech

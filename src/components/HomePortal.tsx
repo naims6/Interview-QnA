@@ -160,7 +160,7 @@ export function HomePortal() {
           className="home-fade-up"
           style={{ animationDelay: "420ms" }}
         >
-          <Footer />
+          <Footer variant="minimal" maxWidthClass="max-w-4xl" />
         </div>
       </div>
 

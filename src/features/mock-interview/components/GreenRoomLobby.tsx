@@ -91,7 +91,7 @@ export function GreenRoomLobby({
     PERSONA_OPTIONS[1];
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6">
+    <div className="mx-auto w-full max-w-4xl">
       <div className="mb-6 flex items-center justify-between">
         <Button variant="ghost" size="sm" onClick={onBack} className="gap-1.5">
           <ArrowLeft className="size-4" />

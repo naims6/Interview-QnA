@@ -228,7 +228,7 @@ export function AuthForm({ mode }: AuthFormProps) {
         </div>
       </main>
 
-      <Footer />
+      <Footer variant="minimal" maxWidthClass="max-w-4xl" />
     </div>
   );
 }

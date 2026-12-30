@@ -10,20 +10,33 @@ const FOOTER_LINKS = [
 interface FooterProps {
   maxWidthClass?: string;
   className?: string;
+  variant?: "bar" | "minimal";
 }
 
 /**
  * Shared site footer displaying copyright and legal/info links with consistent spacing.
  */
 export function Footer({
-  maxWidthClass = "max-w-4xl",
+  maxWidthClass = "max-w-7xl",
   className,
+  variant = "bar",
 }: FooterProps) {
+  const isBar = variant === "bar";
+
   return (
-    <footer className={cn("w-full px-5 py-5 sm:px-10 sm:py-6", className)}>
+    <footer
+      className={cn(
+        "w-full",
+        isBar
+          ? "border-t border-border bg-card/40 py-5 sm:py-6"
+          : "px-5 py-5 sm:px-10 sm:py-6",
+        className
+      )}
+    >
       <div
         className={cn(
           "mx-auto flex w-full flex-col items-center gap-2 text-center text-xs text-muted-foreground sm:flex-row sm:justify-between",
+          isBar && "px-4 sm:px-6",
           maxWidthClass
         )}
       >

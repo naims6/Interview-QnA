@@ -4,8 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Check, Pencil, Plus, Trash2, X } from "lucide-react";
-import { AppHeader } from "@/components/AppHeader";
-import { Footer } from "@/components/Footer";
+import { PageShell } from "@/components/PageShell";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
@@ -52,18 +51,15 @@ export function RoadmapHub() {
   };
 
   return (
-    <div className="flex min-h-dvh flex-col overflow-x-hidden bg-background text-foreground">
-      <div className="flex min-h-dvh flex-col">
-        <AppHeader sticky />
-
-        <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-4 py-8 sm:px-6 sm:py-12">
-          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-            <div className="space-y-1">
-              <h1 className="text-2xl font-bold tracking-tight">Roadmaps</h1>
-              <p className="text-sm text-muted-foreground">
-                Follow a curated career track or build your own learning path.
-              </p>
-            </div>
+    <>
+      <PageShell mainClassName="sm:py-12">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <div className="space-y-1.5">
+            <h1 className="text-3xl font-bold tracking-tight">Roadmaps</h1>
+            <p className="text-sm text-muted-foreground sm:text-base">
+              Follow a curated career track or build your own learning path.
+            </p>
+          </div>
 
             <Button
               type="button"
@@ -117,7 +113,7 @@ export function RoadmapHub() {
                 </CardContent>
               </Card>
             ) : (
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
                 {customRoadmaps.map((track) => {
                   const accent = TRACK_ACCENT_META[track.accent];
                   const progress = getTrackProgress(track, isNodeLearned);
@@ -197,7 +193,7 @@ export function RoadmapHub() {
               Career Roadmaps
             </h2>
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
               {ROADMAP_TRACKS.map((track) => {
                 const accent = TRACK_ACCENT_META[track.accent];
                 const progress = getTrackProgress(track, isNodeLearned);
@@ -248,10 +244,7 @@ export function RoadmapHub() {
               })}
             </div>
           </section>
-        </main>
-
-        <Footer />
-      </div>
+      </PageShell>
 
       <DeleteRoadmapDialog
         open={Boolean(deletingRoadmap)}
@@ -289,6 +282,6 @@ export function RoadmapHub() {
           </button>
         </div>
       )}
-    </div>
+    </>
   );
 }

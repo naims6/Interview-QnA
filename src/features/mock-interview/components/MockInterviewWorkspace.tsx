@@ -2,7 +2,7 @@
 
 import { useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
-import { AppHeader } from "@/components/AppHeader";
+import { PageShell } from "@/components/PageShell";
 import { selectQuestionsForSession } from "../data/questionBank";
 import { useMediaDevices } from "../hooks/useMediaDevices";
 import {
@@ -95,41 +95,37 @@ export function MockInterviewWorkspace() {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col bg-background text-foreground">
-      <AppHeader sticky maxWidthClass="max-w-5xl" />
+    <PageShell>
+      {stage === "setup" && (
+        <InterviewSetup
+          initialConfig={config}
+          savedCount={savedReports.length}
+          onContinue={handleContinueFromSetup}
+        />
+      )}
 
-      <main className="flex-1">
-        {stage === "setup" && (
-          <InterviewSetup
-            initialConfig={config}
-            savedCount={savedReports.length}
-            onContinue={handleContinueFromSetup}
-          />
-        )}
-
-        {stage === "lobby" && (
-          <GreenRoomLobby
-            config={config}
-            stream={media.stream}
-            permissionStatus={media.permissionStatus}
-            errorMessage={media.errorMessage}
-            isCameraOn={media.isCameraOn}
-            isMicMuted={media.isMicMuted}
-            audioLevel={media.audioLevel}
-            videoDevices={media.videoDevices}
-            audioDevices={media.audioDevices}
-            selectedVideoId={media.selectedVideoId}
-            selectedAudioId={media.selectedAudioId}
-            onRequestMedia={() => media.requestMedia()}
-            onToggleCamera={media.toggleCamera}
-            onToggleMic={media.toggleMic}
-            onSelectVideo={media.selectVideoDevice}
-            onSelectAudio={media.selectAudioDevice}
-            onBack={handleBackToSetup}
-            onJoinRoom={handleJoinRoom}
-          />
-        )}
-      </main>
-    </div>
+      {stage === "lobby" && (
+        <GreenRoomLobby
+          config={config}
+          stream={media.stream}
+          permissionStatus={media.permissionStatus}
+          errorMessage={media.errorMessage}
+          isCameraOn={media.isCameraOn}
+          isMicMuted={media.isMicMuted}
+          audioLevel={media.audioLevel}
+          videoDevices={media.videoDevices}
+          audioDevices={media.audioDevices}
+          selectedVideoId={media.selectedVideoId}
+          selectedAudioId={media.selectedAudioId}
+          onRequestMedia={() => media.requestMedia()}
+          onToggleCamera={media.toggleCamera}
+          onToggleMic={media.toggleMic}
+          onSelectVideo={media.selectVideoDevice}
+          onSelectAudio={media.selectAudioDevice}
+          onBack={handleBackToSetup}
+          onJoinRoom={handleJoinRoom}
+        />
+      )}
+    </PageShell>
   );
 }

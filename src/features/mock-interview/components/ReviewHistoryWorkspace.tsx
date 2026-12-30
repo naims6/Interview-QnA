@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, Calendar, Clock, FileSearch, Plus, Trash2 } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
+import { Footer } from "@/components/Footer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -61,9 +62,9 @@ export function ReviewHistoryWorkspace({
 
   return (
     <div className="flex min-h-dvh flex-col bg-background text-foreground">
-      <AppHeader sticky maxWidthClass="max-w-6xl" />
+      <AppHeader sticky />
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-border pb-5">
           <div className="flex items-center gap-3">
             <Button asChild variant="ghost" size="sm" className="gap-1.5">
@@ -213,6 +214,8 @@ export function ReviewHistoryWorkspace({
           </div>
         )}
       </main>
+
+      <Footer />
     </div>
   );
 }
