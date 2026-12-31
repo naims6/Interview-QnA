@@ -87,9 +87,7 @@ function TopicProgressRing({
             strokeLinecap="round"
             className={cn(
               "transition-all duration-300",
-              isComplete
-                ? "text-emerald-500"
-                : "text-primary"
+              isComplete ? "text-success" : "text-primary"
             )}
           />
         )}
@@ -157,7 +155,6 @@ export function Sidebar({
             onClick={onToggleCollapse}
             aria-label="Expand sidebar"
             title="Expand sidebar"
-            className="h-7 w-7 text-muted-foreground hover:text-foreground cursor-pointer"
           >
             <PanelLeftOpen className="h-4 w-4" />
           </Button>
@@ -168,7 +165,6 @@ export function Sidebar({
             onClick={handleCollapsedSearchClick}
             aria-label="Search technologies"
             title="Search technologies"
-            className="h-7 w-7 text-muted-foreground hover:text-foreground cursor-pointer"
           >
             <Search className="h-4 w-4" />
           </Button>
@@ -205,7 +201,7 @@ export function Sidebar({
               onClick={onToggleCollapse}
               aria-label="Collapse sidebar"
               title="Collapse sidebar"
-              className="hidden text-muted-foreground hover:text-foreground md:inline-flex cursor-pointer"
+              className="hidden md:inline-flex"
             >
               <PanelLeftClose className="h-4 w-4" />
             </Button>
@@ -215,7 +211,7 @@ export function Sidebar({
               size="icon-xs"
               onClick={onClose}
               aria-label="Close topics menu"
-              className="text-muted-foreground hover:text-foreground md:hidden cursor-pointer"
+              className="md:hidden"
             >
               <X className="h-4 w-4" />
             </Button>
@@ -243,10 +239,7 @@ export function Sidebar({
                 >
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent
-                  position="popper"
-                  className="border-border bg-popover text-popover-foreground"
-                >
+                <SelectContent position="popper">
                   {CAREER_TRACKS.map((item) => (
                     <SelectItem
                       key={item.id}
@@ -275,14 +268,16 @@ export function Sidebar({
                 className="h-8 bg-background pl-8 pr-7 text-[13px] md:text-[13px]"
               />
               {query && (
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="icon-xs"
                   onClick={() => setQuery("")}
                   aria-label="Clear search"
-                  className="absolute top-1/2 right-2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+                  className="absolute top-1/2 right-1.5 -translate-y-1/2"
                 >
                   <X className="h-3.5 w-3.5" />
-                </button>
+                </Button>
               )}
             </div>
           </div>

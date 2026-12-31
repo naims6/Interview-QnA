@@ -56,7 +56,7 @@ export function AppHeader({
                 asChild
                 size="sm"
                 variant="outline"
-                className="hidden bg-background sm:inline-flex"
+                className="hidden sm:inline-flex"
               >
                 <Link href="/login">Sign in</Link>
               </Button>

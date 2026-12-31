@@ -114,15 +114,10 @@ export function HomePortal() {
             ) : (
               !isLoading && (
                 <div className="hidden items-center gap-1.5 sm:flex">
-                  <Button
-                    asChild
-                    variant="ghost"
-                    size="sm"
-                    className="cursor-pointer backdrop-blur-sm"
-                  >
+                  <Button asChild variant="ghost" size="sm">
                     <Link href="/login">Login</Link>
                   </Button>
-                  <Button asChild size="sm" className="cursor-pointer shadow-sm">
+                  <Button asChild size="sm">
                     <Link href="/register">Register</Link>
                   </Button>
                 </div>
