@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, BriefcaseBusiness, RotateCcw } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
 import { Footer } from "@/components/Footer";
+import { LogoLoader } from "@/components/LogoLoader";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -67,7 +68,7 @@ export function ProfileDashboard() {
       <div className="flex min-h-screen flex-col bg-background">
         <AppHeader maxWidthClass="max-w-5xl" sticky />
         <main className="mx-auto flex w-full max-w-5xl flex-1 items-center justify-center px-4 py-16">
-          <p className="text-sm text-muted-foreground">Loading profile...</p>
+          <LogoLoader />
         </main>
         <Footer maxWidthClass="max-w-5xl" />
       </div>

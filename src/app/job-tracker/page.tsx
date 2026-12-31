@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { LogoLoader } from "@/components/LogoLoader";
 import { JobTrackerWorkspace } from "@/features/job-tracker/components/JobTrackerWorkspace";
 import { useAuth } from "@/features/auth/context/AuthContext";
 
@@ -16,11 +17,7 @@ export default function JobTrackerPage() {
   }, [isAuthenticated, isLoading, router]);
 
   if (isLoading || !isAuthenticated) {
-    return (
-      <div className="flex min-h-dvh items-center justify-center bg-background text-sm text-muted-foreground">
-        Loading workspace...
-      </div>
-    );
+    return <LogoLoader fullScreen />;
   }
 
   return <JobTrackerWorkspace />;

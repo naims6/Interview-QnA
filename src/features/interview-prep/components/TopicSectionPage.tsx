@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { LogoLoader } from "@/components/LogoLoader";
 import { TechQnAPage } from "@/features/interview-prep/components/TechQnAPage";
 import {
   getSectionQuestionOffset,
@@ -42,13 +43,7 @@ async function TopicSectionContent({ topic, params }: TopicSectionPageProps) {
 
 export function TopicSectionPage({ topic, params }: TopicSectionPageProps) {
   return (
-    <Suspense
-      fallback={
-        <div className="py-12 text-sm text-muted-foreground">
-          Loading section...
-        </div>
-      }
-    >
+    <Suspense fallback={<LogoLoader fullScreen />}>
       <TopicSectionContent topic={topic} params={params} />
     </Suspense>
   );

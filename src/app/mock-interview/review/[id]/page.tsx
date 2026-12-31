@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { LogoLoader } from "@/components/LogoLoader";
 import { ReviewHistoryWorkspace } from "@/features/mock-interview/components/ReviewHistoryWorkspace";
 
 async function ReviewDetailContent({
@@ -16,13 +17,7 @@ export default function MockInterviewReviewDetailPage({
   params: Promise<{ id: string }>;
 }) {
   return (
-    <Suspense
-      fallback={
-        <div className="flex min-h-dvh items-center justify-center bg-background text-sm text-muted-foreground">
-          Loading review...
-        </div>
-      }
-    >
+    <Suspense fallback={<LogoLoader fullScreen />}>
       <ReviewDetailContent params={params} />
     </Suspense>
   );

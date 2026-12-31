@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { LogoLoader } from "@/components/LogoLoader";
 import { RoadmapWorkspace } from "@/features/roadmap/components/RoadmapWorkspace";
 import {
   ROADMAP_TRACKS,
@@ -68,13 +69,7 @@ async function RoadmapLevelContent({ params }: RoadmapLevelPageProps) {
 
 export default function RoadmapLevelPage({ params }: RoadmapLevelPageProps) {
   return (
-    <Suspense
-      fallback={
-        <div className="flex min-h-dvh items-center justify-center bg-background text-sm text-muted-foreground">
-          Loading roadmap level...
-        </div>
-      }
-    >
+    <Suspense fallback={<LogoLoader fullScreen />}>
       <RoadmapLevelContent params={params} />
     </Suspense>
   );

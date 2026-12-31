@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { LogoLoader } from "@/components/LogoLoader";
 import { RoadmapWorkspace } from "@/features/roadmap/components/RoadmapWorkspace";
 
 interface CustomRoadmapPageProps {
@@ -18,13 +19,7 @@ async function CustomRoadmapContent({ params }: CustomRoadmapPageProps) {
 
 export default function CustomRoadmapPage({ params }: CustomRoadmapPageProps) {
   return (
-    <Suspense
-      fallback={
-        <div className="flex min-h-dvh items-center justify-center bg-background text-sm text-muted-foreground">
-          Loading roadmap...
-        </div>
-      }
-    >
+    <Suspense fallback={<LogoLoader fullScreen />}>
       <CustomRoadmapContent params={params} />
     </Suspense>
   );

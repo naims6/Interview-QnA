@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { LogoLoader } from "@/components/LogoLoader";
 import { StoryReader } from "@/features/stories/components/StoryReader";
 import { getStoryBySlug, TECH_STORIES } from "@/features/stories/data/seed";
 
@@ -44,13 +45,7 @@ export default function StoryDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   return (
-    <Suspense
-      fallback={
-        <div className="flex min-h-dvh items-center justify-center bg-background text-sm text-muted-foreground">
-          Loading story...
-        </div>
-      }
-    >
+    <Suspense fallback={<LogoLoader fullScreen />}>
       <StoryContent params={params} />
     </Suspense>
   );
