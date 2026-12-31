@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { Menu } from "lucide-react";
+import { PanelLeftOpen } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
 import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
@@ -39,9 +39,9 @@ export function TrackShell({ children }: TrackShellProps) {
             size="icon-sm"
             onClick={() => setMobileOpen(true)}
             aria-label="Open topics menu"
-            className="bg-background text-foreground md:hidden cursor-pointer"
+            className="md:hidden cursor-pointer"
           >
-            <Menu className="h-4 w-4" />
+            <PanelLeftOpen className="h-4 w-4" />
           </Button>
         }
       />
@@ -62,10 +62,10 @@ export function TrackShell({ children }: TrackShellProps) {
             onClose={() => setMobileOpen(false)}
           />
 
-          <main className="relative flex min-w-0 flex-1 flex-col bg-background px-3 py-5 sm:px-8 sm:py-10">
-            <div className="mx-auto flex w-full max-w-[780px] flex-1 flex-col justify-between has-[[data-qna-layout]]:xl:max-w-[1060px]">
+          <main className="relative flex min-w-0 flex-1 flex-col bg-background px-4 py-5 sm:px-6 sm:py-8">
+            <div className="flex w-full flex-1 flex-col justify-between">
               <div>{children}</div>
-              <div className="w-full max-w-[780px]">
+              <div className="w-full">
                 <PageNav />
               </div>
             </div>

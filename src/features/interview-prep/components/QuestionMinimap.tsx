@@ -4,8 +4,8 @@ import { useEffect, useRef } from "react";
 import {
   AlignLeft,
   Check,
-  PanelRightClose,
-  PanelRightOpen,
+  ChevronsLeft,
+  ChevronsRight,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -78,19 +78,19 @@ export function QuestionMinimap({
     return (
       <aside
         aria-label="Question minimap"
-        className="hidden xl:flex xl:w-9 xl:shrink-0 sticky top-24 flex-col items-center gap-2.5 pt-1"
+        className="hidden xl:flex xl:w-8 xl:shrink-0 sticky top-[73px] flex-col items-center gap-2.5"
       >
         <Button
           type="button"
-          variant="ghost"
+          variant="outline"
           size="icon-sm"
           onClick={onToggleCollapse}
           aria-label="Expand question minimap"
           aria-expanded={false}
           title="Expand question minimap"
-          className="h-7 w-7 text-muted-foreground hover:text-foreground cursor-pointer"
+          className="cursor-pointer"
         >
-          <PanelRightOpen className="h-4 w-4" aria-hidden="true" />
+          <ChevronsLeft className="h-4 w-4" aria-hidden="true" />
         </Button>
 
         <span
@@ -126,9 +126,9 @@ export function QuestionMinimap({
   return (
     <aside
       aria-label="Question minimap"
-      className="hidden xl:flex xl:w-56 xl:shrink-0 xl:flex-col sticky top-24 max-h-[calc(100dvh-7.5rem)] pt-1"
+      className="hidden xl:flex xl:w-56 xl:shrink-0 xl:flex-col sticky top-[73px] max-h-[calc(100dvh-5.5rem)]"
     >
-      <div className="mb-3 flex items-center justify-between gap-2 pr-1">
+      <div className="mb-3 flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-1.5 text-muted-foreground">
           <AlignLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span className="text-xs font-medium text-foreground/90">
@@ -148,9 +148,9 @@ export function QuestionMinimap({
           aria-label="Collapse question minimap"
           aria-expanded={true}
           title="Collapse question minimap"
-          className="shrink-0"
+          className="shrink-0 cursor-pointer"
         >
-          <PanelRightClose className="h-3.5 w-3.5" aria-hidden="true" />
+          <ChevronsRight className="h-4 w-4" aria-hidden="true" />
         </Button>
       </div>
 

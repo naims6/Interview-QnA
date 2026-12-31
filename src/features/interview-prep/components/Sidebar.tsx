@@ -1,13 +1,28 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  Layers,
+  BookOpen,
+  Bot,
+  Braces,
+  BrainCircuit,
+  ChevronDown,
+  ChevronRight,
+  Code2,
+  Container,
+  FileCode2,
+  Globe,
+  Home,
+  LayoutGrid,
+  type LucideIcon,
+  Palette,
   PanelLeftClose,
   PanelLeftOpen,
   Search,
+  Sparkles,
+  Workflow,
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -96,6 +111,28 @@ function TopicProgressRing({
   );
 }
 
+const TRACK_ICON: Record<CareerTrackId, LucideIcon> = {
+  fullstack: Code2,
+  devops: Container,
+  "ai-engineer": BrainCircuit,
+};
+
+const TOPIC_ICON: Record<string, LucideIcon> = {
+  html: Globe,
+  css: Palette,
+  javascript: Braces,
+  docker: Container,
+  llms: Bot,
+};
+
+function getSectionIcon(slug: string) {
+  if (slug.includes("fundamental")) return Code2;
+  if (slug.includes("layout") || slug.includes("dom")) return LayoutGrid;
+  if (slug.includes("async")) return Workflow;
+  if (slug.includes("form") || slug.includes("accessibility")) return FileCode2;
+  return Sparkles;
+}
+
 export function Sidebar({
   isOpen,
   isCollapsed = false,
@@ -108,7 +145,24 @@ export function Sidebar({
   const { isAuthenticated } = useAuth();
   const { readIds } = useReadProgress();
   const [query, setQuery] = useState("");
+  const [manualToggles, setManualToggles] = useState<Record<string, boolean>>({});
   const searchInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        if (isCollapsed) {
+          onExpand?.();
+          setTimeout(() => searchInputRef.current?.focus(), 180);
+        } else {
+          searchInputRef.current?.focus();
+        }
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isCollapsed, onExpand]);
 
   const track = getTrackForPath(pathname);
   const trackTopics = getTopicsForTrack(track);
@@ -218,41 +272,7 @@ export function Sidebar({
           </div>
 
           {/* Track Selector & Topic Search */}
-          <div className="space-y-2.5 border-b border-border px-4 py-3.5">
-            <div className="relative">
-              <Layers
-                className="pointer-events-none absolute top-1/2 left-3 z-10 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"
-                aria-hidden="true"
-              />
-              <Select
-                value={track}
-                onValueChange={(value) => {
-                  const nextTrack = value as CareerTrackId;
-                  setQuery("");
-                  router.push(`/${nextTrack}`);
-                  onClose();
-                }}
-              >
-                <SelectTrigger
-                  aria-label="Select career track"
-                  className="w-full cursor-pointer bg-background pl-8 text-[13px] font-medium text-foreground"
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent position="popper">
-                  {CAREER_TRACKS.map((item) => (
-                    <SelectItem
-                      key={item.id}
-                      value={item.id}
-                      className="cursor-pointer text-[13px]"
-                    >
-                      {item.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
+          <div className="space-y-2.5 border-b border-border px-3.5 py-3.5">
             <div className="relative">
               <Search
                 className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"
@@ -263,11 +283,11 @@ export function Sidebar({
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search tech..."
+                placeholder="Search..."
                 aria-label="Search technology"
-                className="h-8 bg-background pl-8 pr-7 text-[13px] md:text-[13px]"
+                className="h-8 bg-background pl-8 pr-14 text-[13px] md:text-[13px]"
               />
-              {query && (
+              {query ? (
                 <Button
                   type="button"
                   variant="ghost"
@@ -278,27 +298,74 @@ export function Sidebar({
                 >
                   <X className="h-3.5 w-3.5" />
                 </Button>
+              ) : (
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-1/2 right-2 flex -translate-y-1/2 items-center gap-0.5"
+                >
+                  <kbd className="rounded border border-border bg-muted px-1 py-0.5 font-mono text-[10px] leading-none text-muted-foreground">
+                    Ctrl
+                  </kbd>
+                  <kbd className="rounded border border-border bg-muted px-1 py-0.5 font-mono text-[10px] leading-none text-muted-foreground">
+                    K
+                  </kbd>
+                </span>
               )}
             </div>
+
+            <Select
+              value={track}
+              onValueChange={(value) => {
+                const nextTrack = value as CareerTrackId;
+                setQuery("");
+                router.push(`/${nextTrack}`);
+                onClose();
+              }}
+            >
+              <SelectTrigger
+                aria-label="Select career track"
+                className="w-full cursor-pointer bg-background text-[13px] font-medium text-foreground"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent position="popper">
+                {CAREER_TRACKS.map((item) => {
+                  const TrackIcon = TRACK_ICON[item.id];
+                  return (
+                    <SelectItem
+                      key={item.id}
+                      value={item.id}
+                      className="cursor-pointer text-[13px]"
+                    >
+                      <span className="flex items-center gap-2">
+                        <TrackIcon
+                          className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
+                          aria-hidden="true"
+                        />
+                        <span>{item.label}</span>
+                      </span>
+                    </SelectItem>
+                  );
+                })}
+              </SelectContent>
+            </Select>
           </div>
 
           {/* Navigation Links */}
-          <nav aria-label="Topics" className="flex-1 space-y-5 px-3 py-4">
+          <nav aria-label="Topics" className="flex-1 space-y-4 px-3 py-4">
             <div>
-              <div className="mb-1.5 px-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                Overview
-              </div>
               <Link
                 href={trackHomeHref}
                 onClick={onClose}
                 className={cn(
-                  "block rounded-md px-2.5 py-1.5 text-sm transition-colors",
+                  "relative flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[13.5px] transition-colors duration-150",
                   isOverviewActive
-                    ? "bg-primary/10 font-medium text-primary"
-                    : "text-muted-foreground hover:bg-accent/50 hover:text-foreground"
+                    ? "bg-primary/10 font-medium text-primary before:absolute before:inset-y-1.5 before:left-0 before:w-0.5 before:rounded-full before:bg-primary"
+                    : "text-muted-foreground hover:bg-accent/60 hover:text-foreground"
                 )}
               >
-                Track Overview
+                <Home className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Track Overview</span>
               </Link>
             </div>
 
@@ -307,62 +374,106 @@ export function Sidebar({
                 Technologies
               </div>
               {filteredTopics.length > 0 ? (
-                <div className="space-y-0.5">
+                <div className="space-y-1">
                   {filteredTopics.map((topic) => {
                     const href = `/${track}/${topic.slug}`;
                     const isExactActive = pathname === href;
                     const isWithinTopic =
                       pathname === href || pathname.startsWith(`${href}/`);
+                    const hasSections = Boolean(topic.sections?.length);
                     const showSections =
-                      Boolean(topic.sections?.length) &&
-                      (isWithinTopic || Boolean(normalizedQuery));
+                      hasSections &&
+                      (normalizedQuery
+                        ? true
+                        : (manualToggles[topic.slug] ?? isWithinTopic));
 
                     const topicProgress = isAuthenticated
                       ? getTopicProgress(topic, readIds)
                       : null;
+                    const TopicIcon = TOPIC_ICON[topic.slug] ?? BookOpen;
 
                     return (
                       <div key={topic.slug}>
-                        <Link
-                          href={href}
-                          onClick={onClose}
-                          className={cn(
-                            "flex items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-sm transition-colors",
-                            isExactActive
-                              ? "bg-primary/10 font-medium text-primary"
-                              : isWithinTopic
-                                ? "font-medium text-foreground"
-                                : "text-muted-foreground hover:bg-accent/50 hover:text-foreground"
+                        <div className="flex items-center gap-0.5">
+                          <Link
+                            href={href}
+                            onClick={onClose}
+                            className={cn(
+                              "relative flex min-w-0 flex-1 items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-[13.5px] transition-colors duration-150",
+                              isExactActive
+                                ? "bg-primary/10 font-medium text-primary before:absolute before:inset-y-1.5 before:left-0 before:w-0.5 before:rounded-full before:bg-primary"
+                                : isWithinTopic
+                                  ? "font-medium text-foreground hover:bg-accent/60"
+                                  : "text-muted-foreground hover:bg-accent/60 hover:text-foreground"
+                            )}
+                          >
+                            <span className="flex min-w-0 items-center gap-2">
+                              <TopicIcon
+                                className="h-4 w-4 shrink-0"
+                                aria-hidden="true"
+                              />
+                              <span className="truncate">{topic.name}</span>
+                            </span>
+                            {topicProgress && (
+                              <TopicProgressRing
+                                percentage={topicProgress.percentage}
+                                read={topicProgress.read}
+                                total={topicProgress.total}
+                              />
+                            )}
+                          </Link>
+
+                          {hasSections && (
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon-xs"
+                              onClick={() =>
+                                setManualToggles((prev) => ({
+                                  ...prev,
+                                  [topic.slug]: !showSections,
+                                }))
+                              }
+                              aria-label={
+                                showSections
+                                  ? `Collapse ${topic.name} sections`
+                                  : `Expand ${topic.name} sections`
+                              }
+                              aria-expanded={showSections}
+                              className="shrink-0 cursor-pointer text-muted-foreground"
+                            >
+                              {showSections ? (
+                                <ChevronDown className="h-3.5 w-3.5" />
+                              ) : (
+                                <ChevronRight className="h-3.5 w-3.5" />
+                              )}
+                            </Button>
                           )}
-                        >
-                          <span className="truncate">{topic.name}</span>
-                          {topicProgress && (
-                            <TopicProgressRing
-                              percentage={topicProgress.percentage}
-                              read={topicProgress.read}
-                              total={topicProgress.total}
-                            />
-                          )}
-                        </Link>
+                        </div>
 
                         {showSections && topic.sections && (
-                          <div className="mt-1 ml-3 space-y-0.5 border-l border-border pl-2.5">
+                          <div className="mt-1 ml-4 space-y-0.5 border-l border-border pl-2.5">
                             {topic.sections.map((section) => {
                               const sectionHref = `${href}/${section.slug}`;
                               const isSectionActive = pathname === sectionHref;
+                              const SectionIcon = getSectionIcon(section.slug);
                               return (
                                 <Link
                                   key={section.slug}
                                   href={sectionHref}
                                   onClick={onClose}
                                   className={cn(
-                                    "block rounded-md px-2 py-1 text-[13px] transition-colors",
+                                    "relative flex items-center gap-2 rounded-md px-2 py-1.5 text-[13px] transition-colors duration-150",
                                     isSectionActive
-                                      ? "bg-primary/10 font-medium text-primary"
-                                      : "text-muted-foreground hover:bg-accent/50 hover:text-foreground"
+                                      ? "bg-primary/10 font-medium text-primary before:absolute before:inset-y-1.5 before:-left-[11px] before:w-0.5 before:rounded-full before:bg-primary"
+                                      : "text-muted-foreground hover:bg-accent/60 hover:text-foreground"
                                   )}
                                 >
-                                  {section.name}
+                                  <SectionIcon
+                                    className="h-3.5 w-3.5 shrink-0 opacity-80"
+                                    aria-hidden="true"
+                                  />
+                                  <span className="truncate">{section.name}</span>
                                 </Link>
                               );
                             })}

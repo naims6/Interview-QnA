@@ -219,9 +219,9 @@ export function TechQnAPage({
   return (
     <div
       data-qna-layout
-      className="mx-auto flex w-full max-w-[780px] items-start justify-start gap-8 xl:max-w-[1060px] xl:gap-10"
+      className="flex w-full items-start justify-between gap-8 xl:gap-10"
     >
-      <article className="min-w-0 w-full max-w-[780px]">
+      <article className="min-w-0 flex-1">
       <Breadcrumb
         currentLabel={breadcrumbLabel}
         parents={parents}

@@ -5,7 +5,6 @@ import Link from "next/link";
 import { BrandLogo } from "@/components/BrandLogo";
 import { Button } from "@/components/ui/button";
 import { GitHubLink } from "@/components/GitHubLink";
-import { InstallAppButton } from "@/components/InstallAppButton";
 import { MobileNavMenu } from "@/components/MobileNavMenu";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { UserMenu } from "@/features/auth/components/UserMenu";
@@ -44,7 +43,6 @@ export function AppHeader({
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-          <InstallAppButton />
           <GitHubLink className="hidden sm:inline-flex" />
           <ThemeToggle className="hidden sm:inline-flex" />
 
