@@ -68,8 +68,9 @@ src/
 
 ### Styling & UI Consistency
 
-- **Tailwind + `cn()`:** Use Tailwind utility classes and the `cn()` helper from `@/lib/utils` for conditional or merged class names.
-- **Theme-aware styling:** Support both light and dark modes (`next-themes`) using semantic CSS/Tailwind theme tokens rather than hardcoded colors.
+- **Tailwind + `cn()`:** Use Tailwind utility classes and the `cn()` helper from `@/lib/utils` for conditional or merged **layout** class names (`w-full`, `mt-4`, `shrink-0`, `gap-2`).
+- **No visual overrides on `shadcn/ui` primitives:** Never override colors, borders, shadows, radius, or internal padding on `src/components/ui/` components (`Button`, `Card`, `Badge`, `Input`, `Select`, `Dialog`, etc.) via `className` or `cn()` at call sites. If a new visual style is needed, add a named `cva` variant inside `src/components/ui/*.tsx` so changes propagate app-wide.
+- **Theme-aware styling:** Support both light and dark modes (`next-themes`) using semantic CSS/Tailwind theme tokens from `src/app/globals.css` rather than hardcoded colors.
 - **Next.js `<Image>` only:** Never use raw HTML `<img>` elements; always use `Image` from `next/image` with explicit `width`/`height` (and `unoptimized` when rendering arbitrary user-supplied URLs).
 - **Prefer `shadcn/ui`:** Always use `shadcn` components from `src/components/ui/` (`Button`, `Card`, `Badge`, `Progress`, `Input`, `Select`, `Dialog`, `Textarea`, and install new ones via `npx shadcn@latest add <component>` when needed) instead of raw HTML `<button>`, `<input>`, or custom card/progress/modal markup.
 - **Mobile-first spacing:** Keep horizontal padding compact on small screens (`px-3` on outer shells and `px-3` inside cards, scaling up at `sm:px-5` / `sm:px-8`) and avoid crowding multiple action icons beside long headings on mobile so text never wraps into cramped lines.
