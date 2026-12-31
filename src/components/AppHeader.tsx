@@ -5,6 +5,8 @@ import Link from "next/link";
 import { BrandLogo } from "@/components/BrandLogo";
 import { Button } from "@/components/ui/button";
 import { GitHubLink } from "@/components/GitHubLink";
+import { InstallAppButton } from "@/components/InstallAppButton";
+import { MobileNavMenu } from "@/components/MobileNavMenu";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { UserMenu } from "@/features/auth/components/UserMenu";
 import { useAuth } from "@/features/auth/context/AuthContext";
@@ -42,8 +44,9 @@ export function AppHeader({
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-          <GitHubLink />
-          <ThemeToggle />
+          <InstallAppButton />
+          <GitHubLink className="hidden sm:inline-flex" />
+          <ThemeToggle className="hidden sm:inline-flex" />
 
           {!isLoading && isAuthenticated && user ? (
             <UserMenu user={user} onLogout={logout} />
@@ -53,12 +56,17 @@ export function AppHeader({
                 asChild
                 size="sm"
                 variant="outline"
-                className="bg-background"
+                className="hidden bg-background sm:inline-flex"
               >
                 <Link href="/login">Sign in</Link>
               </Button>
             )
           )}
+
+          <MobileNavMenu
+            showAuthActions={!isLoading && !isAuthenticated}
+            authVariant="app"
+          />
         </div>
       </div>
     </header>

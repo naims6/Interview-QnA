@@ -5,6 +5,7 @@ import { ReadProgressProvider } from "@/features/interview-prep/context/ReadProg
 import { CustomRoadmapsProvider } from "@/features/roadmap/context/CustomRoadmapsContext";
 import { RoadmapProgressProvider } from "@/features/roadmap/context/RoadmapProgressContext";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { ServiceWorkerRegistrar } from "@/components/ServiceWorkerRegistrar";
 import "./globals.css";
 
 const lato = Lato({
@@ -22,6 +23,14 @@ const robotoSlab = Roboto_Slab({
 export const metadata: Metadata = {
   title: "Career Track",
   description: "Clean, minimal interview preparation Q&A",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "Career Track",
+  },
+  icons: {
+    apple: "/icons/icon-192x192.png",
+  },
 };
 
 export default function RootLayout({
@@ -43,6 +52,7 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <AuthProvider>
+            <ServiceWorkerRegistrar />
             <ReadProgressProvider>
               <RoadmapProgressProvider>
                 <CustomRoadmapsProvider>{children}</CustomRoadmapsProvider>

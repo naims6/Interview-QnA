@@ -22,6 +22,8 @@ import {
 import { BrandLogo } from "@/components/BrandLogo";
 import { Footer } from "@/components/Footer";
 import { GitHubLink } from "@/components/GitHubLink";
+import { InstallAppButton } from "@/components/InstallAppButton";
+import { MobileNavMenu } from "@/components/MobileNavMenu";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { WebGLBackground } from "@/components/background/WebGLBackground";
 import {
@@ -98,37 +100,45 @@ export function HomePortal() {
 
       <div className="relative z-10 flex min-h-dvh flex-col justify-between">
         {/* Minimal Top Bar */}
-        <div className="px-5 pt-5 sm:px-10 sm:pt-6">
-          <header className="home-fade-up mx-auto flex w-full max-w-4xl items-center justify-between gap-4">
+        <div className="relative z-30 px-4 pt-5 sm:px-10 sm:pt-6">
+          <header className="home-fade-up mx-auto flex w-full max-w-4xl items-center justify-between gap-2 sm:gap-4">
           <BrandLogo priority />
 
-          <div className="flex items-center gap-2">
-            <GitHubLink />
-            <ThemeToggle />
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <InstallAppButton />
+            <GitHubLink className="hidden sm:inline-flex" />
+            <ThemeToggle className="hidden sm:inline-flex" />
 
             {!isLoading && isAuthenticated && user ? (
               <UserMenu user={user} onLogout={logout} />
             ) : (
-              <div className="flex items-center gap-1.5">
-                <Button
-                  asChild
-                  variant="ghost"
-                  size="sm"
-                  className="cursor-pointer backdrop-blur-sm"
-                >
-                  <Link href="/login">Login</Link>
-                </Button>
-                <Button asChild size="sm" className="cursor-pointer shadow-sm">
-                  <Link href="/register">Register</Link>
-                </Button>
-              </div>
+              !isLoading && (
+                <div className="hidden items-center gap-1.5 sm:flex">
+                  <Button
+                    asChild
+                    variant="ghost"
+                    size="sm"
+                    className="cursor-pointer backdrop-blur-sm"
+                  >
+                    <Link href="/login">Login</Link>
+                  </Button>
+                  <Button asChild size="sm" className="cursor-pointer shadow-sm">
+                    <Link href="/register">Register</Link>
+                  </Button>
+                </div>
+              )
             )}
+
+            <MobileNavMenu
+              showAuthActions={!isLoading && !isAuthenticated}
+              authVariant="home"
+            />
           </div>
         </header>
         </div>
 
         {/* Centerpiece */}
-        <main className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center px-5 py-8 sm:px-10">
+        <main className="relative z-10 mx-auto flex w-full max-w-xl flex-1 flex-col justify-center px-5 py-8 sm:px-10">
           <div
             className="home-fade-up mb-6 space-y-1.5"
             style={{ animationDelay: "70ms" }}
