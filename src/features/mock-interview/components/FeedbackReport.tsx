@@ -26,17 +26,17 @@ function formatDuration(seconds: number): string {
 }
 
 function getScoreColor(score: number): string {
-  if (score >= 80) return "text-emerald-600 dark:text-emerald-400";
-  if (score >= 65) return "text-sky-600 dark:text-sky-400";
-  if (score >= 50) return "text-amber-600 dark:text-amber-400";
-  return "text-rose-600 dark:text-rose-400";
+  if (score >= 80) return "text-success";
+  if (score >= 65) return "text-info";
+  if (score >= 50) return "text-warning";
+  return "text-destructive";
 }
 
 function getIndicatorClass(score: number): string {
-  if (score >= 80) return "bg-emerald-500";
-  if (score >= 65) return "bg-sky-500";
-  if (score >= 50) return "bg-amber-500";
-  return "bg-rose-500";
+  if (score >= 80) return "bg-success";
+  if (score >= 65) return "bg-info";
+  if (score >= 50) return "bg-warning";
+  return "bg-destructive";
 }
 
 function getVerdictBadgeVariant(
@@ -136,7 +136,7 @@ export function FeedbackReport({ report }: FeedbackReportProps) {
         <Card className="gap-3 py-5">
           <CardHeader className="pb-0">
             <CardTitle className="flex items-center gap-2 text-sm font-semibold">
-              <CheckCircle2 className="size-4 text-emerald-500" />
+              <CheckCircle2 className="size-4 text-success" />
               Strengths
             </CardTitle>
           </CardHeader>
@@ -144,7 +144,7 @@ export function FeedbackReport({ report }: FeedbackReportProps) {
             <ul className="space-y-2 text-sm text-muted-foreground">
               {report.strengths.map((item, idx) => (
                 <li key={idx} className="flex items-start gap-2.5">
-                  <span className="mt-2 size-1.5 shrink-0 rounded-full bg-emerald-500" />
+                  <span className="mt-2 size-1.5 shrink-0 rounded-full bg-success" />
                   <span>{item}</span>
                 </li>
               ))}
@@ -155,7 +155,7 @@ export function FeedbackReport({ report }: FeedbackReportProps) {
         <Card className="gap-3 py-5">
           <CardHeader className="pb-0">
             <CardTitle className="flex items-center gap-2 text-sm font-semibold">
-              <AlertTriangle className="size-4 text-amber-500" />
+              <AlertTriangle className="size-4 text-warning" />
               Where to Improve
             </CardTitle>
           </CardHeader>
@@ -163,7 +163,7 @@ export function FeedbackReport({ report }: FeedbackReportProps) {
             <ul className="space-y-2 text-sm text-muted-foreground">
               {report.improvements.map((item, idx) => (
                 <li key={idx} className="flex items-start gap-2.5">
-                  <span className="mt-2 size-1.5 shrink-0 rounded-full bg-amber-500" />
+                  <span className="mt-2 size-1.5 shrink-0 rounded-full bg-warning" />
                   <span>{item}</span>
                 </li>
               ))}
@@ -235,8 +235,7 @@ export function FeedbackReport({ report }: FeedbackReportProps) {
                           {qe.matchedConcepts.map((concept) => (
                             <Badge
                               key={`matched-${concept}`}
-                              variant="secondary"
-                              className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                              variant="success"
                             >
                               + {concept}
                             </Badge>

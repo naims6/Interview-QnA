@@ -266,20 +266,22 @@ export function RoadmapHub() {
           aria-live="polite"
           className="fixed right-4 bottom-4 z-50 flex items-center gap-2.5 rounded-lg border border-border bg-card px-3.5 py-2.5 text-xs text-foreground shadow-md animate-in fade-in slide-in-from-bottom-2 duration-150"
         >
-          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-success/15 text-success">
             <Check className="h-3 w-3" aria-hidden="true" />
           </span>
           <span>
             Deleted <span className="font-medium">{deletedNotice}</span>
           </span>
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="icon-xs"
             aria-label="Dismiss notification"
             onClick={() => setDeletedNotice(null)}
-            className="ml-1 cursor-pointer rounded-xs text-muted-foreground transition-colors hover:text-foreground"
+            className="ml-1"
           >
             <X className="h-3.5 w-3.5" aria-hidden="true" />
-          </button>
+          </Button>
         </div>
       )}
     </>

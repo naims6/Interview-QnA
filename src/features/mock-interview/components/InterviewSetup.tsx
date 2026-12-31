@@ -171,7 +171,7 @@ export function InterviewSetup({
               className={cn(
                 "text-xs",
                 wordCount >= MAX_PROMPT_WORDS
-                  ? "font-medium text-amber-600 dark:text-amber-400"
+                  ? "font-medium text-warning"
                   : "text-muted-foreground"
               )}
             >

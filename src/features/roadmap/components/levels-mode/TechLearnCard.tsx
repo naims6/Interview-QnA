@@ -119,7 +119,7 @@ export function TechLearnCard({
         "overflow-hidden rounded-2xl border bg-card transition-all",
         !isEditMode &&
           (isComplete
-            ? "border-emerald-500/45 bg-emerald-500/[0.02]"
+            ? "border-success/45 bg-success/[0.03]"
             : "border-border"),
         isEditMode &&
           (isSelected
@@ -146,7 +146,7 @@ export function TechLearnCard({
             className={cn(
               "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-colors",
               !isEditMode && isComplete
-                ? "border-emerald-500/30 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                ? "border-success/30 bg-success/15 text-success"
                 : "border-border bg-muted/50 text-foreground"
             )}
           >
@@ -162,7 +162,7 @@ export function TechLearnCard({
                 className={cn(
                   "text-[11px] font-medium tabular-nums",
                   !isEditMode && isComplete
-                    ? "text-emerald-600 dark:text-emerald-400"
+                    ? "text-success"
                     : "text-muted-foreground"
                 )}
               >
@@ -225,10 +225,9 @@ export function TechLearnCard({
                 <Button
                   type="button"
                   variant={isSelected ? "secondary" : "ghost"}
-                  size="icon-xs"
+                  size="icon-sm"
                   aria-label={`Inspect ${node.title || "step"}`}
                   onClick={() => onSelectNode(node)}
-                  className="h-8 w-8 cursor-pointer text-muted-foreground hover:text-foreground"
                 >
                   <Pencil className="h-3.5 w-3.5" />
                 </Button>
@@ -238,37 +237,38 @@ export function TechLearnCard({
                   <Button
                     type="button"
                     variant="ghost"
-                    size="icon-xs"
+                    size="icon-sm"
                     aria-label={`Delete ${node.title || "step"}`}
                     onClick={() => setConfirmDelete(true)}
-                    className="h-8 w-8 cursor-pointer text-muted-foreground hover:text-destructive"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </Button>
                 ) : (
                   <div className="flex items-center gap-1 rounded-lg border border-destructive/30 bg-destructive/10 px-1.5 py-0.5">
-                    <button
+                    <Button
                       type="button"
+                      variant="ghost"
+                      size="xs"
                       onClick={() => onDeleteNode(node)}
-                      className="cursor-pointer px-1 text-[11px] font-semibold text-destructive hover:underline"
                     >
                       Delete
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="button"
+                      variant="ghost"
+                      size="xs"
                       onClick={() => setConfirmDelete(false)}
-                      className="cursor-pointer px-1 text-[11px] text-muted-foreground hover:text-foreground"
                     >
                       Cancel
-                    </button>
+                    </Button>
                   </div>
                 ))}
             </>
           ) : (
             <Button
               type="button"
-              size="xs"
-              variant={isComplete ? "outline" : "secondary"}
+              size="sm"
+              variant={isComplete ? "success" : "secondary"}
               disabled={isLocked || (isComplete && hasLaterProgress)}
               title={
                 isLocked
@@ -278,11 +278,6 @@ export function TechLearnCard({
                     : undefined
               }
               onClick={() => onToggleNode(node)}
-              className={cn(
-                "h-8 cursor-pointer px-2.5 text-xs disabled:cursor-not-allowed sm:px-3",
-                isComplete &&
-                  "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-300"
-              )}
             >
               {isLocked ? (
                 <Lock className="h-3.5 w-3.5 sm:mr-1" aria-hidden="true" />
@@ -297,11 +292,10 @@ export function TechLearnCard({
           <Button
             type="button"
             variant="ghost"
-            size="icon-xs"
+            size="icon-sm"
             onClick={() => setIsOpen((prev) => !prev)}
             aria-label={isOpen ? `Collapse ${node.title}` : `Expand ${node.title}`}
             aria-expanded={isOpen}
-            className="h-8 w-8 cursor-pointer text-muted-foreground hover:text-foreground"
           >
             <ChevronDown
               className={cn(
@@ -540,7 +534,7 @@ export function TechLearnCard({
                         className={cn(
                           "rounded-xl border transition-colors",
                           checked
-                            ? "border-emerald-500/40 bg-emerald-500/[0.06] dark:bg-emerald-500/[0.08]"
+                            ? "border-success/40 bg-success/[0.06]"
                             : isLocked
                               ? "border-border/50 bg-background/40 opacity-80"
                               : "border-border/70 bg-background/60 hover:border-foreground/25"
@@ -564,7 +558,7 @@ export function TechLearnCard({
                           >
                             {checked ? (
                               <CheckCircle2
-                                className="h-4 w-4 text-emerald-500"
+                                className="h-4 w-4 text-success"
                                 aria-hidden="true"
                               />
                             ) : isLocked ? (

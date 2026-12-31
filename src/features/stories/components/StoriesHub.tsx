@@ -9,7 +9,6 @@ import { StoriesHeader } from "@/features/stories/components/StoriesHeader";
 import { StoryCard } from "@/features/stories/components/StoryCard";
 import { STORY_CATEGORIES, TECH_STORIES } from "@/features/stories/data/seed";
 import type { StoryCategory } from "@/features/stories/data/types";
-import { cn } from "@/lib/utils";
 
 type CategoryFilter = "All" | StoryCategory;
 
@@ -53,18 +52,20 @@ export function StoriesHub() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search tech, creator, or year..."
-                className="border-border/75 bg-card/80 pl-9 pr-8 backdrop-blur-md dark:border-border/70 dark:bg-card/75"
+                className="pl-9 pr-8"
                 aria-label="Search technologies"
               />
               {searchQuery && (
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="icon-xs"
                   onClick={() => setSearchQuery("")}
-                  className="absolute top-1/2 right-2.5 -translate-y-1/2 cursor-pointer text-muted-foreground hover:text-foreground"
+                  className="absolute top-1/2 right-1.5 -translate-y-1/2"
                   aria-label="Clear search"
                 >
                   <X className="size-3.5" />
-                </button>
+                </Button>
               )}
             </div>
           </div>
@@ -75,19 +76,16 @@ export function StoriesHub() {
               (category) => {
                 const active = categoryFilter === category;
                 return (
-                  <button
+                  <Button
                     key={category}
                     type="button"
+                    size="xs"
+                    variant={active ? "default" : "outline"}
                     onClick={() => setCategoryFilter(category)}
-                    className={cn(
-                      "cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition-colors",
-                      active
-                        ? "border-primary bg-primary text-primary-foreground shadow-xs"
-                        : "border-border/75 bg-card/80 text-muted-foreground backdrop-blur-md hover:border-primary/40 hover:bg-card/95 hover:text-foreground dark:border-border/70 dark:bg-card/75 dark:hover:bg-card/90"
-                    )}
+                    className="rounded-full"
                   >
                     {category}
-                  </button>
+                  </Button>
                 );
               }
             )}

@@ -93,16 +93,12 @@ function CreateRoadmapForm({
             {ACCENT_OPTIONS.map((option) => {
               const selected = accent === option.value;
               return (
-                <button
+                <Button
                   key={option.value}
                   type="button"
+                  variant={selected ? "secondary" : "outline"}
+                  size="sm"
                   onClick={() => setAccent(option.value)}
-                  className={cn(
-                    "flex cursor-pointer items-center justify-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition-colors",
-                    selected
-                      ? "border-foreground bg-foreground/5 text-foreground"
-                      : "border-border text-muted-foreground hover:border-foreground/30 hover:text-foreground"
-                  )}
                 >
                   <span
                     className={cn(
@@ -111,7 +107,7 @@ function CreateRoadmapForm({
                     )}
                   />
                   {option.label}
-                </button>
+                </Button>
               );
             })}
           </div>

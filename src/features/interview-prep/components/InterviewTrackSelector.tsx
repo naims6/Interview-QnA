@@ -92,7 +92,7 @@ function TrackWaveBanner({ meta }: { meta: TrackVisualMeta }) {
 
       {/* Top-right New pill */}
       {meta.isNew && (
-        <div className="absolute top-0 right-0 z-10 rounded-bl-xl bg-zinc-100 px-3.5 py-1 text-xs font-semibold tracking-wide text-zinc-900 shadow-xs dark:bg-white dark:text-zinc-950">
+        <div className="absolute top-0 right-0 z-10 rounded-bl-xl bg-card px-3.5 py-1 text-xs font-semibold tracking-wide text-card-foreground shadow-xs">
           New
         </div>
       )}

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ArrowDown, ArrowUp, Check, CheckCircle2, Lock, Pencil, Plus, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -78,7 +79,7 @@ export function LevelSidebarNav({
                       className={cn(
                         "flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-semibold tabular-nums",
                         currentProgress.isComplete
-                          ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                          ? "bg-success/15 text-success"
                           : "bg-foreground text-background"
                       )}
                     >
@@ -119,7 +120,7 @@ export function LevelSidebarNav({
                       className={cn(
                         "flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-semibold tabular-nums",
                         progress.isComplete
-                          ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                          ? "bg-success/15 text-success"
                           : locked
                             ? "bg-muted/70 text-muted-foreground/70"
                             : "bg-muted text-muted-foreground"
@@ -150,14 +151,16 @@ export function LevelSidebarNav({
           </SelectContent>
         </Select>
         {isEditMode && onAddLevel && (
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
             onClick={onAddLevel}
-            className="mt-2 flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-dashed border-border bg-card/60 py-2 text-xs font-medium text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground"
+            className="mt-2 w-full"
           >
             <Plus className="h-3.5 w-3.5" />
             Add Level
-          </button>
+          </Button>
         )}
       </div>
 
@@ -168,14 +171,15 @@ export function LevelSidebarNav({
             Levels
           </span>
           {isEditMode && onAddLevel && (
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="xs"
               onClick={onAddLevel}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
               <Plus className="h-3 w-3" />
               Add
-            </button>
+            </Button>
           )}
         </div>
         {levels.map((lvl, index) => {
@@ -198,7 +202,7 @@ export function LevelSidebarNav({
                 className={cn(
                   "mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-xs font-semibold tabular-nums transition-colors",
                   !isEditMode && progress.isComplete
-                    ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                    ? "bg-success/15 text-success"
                     : locked
                       ? active
                         ? "bg-muted text-foreground"
@@ -227,7 +231,7 @@ export function LevelSidebarNav({
                       className={cn(
                         "text-[11px] tabular-nums",
                         progress.isComplete
-                          ? "font-medium text-emerald-600 dark:text-emerald-400"
+                          ? "font-medium text-success"
                           : "text-muted-foreground"
                       )}
                     >
@@ -255,17 +259,19 @@ export function LevelSidebarNav({
                       className="h-7 px-2 text-xs font-semibold"
                       autoFocus
                     />
-                    <button
+                    <Button
                       type="button"
+                      variant="default"
+                      size="icon-xs"
                       onMouseDown={(e) => {
                         e.preventDefault();
                         commitRename();
                       }}
                       aria-label="Save level name"
-                      className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md bg-foreground text-background"
+                      className="shrink-0"
                     >
                       <Check className="h-3 w-3" />
-                    </button>
+                    </Button>
                   </div>
                 ) : (
                   <p
@@ -296,20 +302,23 @@ export function LevelSidebarNav({
                   {levelSummaryContent}
                 </div>
               ) : (
-                <button
+                <Button
                   type="button"
+                  variant="unstyled"
                   onClick={() => onSelectLevel(lvl.level)}
-                  className="flex min-w-0 flex-1 cursor-pointer items-start gap-3 text-left"
+                  className="flex h-auto min-w-0 flex-1 items-start justify-start gap-3 whitespace-normal text-left"
                 >
                   {levelSummaryContent}
-                </button>
+                </Button>
               )}
 
               {isEditMode && !isRenaming && (
                 <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
                   {onUpdateLevel && (
-                    <button
+                    <Button
                       type="button"
+                      variant="ghost"
+                      size="icon-xs"
                       title="Rename level"
                       aria-label={`Rename Level ${lvl.level}`}
                       onClick={(e) => {
@@ -317,15 +326,16 @@ export function LevelSidebarNav({
                         setRenamingLevel(lvl.level);
                         setRenameDraft(lvl.title);
                       }}
-                      className="flex h-6 w-6 cursor-pointer items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground"
                     >
                       <Pencil className="h-3 w-3" />
-                    </button>
+                    </Button>
                   )}
                   {onReorderLevel && (
                     <>
-                      <button
+                      <Button
                         type="button"
+                        variant="ghost"
+                        size="icon-xs"
                         title="Move up"
                         aria-label={`Move Level ${lvl.level} up`}
                         disabled={index === 0}
@@ -333,12 +343,13 @@ export function LevelSidebarNav({
                           e.stopPropagation();
                           onReorderLevel(lvl.level, "up");
                         }}
-                        className="flex h-6 w-6 cursor-pointer items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-30"
                       >
                         <ArrowUp className="h-3 w-3" />
-                      </button>
-                      <button
+                      </Button>
+                      <Button
                         type="button"
+                        variant="ghost"
+                        size="icon-xs"
                         title="Move down"
                         aria-label={`Move Level ${lvl.level} down`}
                         disabled={index === levels.length - 1}
@@ -346,27 +357,27 @@ export function LevelSidebarNav({
                           e.stopPropagation();
                           onReorderLevel(lvl.level, "down");
                         }}
-                        className="flex h-6 w-6 cursor-pointer items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-30"
                       >
                         <ArrowDown className="h-3 w-3" />
-                      </button>
+                      </Button>
                     </>
                   )}
                   {onDeleteLevel &&
                     levels.length > 1 &&
                     index === levels.length - 1 && (
-                      <button
+                      <Button
                         type="button"
+                        variant="ghost"
+                        size="icon-xs"
                         title="Delete last level"
                         aria-label={`Delete Level ${lvl.level}`}
                         onClick={(e) => {
                           e.stopPropagation();
                           onDeleteLevel(lvl.level);
                         }}
-                        className="flex h-6 w-6 cursor-pointer items-center justify-center rounded text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                       >
                         <Trash2 className="h-3 w-3" />
-                      </button>
+                      </Button>
                     )}
                 </div>
               )}
@@ -375,14 +386,16 @@ export function LevelSidebarNav({
         })}
 
         {isEditMode && onAddLevel && (
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
             onClick={onAddLevel}
-            className="mt-1 flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-dashed border-border py-2 text-xs font-medium text-muted-foreground transition-colors hover:border-foreground/40 hover:bg-background/60 hover:text-foreground"
+            className="mt-1 w-full"
           >
             <Plus className="h-3.5 w-3.5" />
             Add Level
-          </button>
+          </Button>
         )}
       </div>
     </aside>

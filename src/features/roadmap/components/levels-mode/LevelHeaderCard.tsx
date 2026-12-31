@@ -4,7 +4,6 @@ import { Check, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import type { RoadmapLevel } from "@/features/roadmap/data/types";
-import { cn } from "@/lib/utils";
 import type { LevelProgressSummary } from "./LevelSidebarNav";
 
 interface LevelHeaderCardProps {
@@ -59,15 +58,11 @@ export function LevelHeaderCard({
         <Button
           type="button"
           size="sm"
-          variant={progress.isComplete ? "outline" : "default"}
+          variant={progress.isComplete ? "success" : "default"}
           disabled={buttonDisabled}
           title={buttonTitle}
           onClick={onToggleLevelComplete}
-          className={cn(
-            "w-full shrink-0 cursor-pointer disabled:cursor-not-allowed sm:w-auto",
-            progress.isComplete &&
-              "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-300"
-          )}
+          className="w-full shrink-0 sm:w-auto"
         >
           {isLocked ? (
             <Lock className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
@@ -88,7 +83,7 @@ export function LevelHeaderCard({
             value={progress.percentage}
             className="h-1.5 flex-1"
             indicatorClassName={
-              progress.isComplete ? "bg-emerald-500" : progressIndicatorClass
+              progress.isComplete ? "bg-success" : progressIndicatorClass
             }
           />
           <span className="text-xs font-semibold tabular-nums text-foreground">

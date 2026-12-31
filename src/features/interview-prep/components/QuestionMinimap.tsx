@@ -113,7 +113,7 @@ export function QuestionMinimap({
             className={cn(
               "w-full rounded-full transition-all duration-300",
               isAuthenticated && readCount === questions.length
-                ? "bg-emerald-500"
+                ? "bg-success"
                 : "bg-primary"
             )}
             style={{ height: `${progressPercent}%` }}
@@ -143,12 +143,12 @@ export function QuestionMinimap({
         <Button
           type="button"
           variant="ghost"
-          size="icon-sm"
+          size="icon-xs"
           onClick={onToggleCollapse}
           aria-label="Collapse question minimap"
           aria-expanded={true}
           title="Collapse question minimap"
-          className="h-6 w-6 shrink-0 text-muted-foreground hover:text-foreground cursor-pointer"
+          className="shrink-0"
         >
           <PanelRightClose className="h-3.5 w-3.5" aria-hidden="true" />
         </Button>
@@ -190,7 +190,7 @@ export function QuestionMinimap({
                 className={cn(
                   "mt-0.5 shrink-0 font-mono text-[10.5px] font-semibold leading-none",
                   questionRead
-                    ? "text-emerald-600 dark:text-emerald-400"
+                    ? "text-success"
                     : isActive
                       ? "text-primary"
                       : "text-muted-foreground/80 group-hover:text-foreground"
@@ -203,7 +203,7 @@ export function QuestionMinimap({
               </span>
               {questionRead && (
                 <Check
-                  className="mt-0.5 h-3 w-3 shrink-0 text-emerald-500"
+                  className="mt-0.5 h-3 w-3 shrink-0 text-success"
                   aria-hidden="true"
                 />
               )}

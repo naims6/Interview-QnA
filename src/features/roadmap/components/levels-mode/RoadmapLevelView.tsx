@@ -16,7 +16,6 @@ import {
   type RoadmapTrack,
 } from "@/features/roadmap/data";
 import { TRACK_ACCENT_META } from "@/features/roadmap/lib/node-theme";
-import { cn } from "@/lib/utils";
 import { LevelHeaderCard } from "./LevelHeaderCard";
 import { LevelSidebarNav } from "./LevelSidebarNav";
 import { TechLearnCard } from "./TechLearnCard";
@@ -195,22 +194,18 @@ export function RoadmapLevelView({
                         {group.options.map((opt) => {
                           const isSelected = activeOption === opt.id;
                           return (
-                            <button
+                            <Button
                               key={opt.id}
                               type="button"
+                              variant={isSelected ? "secondary" : "ghost"}
+                              size="xs"
                               onClick={() =>
                                 onSelectStackOption(group.id, opt.id)
                               }
                               aria-pressed={isSelected}
-                              className={cn(
-                                "cursor-pointer rounded-lg px-2.5 py-1 text-xs font-medium transition-colors",
-                                isSelected
-                                  ? "bg-background text-foreground shadow-xs"
-                                  : "text-muted-foreground hover:text-foreground"
-                              )}
                             >
                               {opt.label}
-                            </button>
+                            </Button>
                           );
                         })}
                       </div>
@@ -255,14 +250,15 @@ export function RoadmapLevelView({
             })}
 
             {isEditMode && onAddStepInLevel && levelNodes.length === 0 && (
-              <button
+              <Button
                 type="button"
+                variant="outline"
                 onClick={() => onAddStepInLevel(currentLevel.level)}
-                className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-dashed border-border bg-card/50 py-5 text-sm font-medium text-muted-foreground transition-colors hover:border-foreground/40 hover:bg-card hover:text-foreground"
+                className="w-full"
               >
                 <Plus className="h-4 w-4" />
                 Add Step to Level {currentLevel.level}
-              </button>
+              </Button>
             )}
           </div>
 

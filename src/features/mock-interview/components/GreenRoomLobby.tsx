@@ -180,7 +180,7 @@ export function GreenRoomLobby({
                 <div
                   className={cn(
                     "h-full rounded-full transition-all duration-75",
-                    audioLevel > 65 ? "bg-emerald-500" : "bg-primary"
+                    audioLevel > 65 ? "bg-success" : "bg-primary"
                   )}
                   style={{ width: `${audioLevel}%` }}
                 />
@@ -191,7 +191,7 @@ export function GreenRoomLobby({
             </div>
 
             {errorMessage && (
-              <div className="flex items-start justify-between gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-700 dark:text-amber-300">
+              <div className="flex items-start justify-between gap-2 rounded-lg border border-warning/30 bg-warning/10 p-3 text-xs text-warning">
                 <div className="flex items-start gap-2">
                   <AlertCircle className="mt-0.5 size-4 shrink-0" />
                   <span>{errorMessage}</span>
@@ -199,9 +199,9 @@ export function GreenRoomLobby({
                 <Button
                   type="button"
                   variant="outline"
-                  size="sm"
+                  size="xs"
                   onClick={onRequestMedia}
-                  className="h-7 shrink-0 gap-1 text-xs"
+                  className="shrink-0"
                 >
                   <RefreshCw className="size-3" />
                   Retry

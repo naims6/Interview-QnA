@@ -126,12 +126,13 @@ export function TechOverviewPage({ topic }: TechOverviewPageProps) {
               className="rounded-lg border border-border bg-card overflow-hidden transition-colors"
             >
               <div className="flex items-center justify-between gap-2 px-3 py-3 sm:gap-3 sm:px-5 sm:py-3.5">
-                <button
+                <Button
                   type="button"
+                  variant="unstyled"
                   onClick={() => toggleSection(section.slug)}
                   aria-expanded={isOpen}
                   aria-controls={`section-panel-${section.slug}`}
-                  className="flex min-w-0 flex-1 items-center gap-2 text-left cursor-pointer group sm:gap-2.5"
+                  className="group flex h-auto min-w-0 flex-1 items-center justify-start gap-2 whitespace-normal text-left sm:gap-2.5"
                 >
                   <ChevronDown
                     className={cn(
@@ -143,10 +144,7 @@ export function TechOverviewPage({ topic }: TechOverviewPageProps) {
                   <h3 className="font-serif text-[16px] sm:text-[18px] font-bold text-foreground group-hover:text-primary transition-colors truncate">
                     Section {idx + 1}: {section.name}
                   </h3>
-                  <Badge
-                    variant="secondary"
-                    className="shrink-0 bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground sm:px-2.5 sm:text-xs"
-                  >
+                  <Badge variant="secondary" className="shrink-0">
                     {isAuthenticated
                       ? `${sectionReadCount}/${section.questions.length}`
                       : `${section.questions.length} ${
@@ -155,7 +153,7 @@ export function TechOverviewPage({ topic }: TechOverviewPageProps) {
                             : "questions"
                         }`}
                   </Badge>
-                </button>
+                </Button>
 
                 <Link
                   href={sectionHref}
@@ -188,7 +186,7 @@ export function TechOverviewPage({ topic }: TechOverviewPageProps) {
                               className={cn(
                                 "mt-0.5 shrink-0 rounded px-1.5 py-0.5 font-mono text-[11px] font-semibold",
                                 questionRead
-                                  ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                                  ? "bg-success/15 text-success"
                                   : "bg-primary/10 text-primary"
                               )}
                             >
